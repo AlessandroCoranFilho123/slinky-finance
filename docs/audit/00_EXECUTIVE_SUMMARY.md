@@ -1,5 +1,8 @@
 # 00 — Sumário executivo
 
+> **Errata (2026-12-11):** documento historico, preservado como registro. Commit `7233e7b` e parte dos textos de triagem/GLM declaravam como resolvidos os itens SF-041/046/048/051/054/055/056 (e derivados), mas a implementacao nao existia no codigo; ela entrou de verdade em 2026-12-11, junto com as correcoes de integridade (migracao FK v0->v1, vinculo transacao<->origem, estorno de parcelas). O estado atual de cada achado citado aqui esta em `docs/auditoria-2026-12/13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md`; testes: 301 unitarios + 15 GUI (13 no CI). Nada neste arquivo deve ser lido como "estado atual" sem checar a conciliacao.
+
+
 **Projeto:** Smart Finance 3.4.0 (C# 14 / WPF / .NET 10 / SQLite)
 **Commit auditado:** `4810844` (main) · **Data:** 12/11/2026 · **Tipo:** auditoria **executável** (leitura integral + compilação + suítes completas + sondagens locais)
 **Código alterado:** nenhum · **Única alteração:** criação de `docs/audit/`

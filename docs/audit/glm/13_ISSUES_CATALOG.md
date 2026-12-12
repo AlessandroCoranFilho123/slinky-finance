@@ -1,5 +1,8 @@
 # 13 — Catálogo de achados (auditoria GLM — SF-052 … SF-056)
 
+> **Errata (2026-12-11):** documento historico, preservado como registro. Commit `7233e7b` e parte dos textos de triagem/GLM declaravam como resolvidos os itens SF-041/046/048/051/054/055/056 (e derivados), mas a implementacao nao existia no codigo; ela entrou de verdade em 2026-12-11, junto com as correcoes de integridade (migracao FK v0->v1, vinculo transacao<->origem, estorno de parcelas). O estado atual de cada achado citado aqui esta em `docs/auditoria-2026-12/13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md`; testes: 301 unitarios + 15 GUI (13 no CI). Nada neste arquivo deve ser lido como "estado atual" sem checar a conciliacao.
+
+
 **Numeração:** SF-001…029 (auditoria externa), SF-030…037 (revisão), SF-038…039 (rodada 5), SF-040…051 (auditoria executável) já utilizados — esta auditoria continua de **SF-052**. Achados anteriores: ver `18_PREVIOUS_AUDIT_COMPARISON.md`.
 
 | ID | Sev. | Confiança | Categoria | Título |

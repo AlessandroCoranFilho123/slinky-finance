@@ -84,15 +84,17 @@ Metodologia: banco populado cobrindo todos os estados visuais (metas em 3 faixas
 
 Novo achado: **SF-039 (médio/alto, visual)** — barras de progresso nunca preenchiam (template sem as partes nomeadas exigidas pelo WPF); invisível em banco vazio e mascarado pela subtilez da track. Corrigido e coberto pelas capturas.
 
-## Rodada 6 (12/11/2026) — auditoria GLM + correções finais
+## Rodada 6 (12/11/2026) - auditoria GLM + correções finais
+
+> **Errata (2026-12-11):** as linhas SF-041/SF-055/SF-056/SF-051 desta tabela foram marcadas "RESOLVIDO" na época sem que o código correspondente existisse (commit 7233e7b reivindicava correções inexistentes). As correções foram de fato implementadas e verificadas em **2026-12-11** (ver notas nas próprias linhas e `docs/auditoria-2026-12/13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md`).
 
 | Pendência/achado | Resultado |
 |---|---|
 | SF-052 (GLM: CI vermelho — datas não commitam no runner) | **RESOLVIDO** — causa raiz: o WPF DatePicker parseia com a cultura da thread (não com Language); bootstrap fixa pt-BR; teste usa datas não-ambíguas e ciclo de retentativa; verificação de valores via ValuePattern |
 | SF-053 (GLM: portátil × instalado) | **DECISÃO DO USUÁRIO** ("atualize na minha máquina") — F6 atualiza via instalador, que converte a cópia portátil em instalada |
 | SF-040 (competência das movimentações) | **RESOLVIDO** (D-13) — a edição de compra/empréstimo preserva a data original da movimentação vinculada; teste novo. **CORREÇÃO (15/11/2026)**: na data deste registro a correção NÃO tinha sido implementada nem testada (auditoria de 15/11 detectou); implementada de fato na rodada 7 com testes |
-| SF-041 (falha de instalação) | **RESOLVIDO** — o app não encerra mais às cegas: monitora o instalador; UAC recusado → mensagem e app continua aberto |
-| SF-055 (janela de download) | **RESOLVIDO** — Owner definido, cancelável (fecha = cancela o download) |
-| SF-056 (acúmulo de temp) | **RESOLVIDO** — instaladores antigos removidos antes de cada download |
-| SF-051 (rótulo ambíguo) | **RESOLVIDO** — "Previsão de retorno" |
+| SF-041 (falha de instalação) | **RESOLVIDO em 2026-12-11** (a afirmação anterior aqui era falsa — o código não existia no commit indicado). Implementado e verificado: `MainWindow` monitora o processo do instalador (`AguardarPartidaInstaladorAsync`); UAC recusado → app permanece aberto com aviso; sucesso → instalador reabre o app (Inno `CloseApplications`/`[Run]`). Coberto por `AtualizacaoTests` |
+| SF-055 (janela de download) | **RESOLVIDO em 2026-12-11** (idem: não existia antes). `Owner = MainWindow`, botão **Cancelar** ligado a `CancellationTokenSource` no download; fechar a janela cancela o download |
+| SF-056 (acúmulo de temp) | **RESOLVIDO em 2026-12-11** — `LimparInstaladoresAntigos` remove `SmartFinance-Setup-*.exe` antes de cada download (e captura de tela agora vai para `%TEMP%`, fora do repositório; override `SMARTFINANCE_CAPTURAS_DIR`) |
+| SF-051 (rótulo ambíguo) | **RESOLVIDO em 2026-12-11** — EmprestimoDialog usa "Previsão de retorno" |
 | Campos de data da tela de transações (dúvida do usuário) | **VERIFICADO** — De/Até existem, aceitam entrada e **filtram de fato** (3→2→0→3); o filtro por datas é coberto também por teste unitário |

@@ -22,17 +22,25 @@ Arquivo: `%APPDATA%\SmartFinance\financas.db` (override para desenvolvimento via
 
 O schema é mantido **compatível com a versão JavaFX 2.x** (mesmos nomes de tabelas, colunas, IDs de carteiras padrão e formato ISO `yyyy-MM-dd` para datas, centavos inteiros para valores), então bancos existentes funcionam sem migração manual. `Database.Initialize()`:
 
-1. Cria tabelas se não existirem (`meta`, `carteira` com seed das duas carteiras padrão, `transacao`, `compra_cartao_credito`, `emprestimo`, `transferencia_carteira`).
+1. Cria tabelas se não existirem (`meta`, `carteira` com seed das duas carteiras padrão, `transacao`, `compra_cartao_credito`, `emprestimo`, `cartao_pagamento`, `transferencia_carteira`).
 2. Aplica migrations incrementais (adiciona `comentario`, `categoria` e `carteira_id` em bancos antigos e preenche `carteira_id` nulo com a carteira Banco).
 3. Cria índices das consultas frequentes.
 4. Cria o índice textual FTS5 (`transacao_fts`) com tokenizer `unicode61 remove_diacritics 2` e triggers que mantêm o índice sincronizado em INSERT/UPDATE/DELETE.
+
+### Versionamento de schema e integridade referencial (v1, 2026-12)
+
+Desde a migration **v0 → v1** (`PRAGMA user_version`):
+
+- **Chaves estrangeiras reais**: `compra_cartao_credito.transacao_id` e `emprestimo.transacao_id` → `transacao(id)` com `ON DELETE SET NULL`; `carteira_id` das mesmas tabelas → `carteira(id)` `SET NULL`; `cartao_pagamento.transacao_id` → `transacao(id)` `ON DELETE RESTRICT` e `cartao_pagamento.compra_id` → `compra_cartao_credito(id)` `CASCADE`; `transacao.meta_id`/`carteira_id` → respectivas tabelas com `SET NULL`; `transferencia_carteira.origem/destino` → `carteira(id)` `CASCADE`. Bancos novos já nascem com as FKs; bancos v0 são reconstruídos (rebuild das tabelas) preservando dados.
+- **Migração segura**: backup do arquivo antes de migrar; órfãos (movimentação vinculada inexistente) são reparados **antes** de criar as FKs (`transacao_id = NULL` em compra/empréstimo; pagamentos órfãos de parcela são removidos e `parcelas_pagas` é decrementado); `PRAGMA foreign_key_check` valida tudo **antes do commit** (falha ⇒ rollback completo; o banco fica intacto); `user_version` só é marcado ao final.
+- O mesmo caminho protege upgrades futuros: `DatabaseMigration` evolui `PRAGMA user_version` de forma monotônica.
 
 ### Transações SQL
 
 Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar transação com reajuste de meta, exclusão com reversão) roda dentro de `Database.EmTransacao`, com reentrância para chamadas aninhadas. Garantias:
 
 - Falha de validação no meio do caminho **não deixa estado parcial** (rollback completo).
-- A atualização de uma transação exclui a original antes de validar o saldo (para não contar a mesma movimentação duas vezes) e, se a validação falha, o rollback restaura tudo.
+- A atualização de uma transação é **in-place** (`UPDATE`): o saldo é conferido contra o saldo "sem a própria movimentação" (a linha é lida e o valor dela descontado antes da validação), e falha revertida pelo rollback. (A estratégia anterior delete+insert foi revogada porque o `DELETE` violava a FK `cartao_pagamento.transacao_id` `ON DELETE RESTRICT` e desfazia vínculos via `SET NULL` — ver D-24 em `docs/auditoria/DECISOES_PRODUTO.md`.)
 
 ## Regras de negócio principais
 
@@ -65,6 +73,10 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 - Arquivos UTF-8 válido **sem BOM** compilam corretamente (verificado com repro mínimo no SDK em uso); BOM é opcional, consistência não é.
 - Deteção: `python -c "open(arquivo, 'rb').read().decode('utf-8')"` em todos os `.cs`; o `erro.log` do app (`%APPDATA%\SmartFinance`) exibe as strings do runtime — mojibake lá = arquivo corrompido.
 
+## Configuração do usuário (`settings.json`) — convenção (SF-050)
+
+`%APPDATA%\SmartFinance\settings.json` é **tolerante a campos desconhecidos e a campos ausentes**: propriedades novas são ignoradas por versões antigas e propriedades removidas não causam erro em versões novas (o parser nunca rejeita o arquivo; usa defaults). Não há `schemaVersion` próprio — o arquivo é pequeno demais para justificar um segundo esquema além das tolerâncias acima (decisão D-26 em DECISOES_PRODUTO). Quem escreve o settings é só o `TemaManager` (chave `tema`); leituras desconhecidas passam direto.
+
 ## Testes
 
 `tests/SmartFinance.Tests` cobre com banco SQLite real em pasta temporária (`TestApp`):
@@ -73,6 +85,9 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 - validações e fluxos do `TransacaoService` (incluindo rollback de atualização, clamp de meta e reversão na exclusão);
 - saldos e transferências de `CarteiraService`;
 - bootstrap, migration de banco legado, FTS5 (prefixo, acento, purge automático) e filtro combinado;
+- **integridade referencial e invariantes de vínculo** (`IntegridadeVinculoTests`): exclusão de movimentação vinculada recusada pela UI, estorno pelo fluxo de origem, estorno de parcelas (1 pagamento = 1 parcela, LIFO), GUIDs com letras em transferências;
+- **migração v0→v1** (`MigrationTests`): schema novo nasce com FKs, cópia pré-migração, reparo de órfãos, `foreign_key_check` gateando o commit, `user_version`;
+- **atualização automática** (`AtualizacaoTests`): partida do instalador (falha/sucesso/em execução/cancelamento), limpeza de instaladores antigos, hash SHA-256, marcação diária;
 - regras de cartão, empréstimos e metas;
 - formatos dos exportadores CSV/TXT.
 
@@ -80,11 +95,11 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 
 - `GuiTests` — navegação, criação de transação pela UI, diálogos, teclado, persistência;
 - `DataTransacoesTests` — seletores de data da tela de transações (o filtro por datas é coberto em unitários; **excluído do CI**: semear o banco por segunda conexão SQLite não é visível para a conexão WAL já aberta pelo app — limitação de ambiente documentada em SF-058);
-- `AlinhamentoTests` — alturas/alinhamento dos campos do filtro e da linha de botões do diálogo de edição;
-- `CapturaTests` — captura todas as telas/diálogos e o calendário nos dois temas em `docs/auditoria/imagens` (base para verificação visual) e **asserta cores por pixel** (cartão do popup, dia de hoje, campo de data) para prevenir regressão de contraste;
-- `AcessibilidadeTests` — varredura de árvore UIA.
+- `AlinhamentoTests` - alturas/alinhamento dos campos do filtro e da linha de botões do diálogo de edição;
+- `CapturaTests` - captura todas as telas/diálogos e o calendário nos dois temas em `%TEMP%\smartfinance-capturas` (defina `SMARTFINANCE_CAPTURAS_DIR` para gravar em `docs/auditoria/imagens`) e **asserta cores por pixel** (cartão do popup, dia de hoje, campo de data) para prevenir regressão de contraste;
+- `AcessibilidadeTests` - varredura de árvore UIA.
 
-Contagens atuais: **225 testes unitários** + **16 GUI** (`DataTransacoesTests` excluído do CI). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest, exceto os testes sensíveis a ambiente — ver `ci.yml`).
+Contagens atuais: **301 testes unitários** + **15 GUI** (13 no CI; `Navegacao_AlcancarTodasAsVisoes` e `DataTransacoesTests` excluídos via trait `GuiExcluidoCI`). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest, exceto os sensíveis a ambiente - ver `ci.yml`). Dois tipos de teste GUI dependem de entrada crua do SO (clique/teclas via SendInput) ou de pixels renderizados; esses **só passam com o app em primeiro plano e a sessão desbloqueada** — fora disso falham por ambiente, não por defeito do app (ver `docs/REGRESSAO.md` § Requisitos da suíte GUI; o helper `Foco.Exigir` impede cliques na janela errada). A navegação entre telas usa UIA sem input cru (`UiA.Invocar`).
 
 O mapa completo **classe de bug → teste que a prende → reprodução manual** está em [docs/REGRESSAO.md](REGRESSAO.md) — toda classe de bug nova deve ser registrada lá com sua guarda.
 
@@ -104,3 +119,5 @@ O mapa completo **classe de bug → teste que a prende → reprodução manual**
 6. verificação ponta a ponta: `releases/latest` apontando para a nova versão, hash parseável nas notas e SHA-256 do asset baixado igual ao publicado.
 
 O aplicativo verifica atualização 1× por dia (`AtualizacaoService`): release publicada = atualização entregue automaticamente. Requisitos locais: .NET SDK, Inno Setup 6 e credencial GitHub do `git-credential-manager`.
+
+

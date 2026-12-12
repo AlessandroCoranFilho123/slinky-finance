@@ -1,5 +1,8 @@
 # 18 — Comparação entre auditorias (externa × GLM independente)
 
+> **Errata (2026-12-11):** documento historico, preservado como registro. Commit `7233e7b` e parte dos textos de triagem/GLM declaravam como resolvidos os itens SF-041/046/048/051/054/055/056 (e derivados), mas a implementacao nao existia no codigo; ela entrou de verdade em 2026-12-11, junto com as correcoes de integridade (migracao FK v0->v1, vinculo transacao<->origem, estorno de parcelas). O estado atual de cada achado citado aqui esta em `docs/auditoria-2026-12/13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md`; testes: 301 unitarios + 15 GUI (13 no CI). Nada neste arquivo deve ser lido como "estado atual" sem checar a conciliacao.
+
+
 Base comparada: auditoria externa estática (SF-001…029 + revisão SF-030…037, sobre a 3.0.0) × auditoria GLM executável (esta, sobre `722ceeb`/3.4.0). As correções das rodadas 2-4 **já aplicadas** mudam o estado de vários achados: para o catálogo atual, "RESOLVIDO" significa que a correção está no código com teste.
 
 ## SF-001…029 (auditoria externa estática)

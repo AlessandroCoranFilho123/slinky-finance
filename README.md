@@ -53,8 +53,9 @@ Requisitos: [.NET SDK 10 ou superior](https://dotnet.microsoft.com/download) (o 
 # restaurar e rodar
 dotnet run --project src/SmartFinance
 
-# testes (xUnit) — o mapa "classe de bug → teste" está em docs/REGRESSAO.md
+# testes (294 unitários + 15 de interface; o mapa "classe de bug → teste" está em docs/REGRESSAO.md)
 dotnet test tests/SmartFinance.Tests
+dotnet test tests/SmartFinance.GuiTests
 
 # publicar executável único autocontido (win-x64)
 dotnet publish src/SmartFinance -c Release -r win-x64 --self-contained true \
@@ -95,7 +96,7 @@ docs/                        arquitetura e segurança
 
 ## Status do projeto
 
-Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcionalidades da 2.x, com correções de bugs de parsing monetário, atomicidade transacional nas operações compostas e interface redesenhada (temas claro/escuro, calendário para datas). Incorpora a triagem integral de uma auditoria externa estática (37 achados — `docs/auditoria/TRIAGEM_EXTERNA.md`) e rodadas de auditoria internas (ver `docs/auditoria/`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para as decisões de design.
+Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcionalidades da 2.x, com correções de bugs de parsing monetário, atomicidade transacional nas operações compostas e interface redesenhada (temas claro/escuro, calendário para datas). Incorpora a triagem integral de uma auditoria externa estática (37 achados - `docs/auditoria/TRIAGEM_EXTERNA.md`), rodadas de auditoria internas (ver `docs/auditoria/`) e a reconciliação de 11/12/2026 (`docs/auditoria-2026-12/`), que fechou as correções pendentes (integridade transação↔origem, FKs no banco, atualização por instalador segura). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para as decisões de design.
 
 ## Backup automático
 

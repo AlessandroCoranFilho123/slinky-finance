@@ -34,6 +34,7 @@ A versão JavaFX 2.x continha uma **fundação** de criptografia (AES-256-GCM co
 - Checagem diária silenciosa em `https://api.github.com/repos/.../releases/latest` (HTTPS, sem envio de dados).
 - O instalador só é baixado e executado **com consentimento do usuário** e somente se o SHA-256 do instalador estiver publicado nas notas da release — o hash é conferido antes de executar.
 - Se a release não publicar o hash (ou estiver em formato inesperado), o aplicativo **recusa a instalação silenciosa** e apenas abre a página da release para download manual.
+- O app **não fecha às cegas** ao iniciar a instalação: a janela de download tem dono (`Owner`, portanto fecha/cancela junto com o app e vice-versa) e um botão **Cancelar** ligado ao download; o processo do instalador é monitorado (`AtualizacaoService.AguardarPartidaInstaladorAsync`): se ele terminar com erro, o app **permanece aberto** e o usuário é informado; se continuar em execução, o próprio instalador fecha/reabre o app (Inno `CloseApplications`/`[Run]`). Instaladores antigos em `%TEMP%\SmartFinance-Update` são removidos antes de cada novo download.
 - Risco residual documentado (SF-047): o hash reside no mesmo canal (GitHub) que o instalador — comprometimento da conta anularia a verificação.
 
 ## Próximos passos

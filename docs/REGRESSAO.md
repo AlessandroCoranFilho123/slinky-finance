@@ -8,13 +8,27 @@ porque o teste correspondente foi removido, enfraquecido ou ignorado.
 Executar as suítes:
 
 ```bash
-dotnet test tests/SmartFinance.Tests        # 264 testes unitários (~35 s)
-dotnet test tests/SmartFinance.GuiTests     # 16 testes GUI (sessão interativa, ~3 min)
+dotnet test tests/SmartFinance.Tests        # 301 testes unitários (~35 s)
+dotnet test tests/SmartFinance.GuiTests     # 15 testes GUI (sessão interativa, ~3 min; 13 rodam no CI)
 ```
 
 Requisitos da suíte GUI: Windows com sessão interativa (o runner do CI atende),
 `.NET 10`; o aplicativo é lançado com banco isolado em `%TEMP%` (`SMARTFINANCE_DB_PATH`),
-exceto `DataTransacoesTests` (ver limitação WAL abaixo).
+exceto `DataTransacoesTests` (ver limitação WAL abaixo). Os testes que injetam
+entrada crua (mouse/teclas via SendInput: ESC de fechar diálogo, duplo clique na
+lista, DataTransacoes) só rodam com a janela realmente em primeiro plano: o
+helper `Foco.Exigir` aborta com erro claro em vez de clicar na janela de outro
+programa (checagem pura — não força o foco, que quebraria a ativação do diálogo
+modal). A navegação entre telas usa UIA (`UiA.Invocar`), que não depende de foco
+nem de injeção. Testes que exigem input cru/pixels falham em sessão
+bloqueada/sem foco — é limitação do ambiente, não regressão do app.
+
+Distribuição da suíte GUI (15 testes): `AcessibilidadeTests` 2, `AlinhamentoTests` 2,
+`CapturaTests` 3, `CorrompidoTests` 1, `DataTransacoesTests` 1, `GuiTests` 6. No CI
+(`--filter "Category!=GuiExcluidoCI"`) rodam 13; `Navegacao_AlcancarTodasAsVisoes`
+(`GuiTests`) e `DataTransacoesTests` (2ª conexão invisível por WAL) são excluídos.
+Todos passam com desktop livre (13/13 em 2026-12-12, após tornar a navegação UIA e o `Foco.Exigir` uma checagem pura sem efeitos sobre o foco — ver D-28); numa sessão bloqueada/ocupada,
+falham os que dependem de input cru ou de pixels.
 
 ---
 
@@ -262,13 +276,102 @@ exceto `DataTransacoesTests` (ver limitação WAL abaixo).
 
 ---
 
+## 14. Exclusão de movimentação vinculada (FUNC-01 / SF-044)
+
+- **Sintoma**: na tela de Transações, excluir a movimentação de uma compra de
+  cartão, empréstimo ou pagamento de parcela deixava o registro de origem órfão
+  (compra fantasma, pagamento contando parcela que não existia mais) — e podia
+  criar/destruir dinheiro no saldo.
+- **Causa raiz**: inexistência de verificação de vínculo entre `transacao` e as
+  tabelas de origem; o delete era cego.
+- **Guardas**: `TransacaoService.ExcluirTransacao` recusa a exclusão
+  (`ArgumentException`) quando a movimentação pertence a compra/empréstimo/
+  pagamento (via `VinculoMovimentacaoRepository`); a exclusão legítima acontece
+  só pelos fluxos de origem (`ExcluirTransacaoVinculada`, usado por Cartão e
+  Empréstimos), que estornam corretamente. `IntegridadeVinculoTests` cobre:
+  pagamento de parcela bloqueado, entrada de compra bloqueada, empréstimo
+  bloqueado, vínculo legado bloqueado, exclusão comum permitida, estorno pelo
+  fluxo da compra íntegro.
+- **Reprodução manual**: cadastrar compra parcelada, pagar a 1ª parcela, excluir
+  o lançamento do pagamento na tela de Transações — antes: órfão + divergência;
+  agora: recusado com mensagem clara.
+
+## 15. Edição de empréstimo inexistente criava movimentação fantasma
+
+- **Sintoma**: `EmprestimoService.Salvar` com id inexistente criava a
+  movimentação e não o empréstimo (dinheiro do nada).
+- **Guardas**: `EmprestimoService.Salvar` lança `ArgumentException` antes de
+  criar qualquer movimentação; `IntegridadeVinculoTests.SalvarEmprestimo_ComIdInexistente_FalhaSemCriarMovimentacao`.
+
+## 16. Estorno de parcelas pagas virava "receita do mês" (FUNC-03 / BD-03)
+
+- **Sintoma**: reduzir "parcelas já pagas" na edição da compra criava uma
+  **Entrada** categorizada como `Compras` — inflando "Receitas do mês" no
+  dashboard — e deixava `cartao_pagamento` inconsistente com o contador.
+- **Causa raiz**: o estorno de parcela não tinha vínculo com o pagamento real;
+  virava lançamento avulso de crédito.
+- **Correção**: invariante "1 pagamento = 1 parcela". Aumentar o contador cria
+  um `cartao_pagamento` **por parcela** (com a movimentação correspondente, com
+  validação de saldo); reduzir estorna em LIFO os pagamentos reais (cancela o
+  pagamento e estorna a movimentação pelo caminho vinculado); nada entra em
+  "Receitas do mês". Desconto da última parcela (amortização) mantido.
+- **Guardas**: `IntegridadeVinculoTests.ReduzirParcelasPagas_EstornaPagamentosERestauraSaldo_NaoContaComoReceita`,
+  `ReduzirParcelasPagas_SemPagamentosReais_SoAjustaContador`,
+  `AumentarParcelasPagas_CriaUmaMovimentacaoPorParcela`, e
+  `CartaoAcordoTests` (modelo novo completo).
+
+## 17. Integridade referencial física (FKs + migration v0→v1)
+
+- **Sintoma**: nenhuma FK entre `compra_cartao_credito`/`emprestimo`/
+  `cartao_pagamento` e `transacao`; órfãos possíveis por qualquer caminho
+  (inclusive legado); nenhuma versão de schema para evoluir o banco do usuário.
+- **Correção**: `Database` aplica migração versionada (`PRAGMA user_version`):
+  bancos v0 (ou sem versão) passam por backup pré-migração, reconstrução das
+  tabelas com FKs (`transacao_id` SET NULL para vínculos opcionais, RESTRICT
+  para pagamento→transação), reparo de órfãos **antes** de criar as FKs,
+  validação `foreign_key_check` dentro da transação (rollback se falhar) e só
+  então `user_version=1`. Bancos novos já nascem com FKs.
+- **Efeito colateral aceito**: a atualização de movimentação passou a ser
+  in-place (UPDATE) em vez de delete+insert — o estado anterior quebrava o
+  `SET NULL` em cascata. Ver D-26/D-27 em `docs/auditoria/DECISOES_PRODUTO.md`
+  (revoga o "manter delete+insert" do SF-022).
+- **Guardas**: `MigrationTests` (migração a partir de v0 realista — commit
+  intermediário com órfãos — backup criado, FKs presentes no sqlite_master,
+  órfãos reparados, rollback forçado), `IntegridadeVinculoTests` (exclusão
+  vinculada impossível pelas vias de UI).
+
+## 18. GUID cru em comparação de carteira (SF-011 residual / BD-08)
+
+- **Sintoma**: `CarteiraRepository` comparava `Id` cru com `Guid.ToString()` em
+  partes; GUIDs com letras minúsculas/maiúsculas divergiam por casing e a soma
+  de transferências saía errada.
+- **Guarda**: `IntegridadeVinculoTests.Transferencias_ComGuidComLetras_SaoSomadasCorretamente`.
+
+## 19. Atualização automática: app fechava antes do instalador (SF-041/054/055)
+
+- **Sintoma**: ao aceitar a atualização, o app fechava imediatamente; se o
+  instalador falhasse (UAC recusado, arquivo ausente, antivírus), o usuário
+  ficava sem app e sem update. Janela de download não tinha Owner nem cancelar.
+- **Correção**: `MainWindow` abre a janela de download como filha (Owner) com
+  botão **Cancelar** ligado a `CancellationTokenSource`; `AtualizacaoService.AguardarPartidaInstaladorAsync`
+  monitora o processo do instalador por uma janela de tempo (exit 0 →
+  `Concluido`; exit ≠ 0 → `Falha`, app **não fecha**; ainda vivo →
+  `EmExecucao`, o Inno `CloseApplications`/`[Run]` fecha/reabre o app);
+  `LimparInstaladoresAntigos` remove `SmartFinance-Setup-*.exe` antigos antes
+  de baixar; `CapturaTests`/`CorrompidoTests` gravam capturas em `%TEMP%`
+  (override `SMARTFINANCE_CAPTURAS_DIR`) em vez de sujar o repositório.
+- **Guardas**: `AtualizacaoTests` — falha/sucesso/em execução/cancelamento do
+  `AguardarPartidaInstaladorAsync`, limpeza da pasta de staging,
+  `VerificarIntegridade` (SHA-256), `ExtrairHashSetup`, marcação diária.
+
+---
+
 ## Exclusões do CI (e por quê)
 
 | Exclusão (ci.yml) | Motivo |
 |---|---|
-| `FullyQualifiedName!~Navegacao_Alcancar` | sensível ao runner (sessão/foco) |
-| `FullyQualifiedName!~DataTransacoes` | seed via segunda conexão SQLite invisível para a conexão WAL aberta do app — roda localmente |
-| (categoria `Captura` roda no CI) | capturas + assertions de pixel; flake ocasional de navegação no runner — se falhar, reexecutar antes de investigar |
+| `--filter "Category!=GuiExcluidoCI"` | filtro por trait `GuiExcluidoCI` nos 2 testes sensíveis ao ambiente: `Navegacao_AlcancarTodasAsVisoes` (foco/runner) e `DataTransacoesTests.SeletoresDeData_Existem_E_CalendarioAbre` (seed via 2ª conexão invisível por WAL). (SF-058) |
+| `CapturaTests` (3 testes) | roda no CI; capturas + assertions de pixel; flake ocasional de navegação no runner — se falhar, reexecutar antes de investigar |
 
 ## Como adicionar uma nova guarda
 

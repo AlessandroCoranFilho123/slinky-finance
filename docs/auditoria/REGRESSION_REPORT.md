@@ -1,5 +1,8 @@
 # Relatório de regressões — 10/11/2026
 
+> **Errata (2026-12-11):** documento historico, preservado como registro. Commit `7233e7b` e parte dos textos de triagem/GLM declaravam como resolvidos os itens SF-041/046/048/051/054/055/056 (e derivados), mas a implementacao nao existia no codigo; ela entrou de verdade em 2026-12-11, junto com as correcoes de integridade (migracao FK v0->v1, vinculo transacao<->origem, estorno de parcelas). O estado atual de cada achado citado aqui esta em `docs/auditoria-2026-12/13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md`; testes: 301 unitarios + 15 GUI (13 no CI). Nada neste arquivo deve ser lido como "estado atual" sem checar a conciliacao.
+
+
 | Problema original | Correção | Teste de proteção | Resultado pós-correção |
 |---|---|---|---|
 | Crash de startup 100% (AUD pré-auditoria, commit 1a8bf16) | Guarda no handler de navegação durante parsing do XAML | Smoke com log `startup ok` + execução com cópia do banco real (T10) | PASSOU — 0 exceções em 12+ execuções |

@@ -1,5 +1,8 @@
 # 12 — Catálogo de achados (SF-040 … SF-051)
 
+> **Errata (2026-12-11):** documento historico, preservado como registro. Commit `7233e7b` e parte dos textos de triagem/GLM declaravam como resolvidos os itens SF-041/046/048/051/054/055/056 (e derivados), mas a implementacao nao existia no codigo; ela entrou de verdade em 2026-12-11, junto com as correcoes de integridade (migracao FK v0->v1, vinculo transacao<->origem, estorno de parcelas). O estado atual de cada achado citado aqui esta em `docs/auditoria-2026-12/13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md`; testes: 301 unitarios + 15 GUI (13 no CI). Nada neste arquivo deve ser lido como "estado atual" sem checar a conciliacao.
+
+
 **Numeração:** continua de `SF-038/SF-039` (rodada 5) para não reutilizar IDs das auditorias anteriores (SF-001…037 + AUD-*). Base: commit `4810844` (3.4.0). Viés declarado: esta auditoria foi feita pelo mesmo agente que implementou o projeto — mitigada por execução real (148 testes) e re-leitura crítica guiada pelos fluxos, não pelas intenções.
 
 | ID | Sev. | Categoria | Título | Confiança |
