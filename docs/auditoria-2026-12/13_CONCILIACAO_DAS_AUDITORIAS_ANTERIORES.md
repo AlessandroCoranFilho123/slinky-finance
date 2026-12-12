@@ -142,7 +142,12 @@ O commit `7233e7b` ("Fix SF-052 + SF-040/041/055/056") e os documentos `TRIAGEM_
 2. **GUI sob sessão bloqueada/ocupada**: a suíte GUI tem 15 testes; 13 rodam no CI. Com o console bloqueado (`LockApp`) os testes que exigem pixels/input falham por ambiente. Com a sessão livre, **13/13 verde em 2026-12-12** — após corrigir o `Foco.Exigir` (que antes forçava `SetForegroundWindow` na janela principal e roubava a ativação do diálogo modal, quebrando os testes de ESC) e migrar a navegação para UIA puro (`UiA.Invocar`). Rodar `dotnet test tests/SmartFinance.GuiTests` com a área de trabalho livre confirma.
 3. **F4** (Win11 físico, hibernação, leitores de tela físicos): nunca executado (decisão prévia do usuário).
 4. **SF-047** (hash no mesmo canal), **sem assinatura de código** (U1), **SF-053** (instalação via instalador): decisões de produto mantidas; documentadas em `DECISOES_PRODUTO.md`/`SECURITY.md`.
-5. **Commit/push**: as mudanças desta rodada estão no working tree, **não commitadas** — o commit é decisão do usuário.
+5. **Commit/push**: as mudanças desta rodada foram commitadas em `b6c88df` (2026-12-12). O **push** segue sendo decisão do usuário (não foi feito).
+
+## Adendo (2026-12-12, pós-conciliação)
+
+- **Commit:** as mudanças da rodada foram commitadas em `b6c88df`; §7 item 5 atualizado (push segue pendente de decisão do usuário).
+- **Índices nos vínculos transação↔origem (BD-06 e análogos):** `CriarIndices` passou a criar `idx_cartao_pagamento_transacao`, `idx_emprestimo_transacao` e `idx_compra_cartao_transacao` (`transacao_id`). Motivo: a guarda de exclusão (`VinculoMovimentacaoRepository`) e a FK `RESTRICT` de `cartao_pagamento.transacao_id` fazem buscas por `transacao_id` a cada exclusão de transação — sem índice, cada exclusão varre a tabela. Aplica-se a bancos novos e existentes (`CREATE INDEX IF NOT EXISTS` em todo `Initialize()`); não exigiu migration (índices não alteram schema/dados).
 
 ## 8. Conclusão
 

@@ -531,6 +531,12 @@ public sealed class Database : IDisposable
         Executar(conn, "CREATE INDEX IF NOT EXISTS idx_carteira_nome ON carteira (nome COLLATE NOCASE)");
         Executar(conn, "CREATE INDEX IF NOT EXISTS idx_compra_cartao_vencimento ON compra_cartao_credito (vencimento)");
         Executar(conn, "CREATE INDEX IF NOT EXISTS idx_cartao_pagamento_compra ON cartao_pagamento (compra_id)");
+        // Guardas de vínculo (VinculoMovimentacaoRepository) e a FK RESTRICT de
+        // cartao_pagamento.transacao_id fazem buscas por transacao_id a cada exclusão
+        // de transação — sem índice, cada exclusão varre a tabela inteira.
+        Executar(conn, "CREATE INDEX IF NOT EXISTS idx_cartao_pagamento_transacao ON cartao_pagamento (transacao_id)");
+        Executar(conn, "CREATE INDEX IF NOT EXISTS idx_emprestimo_transacao ON emprestimo (transacao_id)");
+        Executar(conn, "CREATE INDEX IF NOT EXISTS idx_compra_cartao_transacao ON compra_cartao_credito (transacao_id)");
         Executar(conn, "CREATE INDEX IF NOT EXISTS idx_pagamento_pessoal_vencimento ON pagamento_pessoal (proximo_vencimento)");
         Executar(conn, "CREATE INDEX IF NOT EXISTS idx_emprestimo_tipo_data ON emprestimo (tipo, data_pagamento)");
         Executar(conn, "CREATE INDEX IF NOT EXISTS idx_transferencia_origem ON transferencia_carteira (origem_carteira_id, data)");
