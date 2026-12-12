@@ -17,7 +17,7 @@
 | Corrigidos e verificados (código/teste/captura) | ~50 | SF-001…SF-032 (maioria), SF-038/039/040/050/052/057, **SF-041/046/048/051/054/055/056 (agora reais)**, AUD-001/004/005/007/008, F1/F2/F3/F5/F6, FUNC-01/02/03, BD-01/02/03/08 |
 | Decididos/aceitos (sem correção, por decisão) | ~10 | SF-024, SF-045, SF-047, SF-049→(corrigido), SF-053, SF-058, AUD-002, D-15, F4 |
 | **Dados como resolvidos mas NÃO implementados** | **0** | era 4 (SF-041/054, SF-046/055, SF-048/056, SF-051) — **todos implementados e testados em 2026-12-11** |
-| Abertos confirmados | 1 | histórico do git (~315 MB de instaladores) — decisão do usuário pendente (§7) |
+| Abertos confirmados | 0 | histórico do git: instaladores removidos do índice em 2026-12-12 (decisão do usuário, §7); purge do histórico não autorizado |
 | Novos (não existiam nas auditorias anteriores) | vários | ver §6 — **todos corrigidos** |
 
 ---
@@ -134,11 +134,11 @@ O commit `7233e7b` ("Fix SF-052 + SF-040/041/055/056") e os documentos `TRIAGEM_
 | TEST-02 | Falsos positivos/negativos GUI em sessão ativa/bloqueada (cliques coordenados caíam na janela do usuário) | `Foco.Exigir` (input cru só com a janela do app em primeiro plano, senão aborta) + `UiA.Invocar` (UIA para tudo que não exige coords) |
 | DOC-01/02 | Contagens de teste erradas (225/264/266 vs. reais) em README/ARQUITETURA/REGRESSAO; docs de triagem declarando como prontos itens inexistentes | Corrigidos e fixados (301 unit / 15 GUI); banners de errata em ~38 documentos; este relatório atualizado |
 | INFRA-01 | `AppId` do Inno "não é GUID" — **não é defeito** | Decisão de produto (ver §7 e `setup/SmartFinance.iss`); não alterar |
-| REPO-01 | ~315 MB de instaladores versionados em `setup/Output/` (7 arquivos; medido: **314,8 MB**) | **Pendente de decisão do usuário** — `git rm --cached` + (opcional) purge de histórico (§7) |
+| REPO-01 | ~315 MB de instaladores versionados em `setup/Output/` (7 arquivos; medido: **314,8 MB**) | **DECIDIDO (2026-12-12)** — removidos do índice (`git rm -r --cached`, arquivos mantidos em disco); purge do histórico não autorizado (§7) |
 
 ## 7. O que resta aberto (e por quê)
 
-1. **Instaladores no histórico do git** (~315 MB): remover do índice (`git rm -r --cached setup/Output`) é trivial, mas **purgar o histórico** (filter-repo/BFG + force-push) reescreve a história pública do repositório — decisão exclusivamente do dono do repositório. O `.gitignore` já ignora `setup/Output/` para o futuro; os 7 arquivos continuam no histórico até essa decisão.
+1. **Instaladores no histórico do git** (~315 MB): **decisão do usuário em 2026-12-12: remover do índice, sem purgar o histórico.** Os 7 arquivos rastreados (3.1.0…3.4.2) saíram do índice (`git rm -r --cached setup/Output`, commit próprio; os arquivos permanecem em disco); o purge (filter-repo/BFG + force-push) **não foi autorizado** — o histórico público permanece intacto. `setup/Output/` já era ignorado pelo `.gitignore`.
 2. **GUI sob sessão bloqueada/ocupada**: a suíte GUI tem 15 testes; 13 rodam no CI. Com o console bloqueado (`LockApp`) os testes que exigem pixels/input falham por ambiente. Com a sessão livre, **13/13 verde em 2026-12-12** — após corrigir o `Foco.Exigir` (que antes forçava `SetForegroundWindow` na janela principal e roubava a ativação do diálogo modal, quebrando os testes de ESC) e migrar a navegação para UIA puro (`UiA.Invocar`). Rodar `dotnet test tests/SmartFinance.GuiTests` com a área de trabalho livre confirma.
 3. **F4** (Win11 físico, hibernação, leitores de tela físicos): nunca executado (decisão prévia do usuário).
 4. **SF-047** (hash no mesmo canal), **sem assinatura de código** (U1), **SF-053** (instalação via instalador): decisões de produto mantidas; documentadas em `DECISOES_PRODUTO.md`/`SECURITY.md`.
@@ -148,6 +148,7 @@ O commit `7233e7b` ("Fix SF-052 + SF-040/041/055/056") e os documentos `TRIAGEM_
 
 - **Commit:** as mudanças da rodada foram commitadas em `b6c88df`; §7 item 5 atualizado (push segue pendente de decisão do usuário).
 - **Índices nos vínculos transação↔origem (BD-06 e análogos):** `CriarIndices` passou a criar `idx_cartao_pagamento_transacao`, `idx_emprestimo_transacao` e `idx_compra_cartao_transacao` (`transacao_id`). Motivo: a guarda de exclusão (`VinculoMovimentacaoRepository`) e a FK `RESTRICT` de `cartao_pagamento.transacao_id` fazem buscas por `transacao_id` a cada exclusão de transação — sem índice, cada exclusão varre a tabela. Aplica-se a bancos novos e existentes (`CREATE INDEX IF NOT EXISTS` em todo `Initialize()`); não exigiu migration (índices não alteram schema/dados).
+- **Instaladores fora do índice (REPO-01/INFRA-07):** decisão do usuário em 2026-12-12 — `git rm -r --cached setup/Output` (7 arquivos, ~315 MB); arquivos mantidos em disco; histórico **não** purgado (sem autorização).
 
 ## 8. Conclusão
 

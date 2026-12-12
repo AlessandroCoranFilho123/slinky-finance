@@ -20,7 +20,7 @@
 | 10 | [UI/UX](10_AUDITORIA_DE_UI_UX.md) | 7,5/10 | Acessibilidade e temas maduros; sem estados vazios, sem onboarding; "Limpar" estilizado como destrutivo (UX-01…12) |
 | 11 | [Documentação](11_AUDITORIA_DE_DOCUMENTACAO.md) | 6,0/10 | Docs honestos porém desatualizados (contagens de teste erradas em 4 arquivos); 3 gerações de auditoria sobrepostas (DOC-01…09) |
 | 12 | [Escalabilidade e manutenibilidade](12_AUDITORIA_DE_ESCALABILIDADE_E_MANUTENIBILIDADE.md) | 7,0/10 | Escala bem no porte-alvo; dívida concentrada e barata de pagar (~5–8 dias); risco = conhecimento em 1 pessoa (ESC-01…04) |
-| 13 | [Conciliação das auditorias anteriores](13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md) | - | Matriz achado a achado (SF-001…SF-058, AUD-001…009, F1-F6): os 4 itens declarados resolvidos sem implementação foram **implementados e verificados em 2026-12-11**; o que permanece aberto está listado lá (essent.: ~315 MB de instaladores no histórico do git, à espera de decisão do usuário) |
+| 13 | [Conciliação das auditorias anteriores](13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md) | - | Matriz achado a achado (SF-001…SF-058, AUD-001…009, F1-F6): os 4 itens declarados resolvidos sem implementação foram **implementados e verificados em 2026-12-11**; o que permanece aberto está listado lá (instaladores fora do índice desde 2026-12-12 por decisão do usuário; purge de histórico não autorizado) |
 
 **Média simples: 7,1/10** — projeto saudável, com um cluster de defeitos de integridade de dados que domina o risco real.
 
@@ -38,7 +38,7 @@
 | ID | Achado | Auditorias |
 |---|---|---|
 | BD-08 | GUID cru como parâmetro em `CarteiraRepository` — **CORRIGIDO 2026-12-11** (`ToString()` normalizado + teste com GUID hexadecimal) | 04 |
-| INFRA-07 | ~315 MB de instaladores (`setup/Output/*.exe`) rastreados no git apesar do `.gitignore` — **decisão do usuário pendente** (remover do índice é trivial; purgar o histórico reescreve a publicação) | 09 |
+| INFRA-07 | ~315 MB de instaladores (`setup/Output/*.exe`) rastreados no git apesar do `.gitignore` — **decidido em 2026-12-12**: removidos do índice (arquivos mantidos em disco); purge do histórico não autorizado | 09 |
 | DOC-FALSO | Commit `7233e7b` declarava SF-041/051/055/056 "resolvidos" sem implementar; **corrigido em 2026-12-11**: implementados e testados; ~38 documentos receberam errata apontando para [13 - Conciliação](13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md) | 11, 13 |
 | TEST-02 | Coletar cobertura no CI (coverlet) + publicar | 06, 12 |
 | TEST-02 | Coletar cobertura no CI (coverlet) + publicar — ainda aberto | 06, 12 |
