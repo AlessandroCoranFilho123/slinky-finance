@@ -79,7 +79,7 @@ public partial class App : Application
 
     private void InicializarAplicativo()
     {
-        var db = new Database(Database.CaminhoPadrao());
+        var db = new Database(Database.CaminhoPadrao()) { Log = RegistrarLog };
         db.Initialize();
         if (Environment.GetEnvironmentVariable("SMARTFINANCE_DB_PATH") is null)
         {
@@ -90,8 +90,9 @@ public partial class App : Application
         var transacaoRepo = new TransacaoRepository(db);
         var metaRepo = new MetaRepository(db);
         var carteiraRepo = new CarteiraRepository(db);
+        var vinculoRepo = new VinculoMovimentacaoRepository(db);
         var carteiras = new CarteiraService(carteiraRepo, transacaoRepo);
-        var transacoes = new TransacaoService(db, transacaoRepo, metaRepo, carteiras);
+        var transacoes = new TransacaoService(db, transacaoRepo, metaRepo, carteiras, vinculoRepo);
 
         Servicos = new Servicos(
             db,

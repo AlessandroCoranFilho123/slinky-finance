@@ -38,7 +38,7 @@ internal sealed class TestApp : IDisposable
         EmprestimoRepo = new EmprestimoRepository(Db);
 
         Carteiras = new CarteiraService(CarteiraRepo, TransacaoRepo);
-        Transacoes = new TransacaoService(Db, TransacaoRepo, MetaRepo, Carteiras);
+        Transacoes = new TransacaoService(Db, TransacaoRepo, MetaRepo, Carteiras, new VinculoMovimentacaoRepository(Db));
         Metas = new MetaService(MetaRepo);
         Cartao = new CartaoCreditoService(Db, CartaoRepo, PagamentoRepo, TransacaoRepo, Transacoes, Carteiras);
         Emprestimos = new EmprestimoService(Db, EmprestimoRepo, TransacaoRepo, Transacoes);

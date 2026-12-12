@@ -20,6 +20,7 @@ public class DataTransacoesTests : IClassFixture<GuiTests.AppFixture>, IDisposab
     public DataTransacoesTests(GuiTests.AppFixture fx) => _fx = fx;
 
     [Fact]
+    [Trait("Category", "GuiExcluidoCI")] // SF-058: seed via 2ª conexão invisível à conexão WAL já aberta pelo app
     public void SeletoresDeData_Existem_E_CalendarioAbre()
     {
         SemearTransacoes();
@@ -37,17 +38,17 @@ public class DataTransacoesTests : IClassFixture<GuiTests.AppFixture>, IDisposab
         Thread.Sleep(500);
 
         // fechar com Escape e abrir o do campo Até
+        Foco.Exigir(_fx.Processo, "ESC no calendario");
         FlaUI.Core.Input.Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
         FlaUI.Core.Input.Keyboard.Release(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
-        Thread.Sleep(300);
 
         var botaoAte = CampoDeData(ate);
         botaoAte.AsButton().Invoke();
         Thread.Sleep(500);
 
+        Foco.Exigir(_fx.Processo, "ESC no calendario");
         FlaUI.Core.Input.Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
         FlaUI.Core.Input.Keyboard.Release(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
-        Thread.Sleep(300);
 
         // a lista permanece funcional (3 transações semeadas)
         Assert.True(AguardarLinhas(3), "lista deveria mostrar as 3 transações semeadas");
@@ -85,11 +86,7 @@ public class DataTransacoesTests : IClassFixture<GuiTests.AppFixture>, IDisposab
         var botao = Retry.WhileNull(() => _fx.Janela.FindFirstDescendant(cf => cf.ByAutomationId(navId)),
             TimeSpan.FromSeconds(10), ignoreException: true).Result!;
 
-        // clique real: no runner do CI o app é a única janela, então o clique
-        // da UIA chega; DoDefaultAction no RadioButton não navega no runner
-        _fx.Janela.SetForeground();
-        Thread.Sleep(300);
-        botao.Click();
+        UiA.Invocar(botao);
         Thread.Sleep(700);
     }
 

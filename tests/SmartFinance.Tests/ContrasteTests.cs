@@ -16,11 +16,21 @@ public class ContrasteTests
     private static readonly Regex PadraoCor =
         new(@"x:Key=""(Brush\w+)""\s+Color=""#([0-9A-Fa-f]{8}|[0-9A-Fa-f]{6})""", RegexOptions.Compiled);
 
+    private static string EncontrarRaiz()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "SmartFinance.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        Assert.True(dir is not null, "raiz do repositório (SmartFinance.slnx) não encontrada");
+        return dir!.FullName;
+    }
+
     private static Dictionary<string, Color> CarregarPaleta(string arquivo)
     {
-        string raiz = Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
-        string caminho = Path.Combine(raiz, "src", "SmartFinance", "Themes", arquivo);
+        string caminho = Path.Combine(EncontrarRaiz(), "src", "SmartFinance", "Themes", arquivo);
         Assert.True(File.Exists(caminho), $"paleta não encontrada: {caminho}");
 
         var cores = new Dictionary<string, Color>(StringComparer.Ordinal);

@@ -89,14 +89,21 @@ public partial class MainWindow : Window
             return;
         }
 
-        // baixa com janela de progresso
-        var janelaBaixando = CriarJanelaBaixando(informacao.VersaoNova);
+        // baixa com janela de progresso (com Owner e cancelamento — SF-055)
+        using var cts = new CancellationTokenSource();
+        var janelaBaixando = CriarJanelaBaixando(informacao.VersaoNova, cts);
         janelaBaixando.Show();
-        string caminhoSetup;
+        string? caminhoSetup;
         try
         {
             caminhoSetup = await Services.AtualizacaoService
-                .BaixarInstaladorAsync(informacao.UrlInstalador!, informacao.VersaoNova);
+                .BaixarInstaladorAsync(informacao.UrlInstalador!, informacao.VersaoNova, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // cancelado pelo usuário (botão Cancelar ou fechar a janela)
+            App.RegistrarLog("atualização cancelada pelo usuário durante o download");
+            return;
         }
         catch (Exception ex)
         {
@@ -118,7 +125,7 @@ public partial class MainWindow : Window
         }
 
         var instalar = MessageBox.Show(
-            "Download concluído e verificado. Instalar agora? O aplicativo será fechado e reaberto automaticamente.",
+            "Download concluído e verificado. Instalar agora?\n\nO instalador fechará e reabrirá o aplicativo automaticamente. Se a instalação for recusada ou falhar, o aplicativo continuará aberto.",
             "Atualização pronta", MessageBoxButton.OKCancel, MessageBoxImage.Question);
 
         if (instalar != MessageBoxResult.OK)
@@ -126,27 +133,70 @@ public partial class MainWindow : Window
             return;
         }
 
-        Services.AtualizacaoService.InstalarAtualizacao(caminhoSetup);
-        Application.Current.Shutdown();
+        // SF-041/054: NÃO fechar às cegas. Se o instalador falhar/recusar na partida,
+        // o aplicativo permanece aberto e o usuário é informado. Se partir bem, o
+        // próprio Inno (CloseApplications) fecha o app e [Run] o reabre ao final.
+        var processo = Services.AtualizacaoService.IniciarInstalador(caminhoSetup);
+        if (processo is null)
+        {
+            MessageBox.Show("Não foi possível iniciar o instalador. O aplicativo continuará aberto.",
+                "Atualização", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        var partida = await Services.AtualizacaoService.AguardarPartidaInstaladorAsync(
+            processo, TimeSpan.FromSeconds(20));
+        if (partida.Resultado == Services.AtualizacaoService.ResultadoPartidaInstalador.Falha)
+        {
+            App.RegistrarLog($"instalação não iniciou (exit code {partida.CodigoSaida}); app mantido aberto");
+            MessageBox.Show(
+                $"A instalação não foi concluída (código {partida.CodigoSaida}).\nO aplicativo continuará aberto. Você pode tentar novamente mais tarde.",
+                "Atualização", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        // EmExecucao/Concluido: o instalador assume o fechamento e a reabertura do app.
     }
 
-    private static Window CriarJanelaBaixando(string versaoNova)
+    private Window CriarJanelaBaixando(string versaoNova, CancellationTokenSource cancelamento)
     {
-        return new Window
+        var botaoCancelar = new System.Windows.Controls.Button
+        {
+            Content = "Cancelar",
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 10, 0, 0),
+            Padding = new Thickness(14, 6, 14, 6),
+        };
+
+        var janela = new Window
         {
             Title = "Atualização",
             Width = 380,
-            Height = 140,
-            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Height = 150,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ResizeMode = ResizeMode.NoResize,
-            Content = new System.Windows.Controls.TextBlock
+            Content = new StackPanel
             {
-                Text = $"Baixando a versão {versaoNova}…\nO instalador tem cerca de 45 MB.",
                 Margin = new Thickness(20),
-                TextWrapping = TextWrapping.Wrap,
-                FontSize = 13
+                Children =
+                {
+                    new System.Windows.Controls.TextBlock
+                    {
+                        Text = $"Baixando a versão {versaoNova}…",
+                        TextWrapping = TextWrapping.Wrap,
+                        FontSize = 13
+                    },
+                    botaoCancelar
+                }
             }
         };
+
+        botaoCancelar.Click += (_, _) =>
+        {
+            cancelamento.Cancel();
+            janela.Close();
+        };
+        janela.Closing += (_, _) => cancelamento.Cancel();
+        return janela;
     }
 
     private void AoNavegar(object sender, RoutedEventArgs e)

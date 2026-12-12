@@ -15,7 +15,8 @@ public enum TemaApp
 /// <summary>Gerencia o tema visual (claro/escuro) com persistência em settings.json.</summary>
 public static class TemaManager
 {
-    private static readonly string CaminhoConfig =
+    // internal (e não private) para os testes isolarem o caminho do arquivo sem tocar no %APPDATA% real (SF-007)
+    internal static string CaminhoConfig { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SmartFinance", "settings.json");
 
     private const string DicionarioClaro = "pack://application:,,,/Themes/Palette.Light.xaml";
@@ -73,7 +74,7 @@ public static class TemaManager
         };
     }
 
-    private static TemaApp Carregar()
+    internal static TemaApp Carregar()
     {
         try
         {
@@ -82,7 +83,8 @@ public static class TemaManager
                 return TemaApp.Sistema;
             }
 
-            var config = JsonSerializer.Deserialize<Configuracao>(File.ReadAllText(CaminhoConfig));
+            var config = JsonSerializer.Deserialize<Configuracao>(File.ReadAllText(CaminhoConfig),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             return config?.Tema?.ToLowerInvariant() switch
             {
                 "claro" => TemaApp.Claro,
@@ -96,7 +98,7 @@ public static class TemaManager
         }
     }
 
-    private static void Salvar(TemaApp tema)
+    internal static void Salvar(TemaApp tema)
     {
         try
         {

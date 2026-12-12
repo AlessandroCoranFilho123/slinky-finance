@@ -46,6 +46,27 @@ public sealed class TransacaoRepository(Database db) : RepositoryBase(db)
         comando.ExecuteNonQuery();
     }
 
+    public void Atualizar(Transacao transacao)
+    {
+        using var comando = Comando("""
+            UPDATE transacao
+            SET descricao = $descricao, comentario = $comentario, valor_centavos = $valor,
+                tipo = $tipo, data = $data, meta_id = $metaId, categoria = $categoria, carteira_id = $carteiraId
+            WHERE id = $id
+            """);
+
+        comando.Parameters.AddWithValue("$id", transacao.Id.ToString());
+        comando.Parameters.AddWithValue("$descricao", transacao.Descricao);
+        comando.Parameters.AddWithValue("$comentario", transacao.Comentario ?? string.Empty);
+        comando.Parameters.AddWithValue("$valor", transacao.ValorCentavos);
+        comando.Parameters.AddWithValue("$tipo", transacao.Tipo.ToString());
+        comando.Parameters.AddWithValue("$data", transacao.Data);
+        comando.Parameters.AddWithValue("$metaId", (object?)transacao.MetaId?.ToString() ?? DBNull.Value);
+        comando.Parameters.AddWithValue("$categoria", (object?)transacao.Categoria?.ToString() ?? DBNull.Value);
+        comando.Parameters.AddWithValue("$carteiraId", (object?)transacao.CarteiraId?.ToString() ?? Database.CarteiraBancoId.ToString());
+        comando.ExecuteNonQuery();
+    }
+
     public Transacao? BuscarPorId(Guid id)
     {
         using var comando = ComandoSelecaoTransacoes(Db, "WHERE id = $id", "LIMIT 1");

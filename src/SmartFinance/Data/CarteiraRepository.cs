@@ -51,15 +51,17 @@ public sealed class CarteiraRepository(Database db) : RepositoryBase(db)
 
     public long CalcularTransferenciasEntrada(Guid carteiraId)
     {
+        // ToString() (minúsculas, formato Java) — Guid cru seria gravado/comparado
+        // em MAIÚSCULAS pelo Microsoft.Data.Sqlite e a soma voltaria sempre 0.
         using var comando = Comando("SELECT COALESCE(SUM(valor_centavos), 0) FROM transferencia_carteira WHERE destino_carteira_id = $id");
-        comando.Parameters.AddWithValue("$id", carteiraId);
+        comando.Parameters.AddWithValue("$id", carteiraId.ToString());
         return (long)(comando.ExecuteScalar() ?? 0L);
     }
 
     public long CalcularTransferenciasSaida(Guid carteiraId)
     {
         using var comando = Comando("SELECT COALESCE(SUM(valor_centavos), 0) FROM transferencia_carteira WHERE origem_carteira_id = $id");
-        comando.Parameters.AddWithValue("$id", carteiraId);
+        comando.Parameters.AddWithValue("$id", carteiraId.ToString());
         return (long)(comando.ExecuteScalar() ?? 0L);
     }
 }

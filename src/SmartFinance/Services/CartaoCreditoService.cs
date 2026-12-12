@@ -93,10 +93,11 @@ public sealed class CartaoCreditoService(
                 }
 
                 // D-14: estorna entrada e parcelas pagas, devolvendo o dinheiro.
+                // Pagamento primeiro, movimentação depois (FK RESTRICT em cartao_pagamento).
                 foreach (var pagamento in pagamentos.ListarPorCompra(id))
                 {
-                    transacoes.ExcluirTransacao(pagamento.TransacaoId);
                     pagamentos.Deletar(pagamento.Id);
+                    transacoes.ExcluirTransacaoVinculada(pagamento.TransacaoId);
                 }
             }
 
@@ -177,8 +178,8 @@ public sealed class CartaoCreditoService(
 
         if (entrada is not null)
         {
-            transacoes.ExcluirTransacao(entrada.TransacaoId);
             pagamentos.Deletar(entrada.Id);
+            transacoes.ExcluirTransacaoVinculada(entrada.TransacaoId);
         }
 
         if (nova.ValorEntradaCentavos > 0)
@@ -188,9 +189,13 @@ public sealed class CartaoCreditoService(
         }
     }
 
-    /// <summary>Variação manual de "Parcelas já pagas": aumento gera saída da
-    /// diferença (pagamento), redução gera entrada (estorno). Em valores cheios
-    /// de parcela — o valor efetivo com desconto entra via PagarProximaParcela.</summary>
+    /// <summary>Variação manual de "Parcelas já pagas": aumento gera uma saída por
+    /// parcela (cada pagamento é uma linha em cartao_pagamento — invariante
+    /// "1 pagamento = 1 parcela"); redução estorna os pagamentos mais recentes
+    /// (LIFO), removendo o pagamento e a movimentação, sem criar receita
+    /// (a redução nunca aparecia como "Receita do mês" nem como entrada solta).
+    /// Parcelas declaradas no cadastro sem movimentação apenas ajustam o contador.
+    /// O valor efetivo com desconto entra via PagarProximaParcela.</summary>
     private void AplicarVariacaoParcelas(CompraCartaoCredito atual, CompraCartaoCredito nova)
     {
         if (atual.ParcelasPagas == nova.ParcelasPagas)
@@ -203,22 +208,25 @@ public sealed class CartaoCreditoService(
 
         if (nova.ParcelasPagas > atual.ParcelasPagas)
         {
-            long diferenca = (nova.ParcelasPagas - atual.ParcelasPagas) * parcela;
-            RegistrarPagamento(nova.Id, diferenca, TipoPagamentoCartao.Parcela, hoje, $"Parcela(s): {nova.Nome}");
+            for (int i = atual.ParcelasPagas; i < nova.ParcelasPagas; i++)
+            {
+                RegistrarPagamento(nova.Id, parcela, TipoPagamentoCartao.Parcela, hoje, $"Parcela: {nova.Nome}");
+            }
+
             return;
         }
 
-        long estorno = (atual.ParcelasPagas - nova.ParcelasPagas) * parcela;
-        transacaoRepository.Inserir(new Transacao(
-            Guid.NewGuid(),
-            $"Estorno de parcela(s): {nova.Nome}",
-            string.Empty,
-            estorno,
-            TipoTransacao.Entrada,
-            hoje,
-            null,
-            Categoria.Compras,
-            nova.CarteiraId ?? Database.CarteiraBancoId));
+        int restantes = atual.ParcelasPagas - nova.ParcelasPagas;
+        var pagamentosParcela = pagamentos.ListarPorCompra(nova.Id)
+            .Where(p => p.Tipo == TipoPagamentoCartao.Parcela)
+            .ToList(); // ordem: data, rowid (mais antigos primeiro)
+
+        for (int i = pagamentosParcela.Count - 1; i >= 0 && restantes > 0; i--, restantes--)
+        {
+            // pagamento primeiro, movimentação depois (FK RESTRICT em cartao_pagamento)
+            pagamentos.Deletar(pagamentosParcela[i].Id);
+            transacoes.ExcluirTransacaoVinculada(pagamentosParcela[i].TransacaoId);
+        }
     }
 
     /// <summary>Núcleo de todo lançamento de cartão: valida saldo da carteira
@@ -294,7 +302,7 @@ public sealed class CartaoCreditoService(
     {
         if (movimentacaoAnterior is not null)
         {
-            transacoes.ExcluirTransacao(movimentacaoAnterior.Id);
+            transacoes.ExcluirTransacaoVinculada(movimentacaoAnterior.Id);
         }
     }
 

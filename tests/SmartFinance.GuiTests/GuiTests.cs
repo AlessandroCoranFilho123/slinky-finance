@@ -148,6 +148,9 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
     [Fact]
     public void JanelaPrincipal_Abre_ComDashboard()
     {
+        // a fixture é compartilhada pela classe: navegue ao início para não
+        // depender de outros testes terem deixado a tela inicial ativa
+        ClicarNav("NavInicio");
         Assert.Equal("Smart Finance", _fx.Janela.Title);
         Assert.NotNull(BuscarPorNome("Saldo disponível"));
         Assert.NotNull(BuscarPorNome("Transações recentes"));
@@ -155,6 +158,7 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
     }
 
     [Fact]
+    [Trait("Category", "GuiExcluidoCI")] // SF-058: sensível ao runner (sessão/foco)
     public void Navegacao_AlcancarTodasAsVisoes()
     {
         (string navId, string marcador)[] visoes =
@@ -176,21 +180,11 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
         Assert.NotNull(BuscarPorNome("Saldo disponível"));
     }
 
-    /// <summary>Ativa um item da navegação. Cliques por coordenada falham com escala
-    /// de DPI e RadioButtons do WPF não expõem Invoke; o default action do
-    /// LegacyIAccessible é o equivalente programático ao clique e funciona sempre.</summary>
+    /// <summary>Ativa um item da navegação sem injetar entrada do SO (ver <see cref="UiA.Invocar"/>).</summary>
     private void ClicarNav(string navId)
     {
         var botao = Buscar(navId) ?? throw new InvalidOperationException($"{navId} não encontrado");
-
-        if (botao.Patterns.LegacyIAccessible.IsSupported)
-        {
-            botao.Patterns.LegacyIAccessible.Pattern.DoDefaultAction();
-        }
-        else
-        {
-            botao.Click();
-        }
+        UiA.Invocar(botao);
     }
 
     [Fact]
@@ -226,24 +220,38 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
     {
         var dialogo = AbrirDialogo("+ Nova transação");
         dialogo.Focus();
-        Keyboard.Press(VirtualKeyShort.ESC);
-        Keyboard.Release(VirtualKeyShort.ESC);
+        Foco.Exigir(_fx.Processo, "ESC no diálogo");
 
-        Retry.WhileTrue(() => _fx.DialogoAtivo() is not null, TimeSpan.FromSeconds(5));
+        // ESC é idempotente (fechar de novo não faz nada); reforçar cobre sessões
+        // em que a primeira tecla se perde com a janela disputando o foco
+        for (int i = 0; i < 3 && _fx.DialogoAtivo() is not null; i++)
+        {
+            Keyboard.Press(VirtualKeyShort.ESC);
+            Keyboard.Release(VirtualKeyShort.ESC);
+            Thread.Sleep(400);
+        }
+
         Assert.Null(_fx.DialogoAtivo());
     }
 
     [Fact]
     public void CarteirasDialog_AbreEFechaComEscape()
     {
-        Buscar("NavInicio")!.Click();
+        ClicarNav("NavInicio");
         var dialogo = AbrirDialogo("Carteiras");
 
         NoDialogo(dialogo, "CampoBanco").Focus();
-        Keyboard.Press(VirtualKeyShort.ESC);
-        Keyboard.Release(VirtualKeyShort.ESC);
+        Foco.Exigir(_fx.Processo, "ESC no diálogo");
 
-        Retry.WhileTrue(() => _fx.DialogoAtivo() is not null, TimeSpan.FromSeconds(5));
+        // ESC é idempotente (fechar de novo não faz nada); reforçar cobre sessões
+        // em que a primeira tecla se perde com a janela disputando o foco
+        for (int i = 0; i < 3 && _fx.DialogoAtivo() is not null; i++)
+        {
+            Keyboard.Press(VirtualKeyShort.ESC);
+            Keyboard.Release(VirtualKeyShort.ESC);
+            Thread.Sleep(400);
+        }
+
         Assert.Null(_fx.DialogoAtivo());
     }
 

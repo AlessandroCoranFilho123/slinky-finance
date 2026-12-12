@@ -44,7 +44,7 @@
         <TextBlock Text="Valor" Style="{StaticResource RotuloForm}" Margin="0,14,0,4" />
         <TextBox x:Name="CampoValor" PreviewTextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
 
-        <TextBlock Text="Data de pagamento" Style="{StaticResource RotuloForm}" Margin="0,14,0,4" />
+        <TextBlock Text="Previsão de retorno" Style="{StaticResource RotuloForm}" Margin="0,14,0,4" />
         <views:SeletorData x:Name="CampoData" AutomationProperties.Name="Data do empréstimo" />
 
         <TextBlock Text="Carteira" Style="{StaticResource RotuloForm}" Margin="0,14,0,4" />

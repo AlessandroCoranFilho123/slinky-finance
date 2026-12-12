@@ -26,6 +26,11 @@ public sealed class EmprestimoService(
             throw new ArgumentException("Valor deve ser positivo");
         }
 
+        if (id is not null && repository.BuscarPorId(id.Value) is null)
+        {
+            throw new ArgumentException("Empréstimo não encontrado");
+        }
+
         var emprestimo = new Emprestimo(id ?? Guid.NewGuid(), tipo, nome.Trim(), valorCentavos, dataPagamento, carteiraId);
 
         db.EmTransacao(() =>
@@ -102,7 +107,7 @@ public sealed class EmprestimoService(
     {
         if (movimentacaoAnterior is not null)
         {
-            transacoes.ExcluirTransacao(movimentacaoAnterior.Id);
+            transacoes.ExcluirTransacaoVinculada(movimentacaoAnterior.Id);
         }
     }
 }

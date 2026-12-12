@@ -71,9 +71,9 @@ public class AlinhamentoTests : IClassFixture<GuiTests.AppFixture>, IDisposable
         var botao = Retry.WhileNull(() => _fx.Janela.FindFirstDescendant(cf => cf.ByAutomationId(navId)),
             TimeSpan.FromSeconds(10), ignoreException: true).Result!;
 
-        _fx.Janela.SetForeground();
-        Thread.Sleep(300);
-        botao.Click();
+        // ativação via UIA (não injeta entrada do SO): funciona mesmo com outra
+        // janela em primeiro plano; SendInput clicaria na janela errada
+        UiA.Invocar(botao);
         Thread.Sleep(700);
     }
 
@@ -109,12 +109,14 @@ public class AlinhamentoTests : IClassFixture<GuiTests.AppFixture>, IDisposable
     {
         var primeiraLinha = Retry.WhileNull(
                 () => _fx.Janela.FindFirstDescendant(cf => cf.ByAutomationId("ListaTransacoes"))
-                    .FindAllDescendants(cf => cf.ByControlType(ControlType.ListItem))
+                    ?.FindAllDescendants(cf => cf.ByControlType(ControlType.ListItem))
                     .FirstOrDefault(),
             TimeSpan.FromSeconds(5), ignoreException: true).Result
             ?? throw new InvalidOperationException("nenhuma transação na lista para editar");
 
-        // duplo clique real abre a edição (MouseDoubleClick da lista)
+        // duplo clique real abre a edição (MouseDoubleClick da lista) — exige a
+        // janela em primeiro plano; caso contrário não injeta entrada
+        Foco.Exigir(_fx.Processo, "duplo clique na lista");
         var retangulo = primeiraLinha.BoundingRectangle;
         FlaUI.Core.Input.Mouse.MoveTo((int)(retangulo.X + retangulo.Width / 2), (int)(retangulo.Y + retangulo.Height / 2));
         FlaUI.Core.Input.Mouse.DoubleClick(FlaUI.Core.Input.MouseButton.Left);
@@ -127,8 +129,11 @@ public class AlinhamentoTests : IClassFixture<GuiTests.AppFixture>, IDisposable
     private System.Drawing.Rectangle RetanguloDaJanela(string automationId)
     {
         var elemento = Retry.WhileNull(() => _fx.Janela.FindFirstDescendant(cf => cf.ByAutomationId(automationId)),
-            TimeSpan.FromSeconds(10), ignoreException: true).Result
-            ?? throw new InvalidOperationException($"'{automationId}' não encontrado");
+            TimeSpan.FromSeconds(10), ignoreException: true).Result;
+        if (elemento is null)
+        {
+            throw new InvalidOperationException($"'{automationId}' não encontrado");
+        }
         return elemento.BoundingRectangle;
     }
 

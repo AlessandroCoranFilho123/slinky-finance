@@ -5,6 +5,10 @@
 #define VersaoApp "3.6.0"
 
 [Setup]
+; ATENÇÃO: AppId NÃO é um GUID válido e NÃO é um erro — é um identificador
+; opaco e IMUTÁVEL do Inno Setup. NUNCA "consertar" para um GUID: mudar o AppId
+; faz o instalador tratar o app como um produto diferente, quebrando upgrades
+; e deixando duas instalações lado a lado. (Decisão registrada em DECISOES_PRODUTO.)
 AppId={{7E1B6C2A-9F4E-4C3B-8F2A-SMARTFINANCE31}
 AppName={#NomeApp}
 AppVersion={#VersaoApp}

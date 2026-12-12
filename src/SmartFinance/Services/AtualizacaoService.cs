@@ -103,22 +103,47 @@ public static class AtualizacaoService
         return m.Success ? m.Groups[1].Value : null;
     }
 
-    /// <summary>Baixa o instalador para a pasta de atualização; retorna o caminho baixado.</summary>
-    public static async Task<string> BaixarInstaladorAsync(string urlInstalador, string versaoNova)
+    /// <summary>Pasta de staging dos instaladores baixados.</summary>
+    internal static string PastaAtualizacao => Path.Combine(Path.GetTempPath(), "SmartFinance-Update");
+
+    /// <summary>Remove instaladores antigos acumulados na pasta de atualização.</summary>
+    internal static void LimparInstaladoresAntigos(string? pasta = null)
     {
-        string pasta = Path.Combine(Path.GetTempPath(), "SmartFinance-Update");
+        string alvo = pasta ?? PastaAtualizacao;
+        try
+        {
+            if (!Directory.Exists(alvo))
+            {
+                return;
+            }
+
+            foreach (string antigo in Directory.EnumerateFiles(alvo, "SmartFinance-Setup-*.exe"))
+            {
+                try { File.Delete(antigo); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* arquivo em uso: mantém */ }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* melhor esforço */ }
+    }
+
+    /// <summary>Baixa o instalador para a pasta de atualização; retorna o caminho baixado.</summary>
+    public static async Task<string> BaixarInstaladorAsync(string urlInstalador, string versaoNova, CancellationToken ct = default)
+    {
+        string pasta = PastaAtualizacao;
         Directory.CreateDirectory(pasta);
-        string destino = Path.Combine(pasta, $"SmartFinance-Setup-{versaoNova}.exe");
+        LimparInstaladoresAntigos(pasta); // SF-048/056: não acumular instaladores velhos
+
+        string destino = Path.Combine(pasta, $"SmartFinance-Setup-{Path.GetFileName(versaoNova)}.exe");
 
         using var http = new HttpClient();
         http.Timeout = TimeSpan.FromMinutes(10);
         http.DefaultRequestHeaders.UserAgent.ParseAdd("SmartFinance-Desktop");
 
-        using var resposta = await http.GetAsync(urlInstalador, HttpCompletionOption.ResponseHeadersRead);
+        using var resposta = await http.GetAsync(urlInstalador, HttpCompletionOption.ResponseHeadersRead, ct);
         resposta.EnsureSuccessStatusCode();
-        await using var origem = await resposta.Content.ReadAsStreamAsync();
+        await using var origem = await resposta.Content.ReadAsStreamAsync(ct);
         await using var destinoFs = new FileStream(destino, FileMode.Create, FileAccess.Write, FileShare.None);
-        await origem.CopyToAsync(destinoFs);
+        await origem.CopyToAsync(destinoFs, ct);
 
         return destino;
     }
@@ -132,15 +157,64 @@ public static class AtualizacaoService
         return string.Equals(calculado, hashEsperado.ToLowerInvariant(), StringComparison.Ordinal);
     }
 
-    /// <summary>Inicia o instalador silencioso e encerra o aplicativo; o instalador
-    /// substitui os arquivos e reabre o aplicativo ao terminar.</summary>
-    public static void InstalarAtualizacao(string caminhoSetup)
+    /// <summary>Resultado da partida do instalador (ver SF-041/054).</summary>
+    public enum ResultadoPartidaInstalador
     {
-        Process.Start(new ProcessStartInfo(caminhoSetup)
+        /// <summary>Falhou silenciosamente na partida (ex.: UAC recusado / arquivo ausente) — o app NÃO deve fechar.</summary>
+        Falha,
+        /// <summary>Terminou sozinho com código 0 durante a janela de espera — instalação concluída.</summary>
+        Concluido,
+        /// <summary>Continua em execução ao fim da janela — o instalador fecha e reabre o app (CloseApplications/[Run] do Inno).</summary>
+        EmExecucao,
+    }
+
+    public readonly record struct ResultadoInstalacao(ResultadoPartidaInstalador Resultado, int? CodigoSaida);
+
+    /// <summary>Inicia o instalador silencioso. Retorna o processo (ou null se não foi possível).
+    /// O chamador decide o que fazer aguardando a partida — ver AguardarPartidaInstaladorAsync.</summary>
+    public static Process? IniciarInstalador(string caminhoSetup)
+    {
+        try
         {
-            Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS",
-            UseShellExecute = true
-        });
+            return Process.Start(new ProcessStartInfo(caminhoSetup)
+            {
+                Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS",
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // erro comum: UAC recusado, arquivo bloqueado, acesso negado
+            return null;
+        }
+    }
+
+    /// <summary>Aguarda até `janela` pela saída prematura do instalador. Se ele sair
+    /// rápido com código != 0, a instalação falhou e o app NÃO deve fechar (SF-041).
+    /// Se ainda estiver de pé ao final da janela, o instalador segue e fecha/reabre
+    /// o aplicativo sozinho (Inno CloseApplications + [Run]).</summary>
+    public static async Task<ResultadoInstalacao> AguardarPartidaInstaladorAsync(
+        Process processo, TimeSpan janela, CancellationToken ct = default)
+    {
+        long limite = Environment.TickCount64 + (long)janela.TotalMilliseconds;
+        while (Environment.TickCount64 < limite)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (processo.HasExited)
+            {
+                return processo.ExitCode == 0
+                    ? new ResultadoInstalacao(ResultadoPartidaInstalador.Concluido, processo.ExitCode)
+                    : new ResultadoInstalacao(ResultadoPartidaInstalador.Falha, processo.ExitCode);
+            }
+
+            await Task.Delay(150, ct).ConfigureAwait(false);
+        }
+
+        return processo.HasExited
+            ? (processo.ExitCode == 0
+                ? new ResultadoInstalacao(ResultadoPartidaInstalador.Concluido, processo.ExitCode)
+                : new ResultadoInstalacao(ResultadoPartidaInstalador.Falha, processo.ExitCode))
+            : new ResultadoInstalacao(ResultadoPartidaInstalador.EmExecucao, null);
     }
 
     /// <summary>Deve verificar agora? (1× por dia)</summary>

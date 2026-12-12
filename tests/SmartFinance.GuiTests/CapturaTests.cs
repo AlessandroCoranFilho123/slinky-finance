@@ -39,8 +39,10 @@ public class CapturaTests : IDisposable
         _dirTemp = Path.Combine(Path.GetTempPath(), "sf-captura-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dirTemp);
         _caminhoBanco = Path.Combine(_dirTemp, "captura.db");
-        _pastaCapturas = Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "..", "..", "..", "..", "..", "docs", "auditoria", "imagens"));
+        // Capturas vão para %TEMP% por padrão (não sujam o repositório). Para gerar as
+        // imagens de docs/auditoria/imagens, defina SMARTFINANCE_CAPTURAS_DIR com o caminho alvo.
+        _pastaCapturas = Environment.GetEnvironmentVariable("SMARTFINANCE_CAPTURAS_DIR")
+            ?? Path.Combine(Path.GetTempPath(), "smartfinance-capturas");
         Directory.CreateDirectory(_pastaCapturas);
         _caminhoConfig = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -309,12 +311,7 @@ public class CapturaTests : IDisposable
             CapturarJanela(popup, $"11-calendario-meses-{sufixo}");
         }
 
-        FlaUI.Core.Input.Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
-        FlaUI.Core.Input.Keyboard.Release(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
-        Thread.Sleep(300);
-        FlaUI.Core.Input.Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
-        FlaUI.Core.Input.Keyboard.Release(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESC);
-        Thread.Sleep(300);
+        FecharCalendario(seletor);
     }
 
     private void CapturarTodasAsTelas(string sufixo)
@@ -362,12 +359,14 @@ public class CapturaTests : IDisposable
         Navegar("NavTransacoes");
         var primeiraLinha = Retry.WhileNull(
                 () => _janela.FindFirstDescendant(cf => cf.ByAutomationId("ListaTransacoes"))
-                    .FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.ListItem))
+                    ?.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.ListItem))
                     .FirstOrDefault(),
             TimeSpan.FromSeconds(5), ignoreException: true).Result
             ?? throw new InvalidOperationException("nenhuma transação na lista para editar");
 
-        // duplo clique abre a edição (MouseDoubleClick da lista)
+        // duplo clique abre a edição (MouseDoubleClick da lista) — exige a
+        // janela em primeiro plano; caso contrário não injeta entrada
+        Foco.Exigir(_processo, "duplo clique na lista");
         var retangulo = primeiraLinha.BoundingRectangle;
         FlaUI.Core.Input.Mouse.MoveTo((int)(retangulo.X + retangulo.Width / 2), (int)(retangulo.Y + retangulo.Height / 2));
         FlaUI.Core.Input.Mouse.DoubleClick(FlaUI.Core.Input.MouseButton.Left);
@@ -462,22 +461,14 @@ public class CapturaTests : IDisposable
 
         for (int tentativa = 1; tentativa <= 3; tentativa++)
         {
-            // alterna os dois métodos: o clique real e o Invoke falham em
-            // contextos diferentes (local × runner de CI — ver SF-058)
+            // ativação via UIA, nunca SendInput: com o usuário ativo na máquina,
+            // SendInput clicaria na janela que estiver em primeiro plano
             _janela.SetForeground();
             Thread.Sleep(200);
-            if (tentativa % 2 == 1)
-            {
-                botao.Click();
-            }
-            else
-            {
-                botao.AsButton().Invoke();
-            }
+            UiA.Invocar(botao);
 
-            Thread.Sleep(700);
-
-            // navegação confirmada quando a tela alvo aparece
+            // navegação confirmada quando a tela alvo aparece; a primeira
+            // exibição de uma visão pesa (montagem + dados), então aguarda
             var alvo = navId switch
             {
                 "NavTransacoes" => "Todas as transações",
@@ -487,13 +478,35 @@ public class CapturaTests : IDisposable
                 _ => "Transações recentes"
             };
 
-            if (_janela.FindFirstDescendant(cf => cf.ByName(alvo)) is not null)
+            var encontrada = Retry.WhileNull(
+                () => _janela.FindFirstDescendant(cf => cf.ByName(alvo)),
+                TimeSpan.FromSeconds(5), ignoreException: true).Result;
+
+            if (encontrada is not null)
             {
                 return;
             }
         }
 
         throw new InvalidOperationException("navegação para " + navId + " não aplicou");
+    }
+
+    /// <summary>Há uma janela de topo com um calendário visível?</summary>
+    private bool CalendarioAberto()
+        => FlaUI.Core.Application.Attach(_processo).GetAllTopLevelWindows(_automation)
+            .Any(w => !w.Properties.IsOffscreen.ValueOrDefault
+                && w.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Calendar)).Length > 0);
+
+    /// <summary>Fecha o popup do calendário alternando o botão seletor, que abre/fecha
+    /// o popup — não injeta teclado, funciona em qualquer sessão.</summary>
+    private void FecharCalendario(AutomationElement seletor)
+    {
+        for (int i = 0; i < 3 && CalendarioAberto(); i++)
+        {
+            seletor.FindFirstDescendant(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Button))
+                ?.AsButton().Invoke();
+            Thread.Sleep(300);
+        }
     }
 
     private Window AbrirDialogo(string botao)

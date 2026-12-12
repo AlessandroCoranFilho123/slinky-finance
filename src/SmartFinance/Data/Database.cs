@@ -16,9 +16,18 @@ public sealed class Database : IDisposable
 
     private const string CaminhoPadraoRelativo = "financas.db";
 
+    /// <summary>Versão do schema conhecida por este build (PRAGMA user_version).
+    /// v0 = bancos anteriores à migração de FKs (2026-12); v1 = FKs em
+    /// compra_cartao_credito/emprestimo/cartao_pagamento (transacao_id) e em
+    /// carteira_id + reparo de vínculos órfãos aplicado.</summary>
+    private const int VersaoSchemaAtual = 1;
+
     private readonly SqliteConnectionStringBuilder _builder;
     private SqliteConnection? _connection;
     private int _profundidadeTransacao;
+
+    /// <summary>Sink opcional para mensagens de migração (o App aponta para o erro.log).</summary>
+    public Action<string>? Log { get; set; }
 
     public Database(string caminhoBanco)
     {
@@ -111,6 +120,8 @@ public sealed class Database : IDisposable
 
     public void Initialize()
     {
+        MigrarParaVersao1();
+
         var conn = Connection;
 
         EmTransacao(() =>
@@ -120,7 +131,211 @@ public sealed class Database : IDisposable
             MigrarColunasPlanejamento(conn);
             CriarIndices(conn);
             CriarBuscaTextual(conn);
+            Executar(conn, $"PRAGMA user_version = {VersaoSchemaAtual}");
         });
+    }
+
+    /// <summary>
+    /// Migração v0 → v1 (2026-12): adiciona FOREIGN KEYs de verdade em
+    /// compra_cartao_credito/emprestimo/cartao_pagamento (transacao_id e,
+    /// onde faltava, carteira_id). SQLite não altera constraints em tabelas
+    /// existentes — é preciso recriar. Estratégia:
+    ///   1. cópia de segurança do banco (fora de ambiente de teste);
+    ///   2. reparo de órfãos: "transacao_id" pendurado vira NULL (cartão/empréstimo)
+    ///      ou o pagamento órfão é removido e parcelas_pagas decrescido (pagamento);
+    ///   3. rebuild das três tabelas com as FKs e revalidação global (foreign_key_check).
+    /// Tudo dentro de uma transação; em falha, rollback e o banco original fica
+    /// utilizável (a cópia de segurança permanece ao lado do banco).
+    /// </summary>
+    private void MigrarParaVersao1()
+    {
+        var conn = Connection;
+
+        // Banco novo (nenhuma das tabelas existe): nada a migrar; o schema de
+        // criação já nasce com as FKs e o user_version é gravado em Initialize().
+        if (!TabelaExiste(conn, "compra_cartao_credito") && !TabelaExiste(conn, "emprestimo") && !TabelaExiste(conn, "cartao_pagamento"))
+        {
+            return;
+        }
+
+        long versao = Convert.ToInt64(Escalar(conn, "PRAGMA user_version"));
+        if (versao >= VersaoSchemaAtual)
+        {
+            return;
+        }
+
+        BackupPreMigracao();
+
+        // Garante que as três tabelas existam (bancos legados podem não ter todas)
+        // e que as colunas introduzidas nas versões 3.x (carteira_id, transacao_id…)
+        // já estejam presentes antes do rebuild. Idempotente.
+        CriarTabelas(conn);
+        MigrarColunasTransacao(conn);
+        MigrarColunasPlanejamento(conn);
+
+        // PRAGMA foreign_keys é no-op dentro de transação: desliga antes, religa depois.
+        Executar(conn, "PRAGMA foreign_keys = OFF");
+        int reparoCompra = 0, reparoEmprestimo = 0, orfaosPagamento = 0;
+        try
+        {
+            Executar(conn, "BEGIN");
+
+            reparoCompra = ExecutarContando(conn, """
+                UPDATE compra_cartao_credito SET transacao_id = NULL
+                WHERE transacao_id IS NOT NULL
+                  AND transacao_id NOT IN (SELECT id FROM transacao)
+                """);
+
+            reparoEmprestimo = ExecutarContando(conn, """
+                UPDATE emprestimo SET transacao_id = NULL
+                WHERE transacao_id IS NOT NULL
+                  AND transacao_id NOT IN (SELECT id FROM transacao)
+                """);
+
+            // Pagamentos de parcela cuja movimentação não existe mais (bug histórico
+            // de exclusão): remove o registro e devolve a parcela ao contador.
+            Executar(conn, """
+                UPDATE compra_cartao_credito
+                SET parcelas_pagas = MAX(0, parcelas_pagas - (
+                    SELECT COUNT(*) FROM cartao_pagamento p
+                    WHERE p.compra_id = compra_cartao_credito.id
+                      AND p.tipo = 'Parcela'
+                      AND NOT EXISTS (SELECT 1 FROM transacao t WHERE t.id = p.transacao_id)))
+                WHERE EXISTS (
+                    SELECT 1 FROM cartao_pagamento p
+                    WHERE p.compra_id = compra_cartao_credito.id
+                      AND p.tipo = 'Parcela'
+                      AND NOT EXISTS (SELECT 1 FROM transacao t WHERE t.id = p.transacao_id))
+                """);
+
+            orfaosPagamento = ExecutarContando(conn, """
+                DELETE FROM cartao_pagamento
+                WHERE NOT EXISTS (SELECT 1 FROM transacao t WHERE t.id = cartao_pagamento.transacao_id)
+                """);
+
+            RecriarTabela(conn, "compra_cartao_credito", """
+                CREATE TABLE compra_cartao_credito_new (
+                    id                      TEXT PRIMARY KEY,
+                    nome                    TEXT    NOT NULL,
+                    valor_total_centavos    INTEGER NOT NULL,
+                    valor_entrada_centavos  INTEGER NOT NULL DEFAULT 0,
+                    parcelas                INTEGER NOT NULL,
+                    vencimento              TEXT    NOT NULL,
+                    parcelas_pagas          INTEGER NOT NULL DEFAULT 0,
+                    carteira_id             TEXT    DEFAULT '00000000-0000-0000-0000-000000000001' REFERENCES carteira (id) ON DELETE SET NULL,
+                    transacao_id            TEXT    REFERENCES transacao (id) ON DELETE SET NULL
+                )
+                """,
+                "INSERT INTO compra_cartao_credito_new SELECT id, nome, valor_total_centavos, valor_entrada_centavos, parcelas, vencimento, parcelas_pagas, carteira_id, transacao_id FROM compra_cartao_credito");
+
+            RecriarTabela(conn, "emprestimo", """
+                CREATE TABLE emprestimo_new (
+                    id             TEXT PRIMARY KEY,
+                    tipo           TEXT    NOT NULL,
+                    nome           TEXT    NOT NULL,
+                    valor_centavos INTEGER NOT NULL,
+                    data_pagamento TEXT    NOT NULL,
+                    carteira_id    TEXT    DEFAULT '00000000-0000-0000-0000-000000000001' REFERENCES carteira (id) ON DELETE SET NULL,
+                    transacao_id   TEXT    REFERENCES transacao (id) ON DELETE SET NULL
+                )
+                """,
+                "INSERT INTO emprestimo_new SELECT id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id FROM emprestimo");
+
+            RecriarTabela(conn, "cartao_pagamento", """
+                CREATE TABLE cartao_pagamento_new (
+                    id             TEXT PRIMARY KEY,
+                    compra_id      TEXT    NOT NULL,
+                    valor_centavos INTEGER NOT NULL,
+                    data           TEXT    NOT NULL,
+                    transacao_id   TEXT    NOT NULL REFERENCES transacao (id) ON DELETE RESTRICT,
+                    tipo           TEXT    NOT NULL,
+                    FOREIGN KEY (compra_id) REFERENCES compra_cartao_credito (id) ON DELETE CASCADE
+                )
+                """,
+                "INSERT INTO cartao_pagamento_new SELECT id, compra_id, valor_centavos, data, transacao_id, tipo FROM cartao_pagamento");
+
+            Executar(conn, "CREATE INDEX IF NOT EXISTS idx_compra_cartao_vencimento ON compra_cartao_credito (vencimento)");
+            Executar(conn, "CREATE INDEX IF NOT EXISTS idx_cartao_pagamento_compra ON cartao_pagamento (compra_id)");
+            Executar(conn, "CREATE INDEX IF NOT EXISTS idx_emprestimo_tipo_data ON emprestimo (tipo, data_pagamento)");
+
+            // Verifica a integridade ANTES de confirmar: se algo ficou órfão,
+            // desfaz tudo (o banco original permanece utilizável).
+            using (var check = conn.CreateCommand())
+            {
+                check.CommandText = "PRAGMA foreign_key_check";
+                using var reader = check.ExecuteReader();
+                if (reader.Read())
+                {
+                    throw new InvalidOperationException(
+                        $"Migração v1 abortada: vínculo órfão em {reader.GetString(0)} (linha {reader.GetInt64(1)}). Nenhuma alteração foi aplicada.");
+                }
+            }
+
+            Executar(conn, $"PRAGMA user_version = {VersaoSchemaAtual}");
+            Executar(conn, "COMMIT");
+        }
+        catch
+        {
+            try { Executar(conn, "ROLLBACK"); } catch { /* já revertido */ }
+            Executar(conn, "PRAGMA foreign_keys = ON");
+            throw;
+        }
+
+        Executar(conn, "PRAGMA foreign_keys = ON");
+
+        if (reparoCompra + reparoEmprestimo + orfaosPagamento > 0)
+        {
+            Log?.Invoke($"migração v1: {reparoCompra} compra(s) e {reparoEmprestimo} empréstimo(s) desvinculados de movimentações inexistentes; {orfaosPagamento} pagamento(s) de parcela órfão(s) removido(s) (parcelas_pagas ajustado).");
+        }
+    }
+
+    private void BackupPreMigracao()
+    {
+        try
+        {
+            // Sempre que há o que migrar, guarda uma cópia ao lado do banco:
+            // migração destrutiva sem rede de segurança não é aceitável.
+            if (!File.Exists(CaminhoBanco) || new FileInfo(CaminhoBanco).Length == 0)
+            {
+                return;
+            }
+
+            string backup = Path.Combine(
+                Path.GetDirectoryName(CaminhoBanco)!,
+                $"{Path.GetFileNameWithoutExtension(CaminhoBanco)}.pre-migracao-{DateTime.Now:yyyyMMdd-HHmmss}.db");
+            File.Copy(CaminhoBanco, backup, overwrite: false);
+            Log?.Invoke($"migração v1: cópia de segurança criada em {backup}");
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                $"Não foi possível criar a cópia de segurança antes da migração ({ex.Message}). Migração abortada; o banco está intacto.", ex);
+        }
+    }
+
+    private static void RecriarTabela(SqliteConnection conn, string tabela, string createSql, string copySql)
+    {
+        Executar(conn, createSql);
+        Executar(conn, copySql);
+        Executar(conn, $"DROP TABLE {tabela}");
+        Executar(conn, $"ALTER TABLE {tabela}_new RENAME TO {tabela}");
+    }
+
+    private static bool TabelaExiste(SqliteConnection conn, string nome) =>
+        ObjetoExiste(conn, nome);
+
+    private static long Escalar(SqliteConnection conn, string sql)
+    {
+        using var comando = conn.CreateCommand();
+        comando.CommandText = sql;
+        return Convert.ToInt64(comando.ExecuteScalar() ?? 0L);
+    }
+
+    private static int ExecutarContando(SqliteConnection conn, string sql)
+    {
+        using var comando = conn.CreateCommand();
+        comando.CommandText = sql;
+        return comando.ExecuteNonQuery();
     }
 
     private static void CriarTabelas(SqliteConnection conn)
@@ -173,8 +388,8 @@ public sealed class Database : IDisposable
                 parcelas                INTEGER NOT NULL,
                 vencimento              TEXT    NOT NULL,
                 parcelas_pagas          INTEGER NOT NULL DEFAULT 0,
-                carteira_id             TEXT    DEFAULT '00000000-0000-0000-0000-000000000001',
-                transacao_id            TEXT
+                carteira_id             TEXT    DEFAULT '00000000-0000-0000-0000-000000000001' REFERENCES carteira (id) ON DELETE SET NULL,
+                transacao_id            TEXT    REFERENCES transacao (id) ON DELETE SET NULL
             )
             """);
 
@@ -185,8 +400,8 @@ public sealed class Database : IDisposable
                 nome           TEXT    NOT NULL,
                 valor_centavos INTEGER NOT NULL,
                 data_pagamento TEXT    NOT NULL,
-                carteira_id    TEXT    DEFAULT '00000000-0000-0000-0000-000000000001',
-                transacao_id   TEXT
+                carteira_id    TEXT    DEFAULT '00000000-0000-0000-0000-000000000001' REFERENCES carteira (id) ON DELETE SET NULL,
+                transacao_id   TEXT    REFERENCES transacao (id) ON DELETE SET NULL
             )
             """);
 
@@ -196,7 +411,7 @@ public sealed class Database : IDisposable
                 compra_id      TEXT    NOT NULL,
                 valor_centavos INTEGER NOT NULL,
                 data           TEXT    NOT NULL,
-                transacao_id   TEXT    NOT NULL,
+                transacao_id   TEXT    NOT NULL REFERENCES transacao (id) ON DELETE RESTRICT,
                 tipo           TEXT    NOT NULL,
                 FOREIGN KEY (compra_id) REFERENCES compra_cartao_credito (id) ON DELETE CASCADE
             )

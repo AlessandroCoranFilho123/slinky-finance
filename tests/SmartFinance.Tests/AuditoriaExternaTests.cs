@@ -239,7 +239,7 @@ public class AuditoriaExternaTests : IDisposable
             var metaRepo = new MetaRepository(db);
             var carteiraRepo = new CarteiraRepository(db);
             var carteiras = new CarteiraService(carteiraRepo, repo);
-            var servico = new TransacaoService(db, repo, metaRepo, carteiras);
+            var servico = new TransacaoService(db, repo, metaRepo, carteiras, new VinculoMovimentacaoRepository(db));
 
             var idTransacao = new Guid("aaaaaaaa-1111-2222-3333-444444444444");
             var idMeta = new Guid("bbbbbbbb-1111-2222-3333-444444444444");

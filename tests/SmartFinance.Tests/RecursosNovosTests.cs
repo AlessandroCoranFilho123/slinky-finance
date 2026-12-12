@@ -129,16 +129,17 @@ public class RecursosNovosTests : IDisposable
         _app.Cartao.Salvar(null, "Notebook", 1200_00, 12, 0, Hoje, Database.CarteiraBancoId);
         var compra = _app.Cartao.ListarTodas().Single();
 
-        // marcar 2 parcelas como pagas via edição gera saída de 2 × 100
+        // marcar 2 parcelas como pagas via edição gera uma saída por parcela (150 cada)
         _app.Cartao.Salvar(compra.Id, compra.Nome, 1500_00, 10, 2, compra.Vencimento, Database.CarteiraBancoId);
 
-        // parcela recalculada sobre o novo total (1500/10 = 150); saída = 2 × 150
+        // parcela recalculada sobre o novo total (1500/10 = 150); uma movimentação por parcela
         var movimentacoes = _app.TransacaoRepo.ListarTodas();
-        Assert.Single(movimentacoes);
-        Assert.Equal(300_00, movimentacoes[0].ValorCentavos);
-        Assert.Equal(TipoTransacao.Saida, movimentacoes[0].Tipo);
-        Assert.Equal(Database.CarteiraBancoId, movimentacoes[0].CarteiraId);
+        Assert.Equal(2, movimentacoes.Count);
+        Assert.All(movimentacoes, m => Assert.Equal(150_00, m.ValorCentavos));
+        Assert.All(movimentacoes, m => Assert.Equal(TipoTransacao.Saida, m.Tipo));
+        Assert.All(movimentacoes, m => Assert.Equal(Database.CarteiraBancoId, m.CarteiraId));
         Assert.Equal(4700_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+        Assert.Equal(2, _app.PagamentoRepo.ListarTodas().Count(p => p.Tipo == TipoPagamentoCartao.Parcela));
     }
 
     [Fact]

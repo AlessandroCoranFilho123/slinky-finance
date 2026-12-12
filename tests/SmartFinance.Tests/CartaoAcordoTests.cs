@@ -175,15 +175,20 @@ public class CartaoAcordoTests : IDisposable
     public void Legado_PagarProximaParcela_EhBloqueadoComOrientacao()
     {
         // legado: total já lançado no cadastro — pagar de novo criaria saída dupla
+        var movimentacao = new Transacao(
+            Guid.NewGuid(), "Compra no cartão: Legado", "", 100_00, TipoTransacao.Saida, Hoje,
+            null, Categoria.Compras, Database.CarteiraBancoId);
+        _app.TransacaoRepo.Inserir(movimentacao);
         var compra = new CompraCartaoCredito(
             Guid.NewGuid(), "Legado", 100_00, 2, Hoje.AddMonths(1), 0, Database.CarteiraBancoId,
-            TransacaoId: Guid.NewGuid());
+            TransacaoId: movimentacao.Id);
         _app.CartaoRepo.Inserir(compra);
 
         var excecao = Assert.Throws<ArgumentException>(() => _app.Cartao.PagarProximaParcela(compra.Id, 50_00));
 
         Assert.Contains("versão anterior", excecao.Message);
-        Assert.Empty(_app.TransacaoRepo.ListarTodas());
+        // a movimentação legada vinculada foi criada nesta preparação — continua lá, intocada
+        Assert.Single(_app.TransacaoRepo.ListarTodas());
     }
 
     [Fact]

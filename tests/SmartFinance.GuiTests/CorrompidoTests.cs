@@ -27,8 +27,11 @@ public class CorrompidoTests
         var caminhoBanco = Path.Combine(dirTemp, "corrompido.db");
         File.WriteAllBytes(caminhoBanco, new byte[] { 0xDE, 0xAD, 0xBE, 0xEF, 0x00, 0x01 });
 
-        var pastaCapturas = Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "..", "..", "..", "..", "..", "docs", "auditoria", "imagens"));
+        // Capturas vão para %TEMP% por padrão (não sujam o repositório). Para gerar as
+        // imagens de docs/auditoria/imagens, defina SMARTFINANCE_CAPTURAS_DIR.
+        var pastaCapturas = Environment.GetEnvironmentVariable("SMARTFINANCE_CAPTURAS_DIR")
+            ?? Path.Combine(Path.GetTempPath(), "smartfinance-capturas");
+        Directory.CreateDirectory(pastaCapturas);
 
         var psi = new ProcessStartInfo
         {
