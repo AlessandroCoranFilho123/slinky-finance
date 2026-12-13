@@ -1,7 +1,7 @@
 # 13 - Conciliação das auditorias anteriores (SF-001…SF-058, AUD-001…009, F1-F6)
 
 **Projeto:** Smart Finance 3.6.0 — commit-base `e1cadad` → cadeia de trabalho de 2026-12-10/11
-**Data:** 2026-12-11 (rev. 2 — pós-implementação das correções)
+**Data:** 2026-12-11 (rev. 3 — 2026-12-13: push confirmado, reverificação, release 3.6.0 vs. local, SF-047 reavaliado; ver Adendo)
 **Pergunta respondida:** "todos os problemas encontrados nas auditorias anteriores já foram resolvidos?"
 **Fontes:** `docs/auditoria/externa/` (estática, SF-001…037), `docs/audit/` (executável, SF-040…051), `docs/audit/glm/` (SF-052…058), `docs/auditoria/` (AUD-001…009, REMAINING_ISSUES), `docs/auditoria-2026-12/` (rodada de dez/2026), `DECISOES_PRODUTO.md` (D-01…D-29).
 **Método:** cada achado foi confrontado **com o código atual** ou **com execução** (suíte 301/301 unitários + GUI), nunca com a documentação antiga. A revisão anterior (commit `7233e7b`) declarava correções que não existiam no código; todas foram de fato implementadas e verificadas nesta rodada.
@@ -139,14 +139,17 @@ O commit `7233e7b` ("Fix SF-052 + SF-040/041/055/056") e os documentos `TRIAGEM_
 ## 7. O que resta aberto (e por quê)
 
 1. **Instaladores no histórico do git** (~315 MB): **decisão do usuário em 2026-12-12: remover do índice, sem purgar o histórico.** Os 7 arquivos rastreados (3.1.0…3.4.2) saíram do índice (`git rm -r --cached setup/Output`, commit próprio; os arquivos permanecem em disco); o purge (filter-repo/BFG + force-push) **não foi autorizado** — o histórico público permanece intacto. `setup/Output/` já era ignorado pelo `.gitignore`.
-2. **GUI sob sessão bloqueada/ocupada**: a suíte GUI tem 15 testes; 13 rodam no CI. Com o console bloqueado (`LockApp`) os testes que exigem pixels/input falham por ambiente. Com a sessão livre, **13/13 verde em 2026-12-12** — após corrigir o `Foco.Exigir` (que antes forçava `SetForegroundWindow` na janela principal e roubava a ativação do diálogo modal, quebrando os testes de ESC) e migrar a navegação para UIA puro (`UiA.Invocar`). Rodar `dotnet test tests/SmartFinance.GuiTests` com a área de trabalho livre confirma.
+2. **GUI sob sessão bloqueada/ocupada**: a suíte GUI tem 15 testes; 13 rodam no CI. Com o console bloqueado (`LockApp`) os testes que exigem pixels/input falham por ambiente. Com a sessão livre, **13/13 verde em 2026-12-12** — após corrigir o `Foco.Exigir` (que antes forçava `SetForegroundWindow` na janela principal e roubava a ativação do diálogo modal, quebrando os testes de ESC) e migrar a navegação para UIA puro (`UiA.Invocar`). Reconfirmado em 2026-12-12: suíte completa 14/15 (única falha = `DataTransacoesTests.SeletoresDeData_Existem_E_CalendarioAbre`, caso conhecido `GuiExcluidoCI`/SF-058, pré-existente); no filtro do CI, **13/13 verde**.
 3. **F4** (Win11 físico, hibernação, leitores de tela físicos): nunca executado (decisão prévia do usuário).
 4. **SF-047** (hash no mesmo canal), **sem assinatura de código** (U1), **SF-053** (instalação via instalador): decisões de produto mantidas; documentadas em `DECISOES_PRODUTO.md`/`SECURITY.md`.
-5. **Commit/push**: as mudanças desta rodada foram commitadas em `b6c88df` (2026-12-12). O **push** segue sendo decisão do usuário (não foi feito).
+5. **Commit/push**: as mudanças desta rodada foram commitadas em `b6c88df` (2026-12-12) e **enviadas ao `origin/main` em 2026-12-12** (push autorizado pelo usuário; incluiu também `d4123df` e `c6f9c56`).
 
-## Adendo (2026-12-12, pós-conciliação)
+## Adendo (2026-12-12/13, pós-conciliação)
 
-- **Commit:** as mudanças da rodada foram commitadas em `b6c88df`; §7 item 5 atualizado (push segue pendente de decisão do usuário).
+- **Push (2026-12-12, reconfirmado 2026-12-13):** a pedido do usuário, verificado que `b6c88df` já estava em `origin/main` desde 2026-12-12 (push daquele dia: `e1cadad..c6f9c56`). `origin/main` = `c6f9c56` (conciliação + índices + instaladores fora do índice). Verificação via `git merge-base --is-ancestor` e `ls-remote`. Nenhuma ação adicional foi necessária para `b6c88df`.
+- **Reverificação (2026-12-12):** unitários 301/301; GUI completo 14/15 (falha única = SF-058/`GuiExcluidoCI`, pré-existente); filtro de CI 13/13 verde.
+- **Estado da publicação:** a release 3.6.0 no GitHub (tag `e1cadad`, 2026-12-10) **não contém** as correções de integridade (`668da82`) nem os índices (`d4123df`). Uma próxima release (3.6.1) exigiria bump de versão + `Publicar.ps1` + autorização do usuário. Pendente de decisão.
+- **SF-047 reavaliado (2026-12-13, a pedido do usuário):** o hash no mesmo canal só detecta corrupção de download; quem conseguir publicar o release pode publicar o hash junto. Mitigação compatível com app offline/gratuito: **2FA na conta GitHub** (essencial) e, opcionalmente, publicar o SHA-256 em **segundo canal independente** (site/perfil). Sem mudança de código; assinatura de código continua dispensada (U1). Sem alteração de decisão.
 - **Índices nos vínculos transação↔origem (BD-06 e análogos):** `CriarIndices` passou a criar `idx_cartao_pagamento_transacao`, `idx_emprestimo_transacao` e `idx_compra_cartao_transacao` (`transacao_id`). Motivo: a guarda de exclusão (`VinculoMovimentacaoRepository`) e a FK `RESTRICT` de `cartao_pagamento.transacao_id` fazem buscas por `transacao_id` a cada exclusão de transação — sem índice, cada exclusão varre a tabela. Aplica-se a bancos novos e existentes (`CREATE INDEX IF NOT EXISTS` em todo `Initialize()`); não exigiu migration (índices não alteram schema/dados).
 - **Instaladores fora do índice (REPO-01/INFRA-07):** decisão do usuário em 2026-12-12 — `git rm -r --cached setup/Output` (7 arquivos, ~315 MB); arquivos mantidos em disco; histórico **não** purgado (sem autorização).
 
