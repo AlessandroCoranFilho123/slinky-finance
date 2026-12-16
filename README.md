@@ -24,9 +24,11 @@ Disponível somente para Windows 10/11.
 
 Baixe o instalador `SmartFinance-Setup-<versão>.exe` (atalhos e desinstalador) na [página de releases](https://github.com/AlessandroCoranFilho123/smart-finance/releases/latest). A partir da 3.4.0 o aplicativo também se atualiza sozinho (verificação diária). Testado no Windows 10; Windows 11 suportado pelo runtime, mas sem teste próprio.
 
-[![CI](https://github.com/AlessandroCoranFilho123/smart-finance/actions/workflows/ci.yml/badge.svg)](https://github.com/AlessandroCoranFilho123/smart-finance/actions/workflows/ci.yml)
-[![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white)](https://github.com/AlessandroCoranFilho123/smart-finance)
-[![Site](https://img.shields.io/badge/site-no%20ar-3D5BE0)](https://smart-finance-site-seven.vercel.app/)
+<p align="center">
+  <a href="https://github.com/AlessandroCoranFilho123/smart-finance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AlessandroCoranFilho123/smart-finance/ci.yml?label=CI&style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/AlessandroCoranFilho123/smart-finance"><img src="https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white&style=for-the-badge" alt="GitHub"></a>
+  <a href="https://smart-finance-site-seven.vercel.app/"><img src="https://img.shields.io/badge/site-no%20ar-3D5BE0?style=for-the-badge" alt="Site"></a>
+</p>
 
 > O antivirus pode pedir confirmação na primeira execução por se tratar de um executável novo. O primeiro início também extrai bibliotecas nativas para uma pasta temporária e é um pouco mais lento; nas próximas execuções a inicialização é praticamente imediata.
 
