@@ -30,6 +30,7 @@ public partial class EmprestimoDialog : Window
         {
             BotaoEmprestei.IsChecked = true;
             ComboCarteira.SelectedItem = ((List<Carteira>)ComboCarteira.ItemsSource).FirstOrDefault();
+            AplicarEstadoSomenteAnotacao();
             return;
         }
 
@@ -44,6 +45,20 @@ public partial class EmprestimoDialog : Window
         BotaoExcluir.Visibility = Visibility.Visible;
         BotaoEmprestei.IsChecked = emprestimo.Tipo == TipoEmprestimo.Emprestei;
         BotaoPedi.IsChecked = emprestimo.Tipo == TipoEmprestimo.PediEmprestado;
+        CheckSomenteAnotacao.IsChecked = !emprestimo.GerarMovimentacao;
+        AplicarEstadoSomenteAnotacao();
+    }
+
+    private void AoMudarSomenteAnotacao(object sender, RoutedEventArgs e) => AplicarEstadoSomenteAnotacao();
+
+    /// <summary>D-30: no modo "somente anotação" a carteira não se aplica —
+    /// o combo é desabilitado e a explicação padrão dá lugar à da anotação.</summary>
+    private void AplicarEstadoSomenteAnotacao()
+    {
+        bool somenteAnotacao = CheckSomenteAnotacao.IsChecked == true;
+        ComboCarteira.IsEnabled = !somenteAnotacao;
+        TxtAjuda.Visibility = somenteAnotacao ? Visibility.Collapsed : Visibility.Visible;
+        TxtAjudaAnotacao.Visibility = somenteAnotacao ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private TipoEmprestimo TipoAtual => BotaoEmprestei.IsChecked == true
@@ -88,7 +103,8 @@ public partial class EmprestimoDialog : Window
             }
 
             var carteira = (Carteira?)ComboCarteira.SelectedItem;
-            if (carteira is null)
+            bool somenteAnotacao = CheckSomenteAnotacao.IsChecked == true;
+            if (carteira is null && !somenteAnotacao)
             {
                 MostrarErro("Selecione a carteira da movimentação");
                 return;
@@ -100,7 +116,8 @@ public partial class EmprestimoDialog : Window
                 CampoNome.Text,
                 ValorMonetario.ParseCentavos(CampoValor.Text),
                 DateOnly.FromDateTime(CampoData.DataSelecionada.Value),
-                carteira.Id);
+                carteira?.Id,
+                !somenteAnotacao);
 
             DialogResult = true;
         }

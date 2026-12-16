@@ -47,11 +47,18 @@
         <TextBlock Text="Previsão de retorno" Style="{StaticResource RotuloForm}" Margin="0,14,0,4" />
         <views:SeletorData x:Name="CampoData" AutomationProperties.Name="Data do empréstimo" />
 
+        <!-- D-30: empréstimo como anotação pura, sem segunda movimentação na carteira -->
+        <CheckBox x:Name="CheckSomenteAnotacao" Content="Somente anotação (não gerar movimentação na carteira)"
+                  Margin="2,16,0,0" Checked="AoMudarSomenteAnotacao" Unchecked="AoMudarSomenteAnotacao" />
+
         <TextBlock Text="Carteira" Style="{StaticResource RotuloForm}" Margin="0,14,0,4" />
         <ComboBox x:Name="ComboCarteira" DisplayMemberPath="Nome" />
 
-        <TextBlock Style="{StaticResource TextoSecundario}" Margin="2,10,0,0" TextWrapping="Wrap"
+        <TextBlock x:Name="TxtAjuda" Style="{StaticResource TextoSecundario}" Margin="2,10,0,0" TextWrapping="Wrap"
                    Text="Emprestei gera uma saída; Pedi emprestado gera uma entrada na carteira escolhida." />
+        <TextBlock x:Name="TxtAjudaAnotacao" Style="{StaticResource TextoSecundario}" Margin="2,10,0,0" TextWrapping="Wrap"
+                   Visibility="Collapsed"
+                   Text="Somente anotação: o empréstimo fica registrado para controle e lembrete, sem gerar saída ou entrada na carteira. Use quando o dinheiro já saiu por outra transação — ex.: a divisão de uma compra já lançada." />
 
         <TextBlock x:Name="TxtErro" Style="{StaticResource TextoErro}" Margin="2,14,0,0"
                    Visibility="Collapsed" TextWrapping="Wrap" />

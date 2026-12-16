@@ -228,6 +228,8 @@ public sealed class Database : IDisposable
                 """,
                 "INSERT INTO compra_cartao_credito_new SELECT id, nome, valor_total_centavos, valor_entrada_centavos, parcelas, vencimento, parcelas_pagas, carteira_id, transacao_id FROM compra_cartao_credito");
 
+            // gerar_movimentacao (D-30) já foi adicionada por MigrarColunasPlanejamento
+            // antes do rebuild; o copy a carrega adiante (default 1 nos legados).
             RecriarTabela(conn, "emprestimo", """
                 CREATE TABLE emprestimo_new (
                     id             TEXT PRIMARY KEY,
@@ -236,10 +238,11 @@ public sealed class Database : IDisposable
                     valor_centavos INTEGER NOT NULL,
                     data_pagamento TEXT    NOT NULL,
                     carteira_id    TEXT    DEFAULT '00000000-0000-0000-0000-000000000001' REFERENCES carteira (id) ON DELETE SET NULL,
-                    transacao_id   TEXT    REFERENCES transacao (id) ON DELETE SET NULL
+                    transacao_id   TEXT    REFERENCES transacao (id) ON DELETE SET NULL,
+                    gerar_movimentacao INTEGER NOT NULL DEFAULT 1
                 )
                 """,
-                "INSERT INTO emprestimo_new SELECT id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id FROM emprestimo");
+                "INSERT INTO emprestimo_new (id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id, gerar_movimentacao) SELECT id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id, gerar_movimentacao FROM emprestimo");
 
             RecriarTabela(conn, "cartao_pagamento", """
                 CREATE TABLE cartao_pagamento_new (
@@ -401,7 +404,8 @@ public sealed class Database : IDisposable
                 valor_centavos INTEGER NOT NULL,
                 data_pagamento TEXT    NOT NULL,
                 carteira_id    TEXT    DEFAULT '00000000-0000-0000-0000-000000000001' REFERENCES carteira (id) ON DELETE SET NULL,
-                transacao_id   TEXT    REFERENCES transacao (id) ON DELETE SET NULL
+                transacao_id   TEXT    REFERENCES transacao (id) ON DELETE SET NULL,
+                gerar_movimentacao INTEGER NOT NULL DEFAULT 1
             )
             """);
 
@@ -443,9 +447,10 @@ public sealed class Database : IDisposable
             """);
     }
 
-    /// <summary>Migrations das tabelas de cartão e empréstimo (D-10/D-11): colunas de
-    /// carteira, vínculo com a transação gerada e parcelas pagas. Default preserva
-    /// registros legados (sem movimentação, nada pago).</summary>
+    /// <summary>Migrations das tabelas de cartão e empréstimo (D-10/D-11/D-30): colunas de
+    /// carteira, vínculo com a transação gerada, parcelas pagas e "somente anotação"
+    /// (D-30, default 1 = gera movimentação — comportamento D-10 preservado nos
+    /// legados). Defaults preservam registros legados (sem movimentação, nada pago).</summary>
     private static void MigrarColunasPlanejamento(SqliteConnection conn)
     {
         AdicionarColunaSeFaltar(conn, "compra_cartao_credito", "valor_entrada_centavos", "INTEGER NOT NULL DEFAULT 0");
@@ -454,6 +459,7 @@ public sealed class Database : IDisposable
         AdicionarColunaSeFaltar(conn, "compra_cartao_credito", "transacao_id", "TEXT");
         AdicionarColunaSeFaltar(conn, "emprestimo", "carteira_id", "TEXT DEFAULT '00000000-0000-0000-0000-000000000001'");
         AdicionarColunaSeFaltar(conn, "emprestimo", "transacao_id", "TEXT");
+        AdicionarColunaSeFaltar(conn, "emprestimo", "gerar_movimentacao", "INTEGER NOT NULL DEFAULT 1");
     }
 
     private static void AdicionarColunaSeFaltar(SqliteConnection conn, string tabela, string coluna, string definicao)

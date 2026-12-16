@@ -6,13 +6,13 @@ namespace SmartFinance.Data;
 public sealed class EmprestimoRepository(Database db) : RepositoryBase(db)
 {
     private const string Colunas =
-        "id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id";
+        "id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id, gerar_movimentacao";
 
     public void Inserir(Emprestimo emprestimo)
     {
         using var comando = Comando("""
-            INSERT INTO emprestimo (id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id)
-            VALUES ($id, $tipo, $nome, $valor, $dataPagamento, $carteiraId, $transacaoId)
+            INSERT INTO emprestimo (id, tipo, nome, valor_centavos, data_pagamento, carteira_id, transacao_id, gerar_movimentacao)
+            VALUES ($id, $tipo, $nome, $valor, $dataPagamento, $carteiraId, $transacaoId, $gerarMovimentacao)
             """);
         PreencherParametros(comando, emprestimo);
         comando.ExecuteNonQuery();
@@ -23,7 +23,7 @@ public sealed class EmprestimoRepository(Database db) : RepositoryBase(db)
         using var comando = Comando("""
             UPDATE emprestimo
             SET tipo = $tipo, nome = $nome, valor_centavos = $valor, data_pagamento = $dataPagamento,
-                carteira_id = $carteiraId, transacao_id = $transacaoId
+                carteira_id = $carteiraId, transacao_id = $transacaoId, gerar_movimentacao = $gerarMovimentacao
             WHERE id = $id
             """);
         PreencherParametros(comando, emprestimo);
@@ -81,6 +81,7 @@ public void Deletar(Guid id)
         comando.Parameters.AddWithValue("$dataPagamento", emprestimo.DataPagamento);
         comando.Parameters.AddWithValue("$carteiraId", emprestimo.CarteiraId?.ToString() ?? Database.CarteiraBancoId.ToString());
         comando.Parameters.AddWithValue("$transacaoId", (object?)emprestimo.TransacaoId?.ToString() ?? DBNull.Value);
+        comando.Parameters.AddWithValue("$gerarMovimentacao", emprestimo.GerarMovimentacao ? 1 : 0);
     }
 
     private static Emprestimo Ler(SqliteDataReader reader)
@@ -92,6 +93,7 @@ public void Deletar(Guid id)
             reader.GetInt64(3),
             reader.GetFieldValue<DateOnly>(4),
             reader.IsDBNull(5) ? Database.CarteiraBancoId : reader.GetGuid(5),
-            reader.IsDBNull(6) ? null : reader.GetGuid(6));
+            reader.IsDBNull(6) ? null : reader.GetGuid(6),
+            reader.GetInt64(7) != 0);
     }
 }

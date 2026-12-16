@@ -131,6 +131,10 @@ public class MigrationTests : IDisposable
         Assert.Equal("aaaaaaaa-0000-0000-0000-000000000001",
             EscalarTexto(caminho, "SELECT transacao_id FROM compra_cartao_credito WHERE id = 'cccccccc-0000-0000-0000-000000000001'"));
 
+        // D-30: gerar_movimentacao sobrevive ao rebuild com default 1 (legado = D-10)
+        Assert.Equal("1", EscalarTexto(caminho,
+            "SELECT gerar_movimentacao FROM emprestimo WHERE id = 'eeeeeeee-0000-0000-0000-000000000001'"));
+
         // FKs presentes após a migração
         using var conn = new SqliteConnection($"Data Source={caminho};Pooling=false");
         conn.Open();
@@ -213,6 +217,40 @@ public class MigrationTests : IDisposable
         cmd.ExecuteNonQuery();
 
         Assert.Equal("", NullIfNull(EscalarTexto(caminho, "SELECT transacao_id FROM emprestimo WHERE id = 'eeeeeeee-9999-0000-0000-000000000001'")));
+    }
+
+    [Fact]
+    public void Migracao_BancoV1SemColunaAnotacao_AdicionaComDefault1()
+    {
+        // Caso do usuário: banco v1 (já migrado em 2026-12) sem a coluna D-30.
+        // O Initialize a adiciona com default 1 — empréstimos existentes mantêm
+        // o comportamento D-10 (geram movimentação) e o serviço lê o legado.
+        string caminho = Caminho("anotacao.db");
+        Executar(caminho, """
+            CREATE TABLE carteira (id TEXT PRIMARY KEY, nome TEXT NOT NULL UNIQUE, saldo_inicial_centavos INTEGER NOT NULL DEFAULT 0);
+            INSERT INTO carteira (id, nome) VALUES ('00000000-0000-0000-0000-000000000001', 'Banco');
+            CREATE TABLE transacao (id TEXT PRIMARY KEY, descricao TEXT NOT NULL, comentario TEXT NOT NULL DEFAULT '', valor_centavos INTEGER NOT NULL, tipo TEXT NOT NULL, data TEXT NOT NULL, meta_id TEXT, categoria TEXT, carteira_id TEXT);
+            CREATE TABLE emprestimo (id TEXT PRIMARY KEY, tipo TEXT NOT NULL, nome TEXT NOT NULL, valor_centavos INTEGER NOT NULL, data_pagamento TEXT NOT NULL, carteira_id TEXT DEFAULT '00000000-0000-0000-0000-000000000001', transacao_id TEXT);
+            INSERT INTO emprestimo (id, tipo, nome, valor_centavos, data_pagamento, transacao_id) VALUES
+              ('eeeeeeee-3333-4444-5555-666666666666', 'Emprestei', 'Ana', 15000, '2026-12-01', NULL);
+            PRAGMA user_version = 1;
+            """);
+
+        using (var db = new Database(caminho))
+        {
+            db.Initialize();
+        }
+
+        Assert.Equal("1", EscalarTexto(caminho,
+            "SELECT gerar_movimentacao FROM emprestimo WHERE id = 'eeeeeeee-3333-4444-5555-666666666666'"));
+
+        using var db2 = new Database(caminho);
+        db2.Initialize();
+        var emprestimo = new EmprestimoRepository(db2)
+            .BuscarPorId(Guid.Parse("eeeeeeee-3333-4444-5555-666666666666"));
+        Assert.NotNull(emprestimo);
+        Assert.True(emprestimo!.GerarMovimentacao);
+        Assert.Null(emprestimo.TransacaoId);
     }
 
     // ── utilitários ───────────────────────────────────────────────────────

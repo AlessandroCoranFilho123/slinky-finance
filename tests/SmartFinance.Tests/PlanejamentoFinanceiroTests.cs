@@ -112,6 +112,75 @@ public class CartaoEmprestimoMetaServiceTests : IDisposable
         Assert.Empty(_app.Emprestimos.ListarTodas());
     }
 
+    // ── D-30: empréstimo como anotação (sem movimentação) ─────────────────
+
+    [Fact]
+    public void Emprestimos_SomenteAnotacao_NaoGeraMovimentacao()
+    {
+        // cenário do usuário: compra já lançada como saída; o empréstimo é só
+        // o lembrete da parte que falta receber — não pode lançar 2ª saída.
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 1000_00);
+        _app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.Compras, 100_00, null, "Kit Shopee", Hoje);
+
+        _app.Emprestimos.Salvar(null, TipoEmprestimo.Emprestei, "Mãe (metade do kit)", 50_00,
+            Hoje.AddDays(10), Database.CarteiraBancoId, gerarMovimentacao: false);
+
+        var emprestimo = Assert.Single(_app.Emprestimos.ListarTodas());
+        Assert.False(emprestimo.GerarMovimentacao);
+        Assert.Null(emprestimo.TransacaoId);
+        Assert.Single(_app.TransacaoRepo.ListarTodas()); // só a compra, sem o empréstimo
+        Assert.Equal(900_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+        Assert.Equal(50_00, _app.Emprestimos.TotalPorTipoCentavos(TipoEmprestimo.Emprestei));
+    }
+
+    [Fact]
+    public void Emprestimos_SomenteAnotacao_EditandoPassaAGerarMovimentacao()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 1000_00);
+        _app.Emprestimos.Salvar(null, TipoEmprestimo.Emprestei, "Ana", 200_00, Hoje,
+            Database.CarteiraBancoId, gerarMovimentacao: false);
+
+        var emprestimo = _app.Emprestimos.ListarTodas().Single();
+        _app.Emprestimos.Salvar(emprestimo.Id, TipoEmprestimo.Emprestei, "Ana", 200_00,
+            Hoje, Database.CarteiraBancoId);
+
+        var apos = _app.Emprestimos.ListarTodas().Single();
+        Assert.True(apos.GerarMovimentacao);
+        Assert.NotNull(apos.TransacaoId);
+        Assert.Equal(800_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+    }
+
+    [Fact]
+    public void Emprestimos_ComMovimentacao_EditandoParaSomenteAnotacao_Estorna()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 1000_00);
+        _app.Emprestimos.Salvar(null, TipoEmprestimo.Emprestei, "Ana", 200_00, Hoje, Database.CarteiraBancoId);
+        var emprestimo = _app.Emprestimos.ListarTodas().Single();
+        Assert.NotNull(emprestimo.TransacaoId);
+
+        _app.Emprestimos.Salvar(emprestimo.Id, TipoEmprestimo.Emprestei, "Ana", 200_00, Hoje,
+            Database.CarteiraBancoId, gerarMovimentacao: false);
+
+        var apos = _app.Emprestimos.ListarTodas().Single();
+        Assert.False(apos.GerarMovimentacao);
+        Assert.Null(apos.TransacaoId);
+        Assert.Empty(_app.TransacaoRepo.ListarTodas());
+        Assert.Equal(1000_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+    }
+
+    [Fact]
+    public void Emprestimos_SomenteAnotacao_ExcluirNaoFalha()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        _app.Emprestimos.Salvar(null, TipoEmprestimo.Emprestei, "Ana", 200_00, Hoje,
+            Database.CarteiraBancoId, gerarMovimentacao: false);
+
+        _app.Emprestimos.Deletar(_app.Emprestimos.ListarTodas().Single().Id);
+
+        Assert.Empty(_app.Emprestimos.ListarTodas());
+        Assert.Equal(500_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+    }
+
     // ── Metas ─────────────────────────────────────────────────────────────
 
     [Fact]

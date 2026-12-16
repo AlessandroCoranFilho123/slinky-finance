@@ -6,7 +6,11 @@ namespace SmartFinance.Services;
 /// <summary>
 /// Empréstimos (D-10): o cadastro gera a movimentação real na carteira —
 /// "Emprestei" é saída, "Pedi emprestado" é entrada — vinculada via transacao_id;
-/// exclusão estorna e edição reajusta.
+/// exclusão estorna e edição reajusta. D-30: com
+/// <c>gerarMovimentacao = false</c> o registro é uma anotação pura (sem saída/
+/// entrada, transacao_id nulo) para dívidas cujo dinheiro já saiu por outra
+/// transação — ex.: divisão de uma compra já lançada; a edição alterna o modo
+/// (desligar estorna a movimentação, ligar gera uma nova).
 /// </summary>
 public sealed class EmprestimoService(
     Database db,
@@ -14,7 +18,7 @@ public sealed class EmprestimoService(
     TransacaoRepository transacaoRepository,
     TransacaoService transacoes)
 {
-    public void Salvar(Guid? id, TipoEmprestimo tipo, string nome, long valorCentavos, DateOnly dataPagamento, Guid? carteiraId)
+    public void Salvar(Guid? id, TipoEmprestimo tipo, string nome, long valorCentavos, DateOnly dataPagamento, Guid? carteiraId, bool gerarMovimentacao = true)
     {
         if (string.IsNullOrWhiteSpace(nome))
         {
@@ -48,27 +52,33 @@ public sealed class EmprestimoService(
 
             EstornarMovimentacao(movimentacaoAnterior);
 
-            bool saida = tipo == TipoEmprestimo.Emprestei;
-            var movimentacao = new Transacao(
-                Guid.NewGuid(),
-                saida ? $"Empréstimo concedido: {emprestimo.Nome}" : $"Empréstimo recebido: {emprestimo.Nome}",
-                string.Empty,
-                emprestimo.ValorCentavos,
-                saida ? TipoTransacao.Saida : TipoTransacao.Entrada,
-                dataMovimentacao,
-                null,
-                Categoria.Emprestimo,
-                emprestimo.CarteiraId);
+            // D-30: "somente anotação" não lança movimentação — o registro fica
+            // só para rastreio/lembrete da dívida (transacao_id nulo).
+            Transacao? movimentacao = null;
+            if (gerarMovimentacao)
+            {
+                bool saida = tipo == TipoEmprestimo.Emprestei;
+                movimentacao = new Transacao(
+                    Guid.NewGuid(),
+                    saida ? $"Empréstimo concedido: {emprestimo.Nome}" : $"Empréstimo recebido: {emprestimo.Nome}",
+                    string.Empty,
+                    emprestimo.ValorCentavos,
+                    saida ? TipoTransacao.Saida : TipoTransacao.Entrada,
+                    dataMovimentacao,
+                    null,
+                    Categoria.Emprestimo,
+                    emprestimo.CarteiraId);
 
-            transacaoRepository.Inserir(movimentacao);
+                transacaoRepository.Inserir(movimentacao);
+            }
 
             if (id is null)
             {
-                repository.Inserir(emprestimo with { TransacaoId = movimentacao.Id });
+                repository.Inserir(emprestimo with { TransacaoId = movimentacao?.Id, GerarMovimentacao = gerarMovimentacao });
             }
             else
             {
-                repository.Atualizar(emprestimo with { TransacaoId = movimentacao.Id });
+                repository.Atualizar(emprestimo with { TransacaoId = movimentacao?.Id, GerarMovimentacao = gerarMovimentacao });
             }
         });
     }

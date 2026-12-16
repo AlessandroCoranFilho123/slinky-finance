@@ -99,7 +99,9 @@ public sealed class LinhaEmprestimo
     {
         Emprestimo = emprestimo;
         Nome = emprestimo.Nome;
-        DataTexto = "Pagamento em " + Formatacao.Data(emprestimo.DataPagamento);
+        // D-30: marca na lista os registros que são anotação (sem movimentação).
+        DataTexto = "Pagamento em " + Formatacao.Data(emprestimo.DataPagamento)
+            + (emprestimo.GerarMovimentacao ? string.Empty : " · somente anotação");
         Valor = Formatacao.Moeda(emprestimo.ValorCentavos);
         Icone = Icones.CarregarTintido("emprestimo.png", Icones.CorIconeCategoria());
     }

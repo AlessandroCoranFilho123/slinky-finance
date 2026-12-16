@@ -62,6 +62,10 @@ public sealed record CompraCartaoCredito(
     }
 }
 
+/// <summary>D-30: <c>GerarMovimentacao = false</c> torna o registro uma anotação
+/// pura — nenhuma saída/entrada é lançada na carteira (<c>TransacaoId</c> fica
+/// nulo) e o empréstimo serve só para rastreio/lembrete da dívida. Caso de uso:
+/// o dinheiro já saiu por outra transação (ex.: divisão de uma compra já lançada).</summary>
 public sealed record Emprestimo(
     Guid Id,
     TipoEmprestimo Tipo,
@@ -69,7 +73,8 @@ public sealed record Emprestimo(
     long ValorCentavos,
     DateOnly DataPagamento,
     Guid? CarteiraId = null,
-    Guid? TransacaoId = null);
+    Guid? TransacaoId = null,
+    bool GerarMovimentacao = true);
 
 /// <summary>Pagamento vinculado a uma compra no cartão (D-14): a entrada paga no
 /// ato do acordo e cada parcela quitada. Cada pagamento tem sua própria

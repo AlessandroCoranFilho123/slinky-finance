@@ -10,7 +10,7 @@ A versão 3.x é uma **reescrita completa em C# / WPF (.NET 10)**. A versão ant
 - **Carteiras** — Banco e Dinheiro físico com saldo inicial editável e transferências entre elas, com validação de saldo.
 - **Metas** — acompanhamento de progresso com barra colorida; aplicar/resgatar dinheiro de uma meta gera transações automáticas, com limites ao restante e ao saldo disponível.
 - **Cartão de crédito** — acordos com entrada × parcelas (a saída no cadastro é só da entrada; as parcelas debitam quando pagas, validando saldo), amortização (quitar a última adiantada com desconto) e status de vencimento (verde / laranja / vermelho).
-- **Empréstimos** — registros separados entre "Emprestei pra alguém" e "Pedi emprestado", com totais por tipo.
+- **Empréstimos** — registros separados entre "Emprestei pra alguém" e "Pedi emprestado", com totais por tipo; opção **somente anotação** (sem gerar movimentação na carteira) para dívidas cujo dinheiro já saiu por outra transação — ex.: divisão de uma compra já lançada.
 - **A pagar** — compromissos recorrentes fora de banco/cartão (ex.: dividir streaming com amigos): anota quem você precisa pagar, marca como pago (gera a saída e avança o vencimento em um mês) e pausa sem perder o histórico.
 - **Lembretes** — banner "Próximos pagamentos" no dashboard reúne o que vence em até 7 dias (vencidos incluídos): parcelas do cartão e compromissos "A pagar".
 - **Dashboard** — saldo total, receitas e despesas do mês, saldos por carteira, transações recentes e metas.
