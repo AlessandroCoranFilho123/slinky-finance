@@ -26,6 +26,7 @@ Baixe o instalador `SmartFinance-Setup-<versão>.exe` (atalhos e desinstalador) 
 
 [![CI](https://github.com/AlessandroCoranFilho123/smart-finance/actions/workflows/ci.yml/badge.svg)](https://github.com/AlessandroCoranFilho123/smart-finance/actions/workflows/ci.yml)
 [![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white)](https://github.com/AlessandroCoranFilho123/smart-finance)
+[![Site](https://img.shields.io/badge/site-no%20ar-3D5BE0)](https://smart-finance-site-seven.vercel.app/)
 
 > O antivirus pode pedir confirmação na primeira execução por se tratar de um executável novo. O primeiro início também extrai bibliotecas nativas para uma pasta temporária e é um pouco mais lento; nas próximas execuções a inicialização é praticamente imediata.
 
