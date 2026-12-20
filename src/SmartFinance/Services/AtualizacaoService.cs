@@ -29,9 +29,9 @@ public static class AtualizacaoService
     private const string UrlLatest =
         "https://api.github.com/repos/AlessandroCoranFilho123/smart-finance/releases/latest";
 
-    // mutável (internal) para os testes apontarem para um arquivo temporário:
-    // mutar o arquivo real tocaria o %APPDATA% do usuário (auditoria 15/11/2026)
-    internal static string CaminhoControle { get; set; } = Path.Combine(
+    // caminho padrão do controle diário; os testes usam as sobrecargas com caminho explícito
+    // para não tocar o %APPDATA% real nem disputar o mesmo estático em paralelo (auditoria 15/11/2026)
+    internal static string CaminhoControle { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "SmartFinance", "atualizacao.json");
 
@@ -218,16 +218,18 @@ public static class AtualizacaoService
     }
 
     /// <summary>Deve verificar agora? (1× por dia)</summary>
-    public static bool DeveVerificarHoje()
+    public static bool DeveVerificarHoje() => DeveVerificarHoje(CaminhoControle);
+
+    internal static bool DeveVerificarHoje(string caminhoControle)
     {
         try
         {
-            if (!File.Exists(CaminhoControle))
+            if (!File.Exists(caminhoControle))
             {
                 return true;
             }
 
-            using var json = JsonDocument.Parse(File.ReadAllText(CaminhoControle));
+            using var json = JsonDocument.Parse(File.ReadAllText(caminhoControle));
             string ultima = json.RootElement.GetProperty("ultimaVerificacao").GetString() ?? "";
             return ultima != DateTime.Today.ToString("yyyy-MM-dd");
         }
@@ -237,12 +239,14 @@ public static class AtualizacaoService
         }
     }
 
-    public static void MarcarVerificadoHoje()
+    public static void MarcarVerificadoHoje() => MarcarVerificadoHoje(CaminhoControle);
+
+    internal static void MarcarVerificadoHoje(string caminhoControle)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(CaminhoControle)!);
-            File.WriteAllText(CaminhoControle,
+            Directory.CreateDirectory(Path.GetDirectoryName(caminhoControle)!);
+            File.WriteAllText(caminhoControle,
                 JsonSerializer.Serialize(new Controle(DateTime.Today.ToString("yyyy-MM-dd"))));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

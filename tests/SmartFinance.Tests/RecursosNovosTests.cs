@@ -312,20 +312,17 @@ public class RecursosNovosTests : IDisposable
     {
         // arquivo de controle em temp: tocar o %APPDATA% real sujaria o estado
         // do usuário e bloquearia a checagem diária do app (auditoria 15/11/2026)
-        var original = AtualizacaoService.CaminhoControle;
         var temporario = Path.Combine(Path.GetTempPath(), $"sf-f5-{Guid.NewGuid():N}.json");
-        AtualizacaoService.CaminhoControle = temporario;
         try
         {
-            Assert.True(AtualizacaoService.DeveVerificarHoje()); // sem arquivo de controle
-            AtualizacaoService.MarcarVerificadoHoje();
-            Assert.False(AtualizacaoService.DeveVerificarHoje());
-            AtualizacaoService.MarcarVerificadoHoje(); // idempotente no mesmo dia
-            Assert.False(AtualizacaoService.DeveVerificarHoje());
+            Assert.True(AtualizacaoService.DeveVerificarHoje(temporario)); // sem arquivo de controle
+            AtualizacaoService.MarcarVerificadoHoje(temporario);
+            Assert.False(AtualizacaoService.DeveVerificarHoje(temporario));
+            AtualizacaoService.MarcarVerificadoHoje(temporario); // idempotente no mesmo dia
+            Assert.False(AtualizacaoService.DeveVerificarHoje(temporario));
         }
         finally
         {
-            AtualizacaoService.CaminhoControle = original;
             File.Delete(temporario);
         }
     }

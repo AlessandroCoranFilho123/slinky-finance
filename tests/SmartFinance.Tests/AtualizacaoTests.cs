@@ -143,24 +143,15 @@ public class AtualizacaoTests : IDisposable
     public void VerificacaoDiaria_ControleEmDisco_RespeitaMarcacao()
     {
         string controle = Path.Combine(_dirTemp, "atualizacao.json");
-        string original = AtualizacaoService.CaminhoControle;
-        try
-        {
-            AtualizacaoService.CaminhoControle = controle;
 
-            Assert.True(AtualizacaoService.DeveVerificarHoje()); // não existe → deve checar
+        Assert.True(AtualizacaoService.DeveVerificarHoje(controle)); // não existe → deve checar
 
-            AtualizacaoService.MarcarVerificadoHoje();
+        AtualizacaoService.MarcarVerificadoHoje(controle);
 
-            Assert.False(AtualizacaoService.DeveVerificarHoje()); // marcado hoje → não recheca
+        Assert.False(AtualizacaoService.DeveVerificarHoje(controle)); // marcado hoje → não recheca
 
-            // simula controle de ontem
-            File.WriteAllText(controle, """{"ultimaVerificacao":"2000-01-01"}""");
-            Assert.True(AtualizacaoService.DeveVerificarHoje());
-        }
-        finally
-        {
-            AtualizacaoService.CaminhoControle = original;
-        }
+        // simula controle de ontem
+        File.WriteAllText(controle, """{"ultimaVerificacao":"2000-01-01"}""");
+        Assert.True(AtualizacaoService.DeveVerificarHoje(controle));
     }
 }
