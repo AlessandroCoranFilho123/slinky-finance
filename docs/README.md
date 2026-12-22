@@ -9,6 +9,9 @@
 - [SECURITY.md](SECURITY.md) — modelo de segurança, superfície de ataque e próximos passos.
 - [auditoria/DECISOES_PRODUTO.md](auditoria/DECISOES_PRODUTO.md) — decisões de produto registradas (D-xx, U-xx).
 
+Na raiz do repositório ficam o [README](../README.md), o [CONTRIBUTING](../CONTRIBUTING.md),
+o [CHANGELOG](../CHANGELOG.md) e o [Código de Conduta](../CODE_OF_CONDUCT.md).
+
 ## Histórico de auditorias
 
 - [audit/](audit/) — auditoria externa estática.
