@@ -12,6 +12,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>3.7.0</Version>
     <Authors>Alessandro Coran Filho</Authors>
+    <AssemblyTitle>Slinky Finance</AssemblyTitle>
+    <Product>Slinky Finance</Product>
+    <Description>Slinky Finance</Description>
+    <Copyright>Copyright (c) 2026 Alessandro Coran Filho</Copyright>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
     <!-- Publicação via linha de comando (ver README): dotnet publish com
