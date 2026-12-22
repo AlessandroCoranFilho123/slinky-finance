@@ -1,6 +1,6 @@
 # 13 - Conciliação das auditorias anteriores (SF-001…SF-058, AUD-001…009, F1-F6)
 
-**Projeto:** Smart Finance 3.6.0 — commit-base `e1cadad` → cadeia de trabalho de 2026-12-10/11
+**Projeto:** Slinky Finance 3.6.0 — commit-base `e1cadad` → cadeia de trabalho de 2026-12-10/11
 **Data:** 2026-12-11 (rev. 3 — 2026-12-13: push confirmado, reverificação, release 3.6.0 vs. local, SF-047 reavaliado; ver Adendo)
 **Pergunta respondida:** "todos os problemas encontrados nas auditorias anteriores já foram resolvidos?"
 **Fontes:** `docs/auditoria/externa/` (estática, SF-001…037), `docs/audit/` (executável, SF-040…051), `docs/audit/glm/` (SF-052…058), `docs/auditoria/` (AUD-001…009, REMAINING_ISSUES), `docs/auditoria-2026-12/` (rodada de dez/2026), `DECISOES_PRODUTO.md` (D-01…D-29).
@@ -50,7 +50,7 @@
 | SF-021 `TemaManager.Salvar` catch estreito | **CORRIGIDO** | `catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)` |
 | SF-022 Editar = delete+insert (rowid) | **REVOGADO (2026-12-11, D-24)** | A decisão "manter delete+insert" caiu: delete+insert violava a FK `cartao_pagamento.transacao_id` (`RESTRICT`) e desfazia vínculos via `SET NULL`. `TransacaoService.Atualizar` agora faz **UPDATE in-place**; falha de FK nunca mais explode no usuário |
 | SF-023 Meta não pré-selecionada | **CORRIGIDO** | `TransacaoDialog` pré-seleciona `MetaId` ao editar (SF-004/SF-023) |
-| SF-024 Sem transação/instância única | **DECIDIDO + IMPLEMENTADO (F3)** | Mutex `Local\SmartFinance.SingleInstance` |
+| SF-024 Sem transação/instância única | **DECIDIDO + IMPLEMENTADO (F3)** | Mutex `Local\SlinkyFinance.SingleInstance` |
 | SF-025 TextBlock anula cor do item | **CORRIGIDO** | `TextoNav` rebinda ao `Foreground` do RadioButton; D-18; pixels verificados |
 | SF-026 Docs com afirmações incorretas | **CORRIGIDO (2026-12-11)** | Contagens reais fixadas (301 unit + 15 GUI), ver REGRESSAO/ARQUITETURA/README; código morto removido; esta auditoria corrige as afirmações falsas de `7233e7b`; banners de errata adicionados a ~38 documentos (`Errata (2026-12-11)`) |
 | SF-027 Pacotes/NoWarn | **CORRIGIDO/REFUTADO** | `bundle_e_sqlite3 3.0.5` validado; `dotnet list package --vulnerable` vazio |
@@ -75,7 +75,7 @@ O commit `7233e7b` ("Fix SF-052 + SF-040/041/055/056") e os documentos `TRIAGEM_
 |---|---|---|
 | **SF-041 / SF-054** falha de instalação mata o app | **CORRIGIDO** | `MainWindow.OferecerAtualizacao` → janela de download com `Owner` + botão **Cancelar** (`CancellationTokenSource` no download); `AtualizacaoService.AguardarPartidaInstaladorAsync` monitora o processo: exit 0 → concluído; exit ≠ 0 → `Falha`, **o app permanece aberto** e o usuário é informado; ainda em execução → `EmExecucao` (Inno `CloseApplications`/`[Run]` fecha/reabre). Testes: `AtualizacaoTests` (10: falha/sucesso/em execução/cancelamento, limpeza de pasta, hash, marcação diária). `AtualizacaoTests.AguardarPartida_*` executam o instalador de verdade (`cmd.exe /c exit N`) |
 | **SF-046 / SF-055** janela de download sem Owner/cancelável | **CORRIGIDO** | Idem acima: Owner definido contra a janela principal; fechar a janela cancela o download (`CancellationTokenSource` ligado ao `HttpClient`/stream) |
-| **SF-048 / SF-056** acúmulo de instaladores | **CORRIGIDO** | `AtualizacaoService.LimparInstaladoresAntigos()` remove `SmartFinance-Setup-*.exe` antes de cada download (testado em `AtualizacaoTests`); capturas GUI passaram a gravar em `%TEMP%` (`SMARTFINANCE_CAPTURAS_DIR` redireciona) — nada mais sujo o repositório |
+| **SF-048 / SF-056** acúmulo de instaladores | **CORRIGIDO** | `AtualizacaoService.LimparInstaladoresAntigos()` remove `SlinkyFinance-Setup-*.exe` antes de cada download (testado em `AtualizacaoTests`); capturas GUI passaram a gravar em `%TEMP%` (`SLINKYFINANCE_CAPTURAS_DIR` redireciona) — nada mais sujo o repositório |
 | **SF-051** rótulo ambíguo | **CORRIGIDO** | `EmprestimoDialog.xaml`: "Previsão de retorno" (verificado no fonte em 2026-12-11) |
 
 `TRIAGEM_EXTERNA.md` recebeu errata datada; os demais documentos citando esses IDs receberam banner de errata apontando para este arquivo.
@@ -133,7 +133,7 @@ O commit `7233e7b` ("Fix SF-052 + SF-040/041/055/056") e os documentos `TRIAGEM_
 | TEST-01 | Suíte dependia de `%TEMP%`/repo para capturas e o filtro do CI era por nome de teste | Capturas para `%TEMP%`; filtro por trait `GuiExcluidoCI` no `ci.yml` |
 | TEST-02 | Falsos positivos/negativos GUI em sessão ativa/bloqueada (cliques coordenados caíam na janela do usuário) | `Foco.Exigir` (input cru só com a janela do app em primeiro plano, senão aborta) + `UiA.Invocar` (UIA para tudo que não exige coords) |
 | DOC-01/02 | Contagens de teste erradas (225/264/266 vs. reais) em README/ARQUITETURA/REGRESSAO; docs de triagem declarando como prontos itens inexistentes | Corrigidos e fixados (301 unit / 15 GUI); banners de errata em ~38 documentos; este relatório atualizado |
-| INFRA-01 | `AppId` do Inno "não é GUID" — **não é defeito** | Decisão de produto (ver §7 e `setup/SmartFinance.iss`); não alterar |
+| INFRA-01 | `AppId` do Inno "não é GUID" — **não é defeito** | Decisão de produto (ver §7 e `setup/SlinkyFinance.iss`); não alterar |
 | REPO-01 | ~315 MB de instaladores versionados em `setup/Output/` (7 arquivos; medido: **314,8 MB**) | **DECIDIDO (2026-12-12)** — removidos do índice (`git rm -r --cached`, arquivos mantidos em disco); purge do histórico não autorizado (§7) |
 
 ## 7. O que resta aberto (e por quê)
@@ -157,7 +157,7 @@ O commit `7233e7b` ("Fix SF-052 + SF-040/041/055/056") e os documentos `TRIAGEM_
 
 A resposta para a pergunta que motivou esta rodada — "todos os problemas das auditorias anteriores foram resolvidos?" — agora é: **sim, com as ressalvas de §7**. Os quatro "resolvidos no papel" foram implementados e testados; as lacunas de integridade referencial (SF-043/044, BD-01/02/03) viraram migration v1 com FKs, testes de regressão e bloqueio de UI; as afirmações falsas de documentação foram corrigidas na origem (docs + errata nos documentos históricos); e a suíte de regressão cobre cada classe de bug corrigida (ver `docs/REGRESSAO.md` §14–§19).
 
-Números desta verificação (2026-12-12): **301/301 testes unitários** (`dotnet test tests/SmartFinance.Tests`), 0 erros/avisos de build; GUI 15 testes com **13/13 verde no filtro de CI** (2 excluídos por ambiente); migration v0→v1 exercitada por `MigrationTests`; integridade transação↔origem coberta por `IntegridadeVinculoTests`; atualização do instalador coberta por `AtualizacaoTests`.
+Números desta verificação (2026-12-12): **301/301 testes unitários** (`dotnet test tests/SlinkyFinance.Tests`), 0 erros/avisos de build; GUI 15 testes com **13/13 verde no filtro de CI** (2 excluídos por ambiente); migration v0→v1 exercitada por `MigrationTests`; integridade transação↔origem coberta por `IntegridadeVinculoTests`; atualização do instalador coberta por `AtualizacaoTests`.
 
 
 

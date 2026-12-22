@@ -8,7 +8,7 @@ Base: `13_ISSUES_CATALOG.md` (SF-052…056) + achados herdados pendentes (SF-040
 ## Etapa 0 — CI verde (SF-052)
 
 - **Objetivo:** main verde no CI.
-- **Arquivos:** `tests/SmartFinance.GuiTests/DataTransacoesTests.cs`.
+- **Arquivos:** `tests/SlinkyFinance.GuiTests/DataTransacoesTests.cs`.
 - **Ordem:** tornar o commit de data determinístico (LostFocus em vez de ENTER; digitação via teclado no formato pt-BR já garantido pela Language fixa) + retry de asserção com espera.
 - **Riscos:** sensibilidade residual a foco — validar no CI antes de fechar.
 - **Critério:** CI verde no commit da correção (2 execuções consecutivas recomendado).

@@ -40,4 +40,4 @@ Base: `12_ISSUES_CATALOG.md`. Cada etapa fecha com suíte completa verde + teste
 
 ## Regressão obrigatória por etapa
 
-`dotnet test tests/SmartFinance.Tests` (136) + `tests/SmartFinance.GuiTests` (12) + capturas de tela nos dois temas (`CapturaTests`).
+`dotnet test tests/SlinkyFinance.Tests` (136) + `tests/SlinkyFinance.GuiTests` (12) + capturas de tela nos dois temas (`CapturaTests`).

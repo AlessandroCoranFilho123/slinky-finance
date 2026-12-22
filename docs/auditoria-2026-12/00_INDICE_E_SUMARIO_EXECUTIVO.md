@@ -1,6 +1,6 @@
-# Auditoria completa do Smart Finance — Dezembro/2026
+# Auditoria completa do Slinky Finance — Dezembro/2026
 
-**Projeto:** Smart Finance 3.6.0 (C# / WPF / .NET 10) — commit auditado `e1cadad` (`main`, 2026-12-10)
+**Projeto:** Slinky Finance 3.6.0 (C# / WPF / .NET 10) — commit auditado `e1cadad` (`main`, 2026-12-10)
 **Data:** 2026-12-11 · **Método:** leitura integral do código-fonte, build Release, execução das suítes de teste, inspeção de dependências e do processo de release; três verificações empíricas dedicadas (ver §4).
 **Anexos de origem:** `ingest-smartfinance.txt` (snapshot desatualizado, 3.4.0-era — usado só como histórico) e diagrama mermaid (útil, porém incompleto — ver 01-ARQUITETURA §2).
 

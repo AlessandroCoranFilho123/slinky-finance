@@ -15,7 +15,7 @@
 | Execução pós-instalação | `startup ok` |
 | Upgrade sobre instalação existente (arquivos substituídos) | OK |
 | **Reabertura automática após instalação silenciosa** | **OK — PID capturado** |
-| Desinstalação preservando `%APPDATA%\SmartFinance` | OK |
+| Desinstalação preservando `%APPDATA%\SlinkyFinance` | OK |
 | Portátil (exe único, sem instalador) | OK |
 
 ## Constatações

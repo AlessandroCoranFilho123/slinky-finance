@@ -3,8 +3,8 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
-**Escopo:** `tests/SmartFinance.Tests` (266 testes, executados nesta auditoria: **266/266 verde**) e `tests/SmartFinance.GuiTests` (15 testes; **13/13 verde** com os 2 filtros de CI; 15/15 executáveis localmente exceto DataTransacoes).
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Escopo:** `tests/SlinkyFinance.Tests` (266 testes, executados nesta auditoria: **266/266 verde**) e `tests/SlinkyFinance.GuiTests` (15 testes; **13/13 verde** com os 2 filtros de CI; 15/15 executáveis localmente exceto DataTransacoes).
 **Método:** execução real das suítes em Release; inspeção do conteúdo e da arquitetura dos testes; conferência cruzada com `docs/REGRESSAO.md` e inventários existentes.
 
 ---
@@ -18,11 +18,11 @@
 ## 2. Inventário executado e medido
 
 ```
-dotnet test tests/SmartFinance.Tests -c Release   → Aprovado! 266, 0 falhas (~35 s)
-dotnet test tests/SmartFinance.GuiTests -c Release \
+dotnet test tests/SlinkyFinance.Tests -c Release   → Aprovado! 266, 0 falhas (~35 s)
+dotnet test tests/SlinkyFinance.GuiTests -c Release \
     --filter "FullyQualifiedName!~Navegacao_Alcancar & FullyQualifiedName!~DataTransacoes"
                                                    → Aprovado! 13, 0 falhas (~2 min)
-dotnet test tests/SmartFinance.GuiTests --list-tests → 15 testes no total
+dotnet test tests/SlinkyFinance.GuiTests --list-tests → 15 testes no total
 ```
 
 | Suíte | Classes | Foco |

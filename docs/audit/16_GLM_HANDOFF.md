@@ -9,11 +9,11 @@ O GLM deverá preservar funcionalidades corretas e evitar refatorações não re
 
 ## 1. O que é
 
-Smart Finance 3.4.0: app desktop Windows de finanças pessoais (C# 14 / WPF / .NET 10 / SQLite em `%APPDATA%\SmartFinance\financas.db`), reescrito da versão JavaFX 2.x com schema compatível. Distribuição: instalador Inno + exe portátil; CI no GitHub Actions; auto-atualização embutida (F6).
+Slinky Finance 3.4.0: app desktop Windows de finanças pessoais (C# 14 / WPF / .NET 10 / SQLite em `%APPDATA%\SlinkyFinance\financas.db`), reescrito da versão JavaFX 2.x com schema compatível. Distribuição: instalador Inno + exe portátil; CI no GitHub Actions; auto-atualização embutida (F6).
 
 ## 2. Estrutura
 
-`Views (WPF) → Services (regras) → Data (SQLite)`; composição em `App.OnStartup` (classe `Servicos`); uma conexão SQLite; `Database.EmTransacao` reentrante; listas com view-models pré-formatados (`Views/Linhas.cs`); testes xUnit (unit `tests/SmartFinance.Tests`, UIA `tests/SmartFinance.GuiTests` com `xunit.runner.json` **serializado** — nunca paralelizar as fixtures de GUI).
+`Views (WPF) → Services (regras) → Data (SQLite)`; composição em `App.OnStartup` (classe `Servicos`); uma conexão SQLite; `Database.EmTransacao` reentrante; listas com view-models pré-formatados (`Views/Linhas.cs`); testes xUnit (unit `tests/SlinkyFinance.Tests`, UIA `tests/SlinkyFinance.GuiTests` com `xunit.runner.json` **serializado** — nunca paralelizar as fixtures de GUI).
 
 ## 3. Estado atual (commit `4810844`)
 
@@ -28,14 +28,14 @@ Prioridade: **SF-040** (competência das movimentações) → **SF-041** (falha 
 ## 5. Sequência de execução
 
 1. Ler `00`, `12`, `13`, `14`, `15` desta pasta e `DECISOES_PRODUTO.md` (em `docs/auditoria/`).
-2. Baseline: `dotnet build SmartFinance.slnx` + `dotnet test` completo (expectativa: 136 + 12 verdes).
+2. Baseline: `dotnet build SlinkyFinance.slnx` + `dotnet test` completo (expectativa: 136 + 12 verdes).
 3. Corrigir por etapa do roadmap, com teste que falha → correção → verde → suíte completa.
 4. Decisões de produto novas: registrar em `docs/auditoria/DECISOES_PRODUTO.md` antes de codificar.
 5. Documentação por último (`11_DOCUMENTATION_AUDIT.md`).
 
 ## 6. Cuidados especiais
 
-- **Nunca** usar o `financas.db` real em testes — cópia em `%TEMP%` ou `SMARTFINANCE_DB_PATH`.
+- **Nunca** usar o `financas.db` real em testes — cópia em `%TEMP%` ou `SLINKYFINANCE_DB_PATH`.
 - `EmTransacao` reentrante: manter atomicidade nas mudanças de F2 (estorno + inserção).
 - Instâncias de `Meta`/`CompraCartaoCredito`/`Emprestimo` vindas da UI são **potencialmente obsoletas** — o banco é a fonte da verdade (padrão SF-004).
 - Valores sempre `long` centavos; nada de `double`.

@@ -6,14 +6,14 @@
 
 | Caminho | Finalidade |
 |---|---|
-| `src/SmartFinance/SmartFinance.csproj` | App WPF `net10.0-windows`; publish-only props fora do csproj (linha de comando) |
-| `src/SmartFinance/Data/` | `Database` (conexão única, migrations, FTS5) + 5 repositórios |
-| `src/SmartFinance/Services/` | Regras: Transacao, Carteira, Meta, CartaoCredito, Emprestimo, Backup, Atualizacao, ValorMonetario, Formatacao, exportadores |
-| `src/SmartFinance/Views/` | MainWindow, 5 visões, 6 diálogos, `Linhas.cs`, `InteracaoLista.cs`, `MascaraValor.cs`, `Icones.cs`, `JanelaNativa.cs` |
-| `src/SmartFinance/Themes/` | Paletas clara/escura, estilos, templates |
-| `tests/SmartFinance.Tests/` | 136 execuções (9 classes) |
-| `tests/SmartFinance.GuiTests/` | 12 execuções UIA (interação, captura, acessibilidade, campos de data) |
-| `setup/SmartFinance.iss` | Instalador Inno (reabre o app também em instalação silenciosa) |
+| `src/SlinkyFinance/SlinkyFinance.csproj` | App WPF `net10.0-windows`; publish-only props fora do csproj (linha de comando) |
+| `src/SlinkyFinance/Data/` | `Database` (conexão única, migrations, FTS5) + 5 repositórios |
+| `src/SlinkyFinance/Services/` | Regras: Transacao, Carteira, Meta, CartaoCredito, Emprestimo, Backup, Atualizacao, ValorMonetario, Formatacao, exportadores |
+| `src/SlinkyFinance/Views/` | MainWindow, 5 visões, 6 diálogos, `Linhas.cs`, `InteracaoLista.cs`, `MascaraValor.cs`, `Icones.cs`, `JanelaNativa.cs` |
+| `src/SlinkyFinance/Themes/` | Paletas clara/escura, estilos, templates |
+| `tests/SlinkyFinance.Tests/` | 136 execuções (9 classes) |
+| `tests/SlinkyFinance.GuiTests/` | 12 execuções UIA (interação, captura, acessibilidade, campos de data) |
+| `setup/SlinkyFinance.iss` | Instalador Inno (reabre o app também em instalação silenciosa) |
 | `.github/workflows/ci.yml` | CI: build Release + suítes no `windows-latest` |
 | `docs/auditoria/` | Auditorias anteriores (internas + externa) e `imagens/` |
 

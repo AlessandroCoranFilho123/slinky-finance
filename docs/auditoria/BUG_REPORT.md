@@ -23,7 +23,7 @@
 - **Reprodutibilidade:** 100%
 - **Passos:** abrir Transações → digitar `!!!` na busca.
 - **Causa raiz:** `TransacaoRepository.CriarConsultaFts("!!!")` retorna string vazia (nenhum termo alfanumérico) e o código enviava `transacao_fts MATCH ''` → `SqliteException: fts5: syntax error near ""`. Bug herdado da versão Java.
-- **Evidência:** `tests/SmartFinance.Tests/AuditoriaTests.Busca_SomenteSimbolos_NaoDeveQuebrar` falhava com stack completo (TransacaoRepository.cs:126).
+- **Evidência:** `tests/SlinkyFinance.Tests/AuditoriaTests.Busca_SomenteSimbolos_NaoDeveQuebrar` falhava com stack completo (TransacaoRepository.cs:126).
 - **Correção:** filtro textual ignorado quando a consulta FTS gerada é vazia (`TransacaoRepository.ListarPorFiltro`).
 - **Validação:** teste passa na suíte; regressão completa 79/79.
 
@@ -60,7 +60,7 @@
 
 ## AUD-007 — Caminho de `settings.json` não isolável para testes — **INFORMATIVO — TESTABILIDADE**
 
-- `TemaManager` resolve o caminho via `Environment.GetFolderPath` (registro do Windows); a variável de ambiente `APPDATA` é ignorada, impedindo isolar preferências em testes de runtime (o banco é isolável via `SMARTFINANCE_DB_PATH`).
+- `TemaManager` resolve o caminho via `Environment.GetFolderPath` (registro do Windows); a variável de ambiente `APPDATA` é ignorada, impedindo isolar preferências em testes de runtime (o banco é isolável via `SLINKYFINANCE_DB_PATH`).
 
 ## Pré-auditoria — crash de startup em toda execução — **CRÍTICO — CORRIGIDO (commit 1a8bf16)**
 

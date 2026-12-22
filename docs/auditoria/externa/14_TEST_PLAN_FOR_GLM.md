@@ -15,7 +15,7 @@ Convenção dos testes xUnit: usar `TestApp` (banco isolado). Valores em centavo
 6. **Transferir** → combos legíveis.
 7. Aba **Cartão** com uma compra cadastrada → ícone na linha (SF-010).
 8. Item "Início" selecionado na barra lateral → contraste do texto (SF-025); barra de título da janela principal em modo escuro (SF-018).
-9. Forçar falha de startup: copiar `financas.db` para `%TEMP%`, corromper a **cópia**, rodar com `SMARTFINANCE_DB_PATH` apontando para ela → mensagem e **processo encerra** (SF-009). Nunca usar o banco real.
+9. Forçar falha de startup: copiar `financas.db` para `%TEMP%`, corromper a **cópia**, rodar com `SLINKYFINANCE_DB_PATH` apontando para ela → mensagem e **processo encerra** (SF-009). Nunca usar o banco real.
 10. Em Windows com cultura en-US: DatePicker em `dd/MM/yyyy` (SF-019).
 
 ## B. Testes automatizados novos (a escrever pelo GLM)
@@ -44,7 +44,7 @@ Convenção dos testes xUnit: usar `TestApp` (banco isolado). Valores em centavo
 | T-R | Reconciliação | cenário misto (entradas, saídas, metas, transferências, edições, exclusões) | executar sequência | soma dos saldos das carteiras + soma das metas == soma algébrica das entradas/saídas externas | igual em centavos |
 
 ## C. Regressão obrigatória
-`dotnet test tests/SmartFinance.Tests` — as 79 execuções existentes devem continuar verdes, **exceto** casos cuja regra foi alterada por decisão explícita (`ValorMonetarioTests` linha `1,005`; teste `ValorParcela_ArredondaParaCima`, renomear). Registrar cada exceção.
+`dotnet test tests/SlinkyFinance.Tests` — as 79 execuções existentes devem continuar verdes, **exceto** casos cuja regra foi alterada por decisão explícita (`ValorMonetarioTests` linha `1,005`; teste `ValorParcela_ArredondaParaCima`, renomear). Registrar cada exceção.
 
 ## D. Matriz de rastreabilidade
 
@@ -76,6 +76,6 @@ Convenção dos testes xUnit: usar `TestApp` (banco isolado). Valores em centavo
 | SF-024 | `CarteiraService.cs`, `TransacaoService.cs` | transação + `IMMEDIATE` | teste de duas conexões | sem saldo negativo |
 | SF-025 | `Global.xaml` | remover Foreground implícito | A.8 | contraste adequado |
 | SF-026 | docs, csproj | corrigir afirmações; avaliar `NoWarn` | revisão | docs coerentes |
-| SF-027 | `SmartFinance.csproj` | validar combinação de pacotes | `dotnet test` + smoke + publish | FTS5/WAL funcionam |
+| SF-027 | `SlinkyFinance.csproj` | validar combinação de pacotes | `dotnet test` + smoke + publish | FTS5/WAL funcionam |
 | SF-028 | views | validar item sob cursor; Enter | manual | comportamento correto |
 | SF-029 | `TransacaoService.cs` | validar Tipo×Categoria | T-003 | exceção |

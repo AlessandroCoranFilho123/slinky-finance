@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Smart Finance 3.4.0 (`722ceeb`): app desktop Windows de finanças pessoais (C# 14 / WPF / .NET 10 / SQLite em `%APPDATA%\SmartFinance\financas.db`), compatível com bancos 2.x, com 148 testes (136 unit + 12 GUI) verdes localmente, CI no GitHub Actions, instalador Inno + portátil, auto-atualização (F6) e backup diário.
+Slinky Finance 3.4.0 (`722ceeb`): app desktop Windows de finanças pessoais (C# 14 / WPF / .NET 10 / SQLite em `%APPDATA%\SlinkyFinance\financas.db`), compatível com bancos 2.x, com 148 testes (136 unit + 12 GUI) verdes localmente, CI no GitHub Actions, instalador Inno + portátil, auto-atualização (F6) e backup diário.
 
 ## Estado no commit auditado
 
@@ -23,7 +23,7 @@ Smart Finance 3.4.0 (`722ceeb`): app desktop Windows de finanças pessoais (C# 1
 
 ## Restrições
 
-- Não usar o `financas.db` real em testes (cópia/`SMARTFINANCE_DB_PATH`).
+- Não usar o `financas.db` real em testes (cópia/`SLINKYFINANCE_DB_PATH`).
 - Não introduzir `double` em valores; nada de `long` centavos quebrado.
 - Não quebrar compatibilidade de schema 2.x.
 - `EmTransacao` obrigatório em operações compostas; manter rollback total.

@@ -11,12 +11,12 @@
 | SF-053 | MEDIUM | CONFIRMED (fluxo) | Distribuição | Auto-atualização migra usuários portáteis para a instalação e abandona a cópia original |
 | SF-054 | MEDIUM | CONFIRMED (herdado SF-041) | Funcional | Falha na instalação de atualização fecha o app sem reabertura |
 | SF-055 | LOW | CONFIRMED (herdado SF-046) | WPF | Janela "Baixando atualização" sem Owner, não cancelável |
-| SF-056 | LOW | CONFIRMED (código) | Testes/limpeza | `%TEMP%\SmartFinance-Update` e `docs/auditoria/imagens` acumulam artefatos de teste/atualização |
+| SF-056 | LOW | CONFIRMED (código) | Testes/limpeza | `%TEMP%\SlinkyFinance-Update` e `docs/auditoria/imagens` acumulam artefatos de teste/atualização |
 
 ## SF-052 — Teste GUI de datas falha no CI (main vermelho)
 
 **Severidade:** MEDIUM (bloqueia confiança no pipeline; não é defeito de produto confirmado) · **Confiança:** CONFIRMED (log do runner)
-**Localização:** `tests/SmartFinance.GuiTests/DataTransacoesTests.cs` (`PreencherData`/`Limpar`).
+**Localização:** `tests/SlinkyFinance.GuiTests/DataTransacoesTests.cs` (`PreencherData`/`Limpar`).
 **Descrição:** no runner GitHub (cultura en-US, sessão sem interação humana), `ValuePattern.SetValue` + ENTER não **commita** a data no `DatePickerTextBox` — o `SelectedDateChanged` não dispara, o filtro não aplica e a lista mantém 3 itens (esperado 2). Local (pt-BR, sessão interativa) passa.
 **Evidência:** log do job `131296154751` (run do commit `722ceeb`): `Assert.Equal() Failure: Expected: 2 / Actual: 3` — 11/12 GUI.
 **Como reproduzir:** CI do repositório; localmente opcional forçar cultura en-US do runner.
@@ -30,7 +30,7 @@
 ## SF-053 — Auto-atualização migra usuários portáteis para instalação
 
 **Severidade:** MEDIUM · **Categoria:** Distribuição · **Confiança:** CONFIRMED (fluxo)
-**Descrição:** o F6 baixa sempre o **instalador** (asset `SmartFinance-Setup-*`), que instala em `{autopf}`. Quem executa o **exe portátil** (ex.: pasta Downloads) recebe uma segunda cópia instalada; a portátil fica obsoleta.
+**Descrição:** o F6 baixa sempre o **instalador** (asset `SlinkyFinance-Setup-*`), que instala em `{autopf}`. Quem executa o **exe portátil** (ex.: pasta Downloads) recebe uma segunda cópia instalada; a portátil fica obsoleta.
 **Impacto:** duplicidade de cópias e confusão sobre qual versão está usando.
 **Correção recomendada:** decisão de produto — (a) detectar modo portátil (exe em pasta gravável sem `unins000.exe`) e atualizar **in-place** o próprio exe (substituição agendada com batch de reinício); ou (b) documentar que o portátil é "modo avaliação" e a atualização converte para instalado.
 **Teste de validação:** atualização simulada do cenário portátil.
@@ -43,7 +43,7 @@
 **Severidade:** LOW · **Confiança:** CONFIRMED · Herdado (SF-046). Correção: `Owner = MainWindow` + `CancellationToken` no download.
 
 ## SF-056 — Acúmulo de artefatos (temp do F6 e imagens de captura)
-**Severidade:** LOW · **Confiança:** CONFIRMED (código) · `%TEMP%\SmartFinance-Update` sem limpeza de versões antigas; `CapturaTests` grava em `docs/auditoria/imagens` (árvore do repositório) durante o teste. Correção: limpar pasta antes de baixar; capturas com flag/destino configurável.
+**Severidade:** LOW · **Confiança:** CONFIRMED (código) · `%TEMP%\SlinkyFinance-Update` sem limpeza de versões antigas; `CapturaTests` grava em `docs/auditoria/imagens` (árvore do repositório) durante o teste. Correção: limpar pasta antes de baixar; capturas com flag/destino configurável.
 
 ## SF-057 — SeletorData não exposto na árvore UIA no runner de CI
 

@@ -4,8 +4,8 @@
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unitária | `dotnet test tests/SmartFinance.Tests` | **136/136** (36s) |
-| GUI/UIA | `dotnet test tests/SmartFinance.GuiTests -c Release` | **12/12** (1m39s) |
+| Unitária | `dotnet test tests/SlinkyFinance.Tests` | **136/136** (36s) |
+| GUI/UIA | `dotnet test tests/SlinkyFinance.GuiTests -c Release` | **12/12** (1m39s) |
 
 ## Inventário (métodos por classe)
 

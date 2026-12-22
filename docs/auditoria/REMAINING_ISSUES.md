@@ -10,10 +10,10 @@ Cada item da lista original recebeu implementação ou encerramento justificado.
 
 | # | Pendência original | Resolução |
 |---|---|---|
-| P1 | Testes GUI automatizados | **RESOLVIDO** — suíte FlaUI/UIA em `tests/SmartFinance.GuiTests` (navegação nas 5 visões, criação de transação persistida no banco, Escape fecha diálogos, tema alternado com persistência, diálogo de carteiras). Roda no CI (runner Windows com sessão interativa) e localmente via `dotnet test --filter Category=GUI` |
+| P1 | Testes GUI automatizados | **RESOLVIDO** — suíte FlaUI/UIA em `tests/SlinkyFinance.GuiTests` (navegação nas 5 visões, criação de transação persistida no banco, Escape fecha diálogos, tema alternado com persistência, diálogo de carteiras). Roda no CI (runner Windows com sessão interativa) e localmente via `dotnet test --filter Category=GUI` |
 | P3 | Soak prolongado | **RESOLVIDO** — soak de 30 min executado com o exe publicado (ver TEST_RESULTS) |
-| P5 | Instalador | **RESOLVIDO** — Inno Setup 6: `setup/SmartFinance.iss` gera `SmartFinance-Setup-3.1.0.exe` (atalhos, desinstalador, dados do usuário preservados). Ciclo instalar→executar→desinstalar testado |
-| P6 | Backup embutido | **RESOLVIDO** — `BackupService`: snapshot diário via API de backup do SQLite em `%APPDATA%\SmartFinance\backups`, retenção de 7; desativado quando o banco é isolado por `SMARTFINANCE_DB_PATH` |
+| P5 | Instalador | **RESOLVIDO** — Inno Setup 6: `setup/SlinkyFinance.iss` gera `SlinkyFinance-Setup-3.1.0.exe` (atalhos, desinstalador, dados do usuário preservados). Ciclo instalar→executar→desinstalar testado |
+| P6 | Backup embutido | **RESOLVIDO** — `BackupService`: snapshot diário via API de backup do SQLite em `%APPDATA%\SlinkyFinance\backups`, retenção de 7; desativado quando o banco é isolado por `SLINKYFINANCE_DB_PATH` |
 | P7 | CI | **RESOLVIDO** — `.github/workflows/ci.yml`: build Release + testes de negócio + testes GUI no windows-latest |
 | P8 | Rotação de log | **RESOLVIDO** — `erro.log` acima de 1MB é arquivado (`erro-<timestamp>.log`), mantendo 2 gerações |
 | P9 | DPI por monitor / Windows 11 | **PARCIALMENTE RESOLVIDO** — manifest `PerMonitorV2` (nitidez correta em monitores com escalas diferentes) e `supportedOS` Win10/11 declarado. Execução real em Windows 11 permanece sem evidência própria (não há máquina com Win11 disponível) |
@@ -24,7 +24,7 @@ Cada item da lista original recebeu implementação ou encerramento justificado.
 | # | Pendência original | Encerramento |
 |---|---|---|
 | P2 | Busca FTS com infixo CJK | **DECISÃO TÉCNICA: não alterar.** O tokenizer `trigram` corrigiria CJK, mas degrada buscas curtas pt-BR (o caso de uso real do aplicativo exige termos de ≥3 caracteres e muda semântica de prefixo). CJK é cenário irrelevante para o público do app. Comportamento documentado em AuditoriaTests |
-| P4 | Assinatura digital do executável | **EXTERNO AO CÓDIGO** — exige certificado de assinatura (custo anual + identidade do publisher). Procedimento quando decidido: comprar certificado OV/EV, assinar `signtool sign /fd SHA256 /tr <timestamp> dist\SmartFinance.exe` e o instalador; as notas de release já publicam o SHA-256 como compensação atual |
+| P4 | Assinatura digital do executável | **EXTERNO AO CÓDIGO** — exige certificado de assinatura (custo anual + identidade do publisher). Procedimento quando decidido: comprar certificado OV/EV, assinar `signtool sign /fd SHA256 /tr <timestamp> dist\SlinkyFinance.exe` e o instalador; as notas de release já publicam o SHA-256 como compensação atual |
 
 ## Novos itens observados nesta rodada
 
@@ -53,7 +53,7 @@ Itens **encerrados** na rodada 3: verificação visual (capturas + análise), ce
 | U2 decisões D-01…D-09 | **APROVADAS pelo usuário** ("concordo com tudo", 11/11/2026) — consolidadas em `DECISOES_PRODUTO.md`; revertíveis mediante solicitação |
 | F1 parcelas pagas | **IMPLEMENTADO** — coluna `parcelas_pagas` (migration compatível), campo no diálogo, "Em aberto" e "Parcelas por mês" amortizam; testes F1_* |
 | F2 cartão/empréstimos → carteiras | **IMPLEMENTADO** (D-10) — compra gera saída do total na carteira escolhida; "Emprestei" saída; "Pedi" entrada; exclusão estorna; edição reajusta (vínculo `transacao_id`); testes F2_* |
-| F3 instância única | **IMPLEMENTADO** — mutex `Local\SmartFinance.SingleInstance`; segunda instância traz a original à frente e encerra |
+| F3 instância única | **IMPLEMENTADO** — mutex `Local\SlinkyFinance.SingleInstance`; segunda instância traz a original à frente e encerra |
 | F4 simulações | **PARCIALMENTE EXECUTADO** — varredura UIA de acessibilidade (o que leitores de tela anunciam) implementada como teste permanente (2/2); Windows 11 e suspensão/hibernação **ficam para "um dia"** (decisão do usuário) |
 | F5 auto-atualização | **IMPLEMENTADO** — checagem diária silenciosa via GitHub Releases; se houver versão nova, pergunta e abre a página de download; falha de rede ignorada; testes F5_* |
 
@@ -67,7 +67,7 @@ Itens **encerrados** na rodada 3: verificação visual (capturas + análise), ce
 
 ## Rodada 8 (12/2026) — Fase A: cartão com entrada × parcelas e amortização
 
-Auditoria de uso real do usuário (`Smart Finance.md`): o caso Nubank (acordo de
+Auditoria de uso real do usuário (`Slinky Finance.md`): o caso Nubank (acordo de
 R$ 1.386,56, entrada R$ 75,33 paga à vista, 16× de R$ 86,65) deixava o saldo
 disponível negativo ao ser cadastrado, e o cartão não modelava entrada nem
 amortização (pagar a última parcela adiantada com desconto).
@@ -91,7 +91,7 @@ roxos do side menu difíceis de enxergar, logo/título desalinhados e botões
 |---|---|
 | Select da navegação no claro | **AJUSTADO (D-18)** — fundo suave `#E6EBFF` + texto accent (padrão dos itens selecionados do app); no escuro mantém accent sólido + branco. Chaves `BrushNavSelecionado[Texto]` por paleta, contraste ≥ 4,5:1 travado no `ContrasteTests` |
 | Ícones do side menu (roxos) | **CORRIGIDO** — recoloração em runtime preservando alpha (`Icones.CarregarTintido`): brancos no escuro, pretos no claro; reaplicados a cada troca de tema |
-| Logo e título "Smart Finance" centralizados no card da sidebar | **FEITO** (subtítulo centralizado junto, por coesão do bloco) |
+| Logo e título "Slinky Finance" centralizados no card da sidebar | **FEITO** (subtítulo centralizado junto, por coesão do bloco) |
 | "Carteiras"/"Transferir" alinhados ao card de saldos | **FEITO** — largura dos botões = largura exata do card (Binding ao `ActualWidth`) |
 | Revisão completa das cores do modo claro | **ENCERRADA (rodada 12, D-21)** — o anexo do redesign (paleta grafite escura + raios 8/6/3 + fonte) chegou e foi aplicado; o modo claro permaneceu inalterado por decisão (o anexo era do tema escuro); ver rodada 12 abaixo |
 
@@ -121,11 +121,11 @@ Relato do usuário: texto da UI com aspecto de "borrão", visível sobretudo no 
 | Tema escuro | Textos clareados (#E9EDF6 → #F4F6FB; #97A1B8 → #A9B3C9) para compensar a perda de peso visual; contraste ≥ 4,5:1 mantido (ContrasteTests) |
 | Guardas | `ConsistenciaProjetoTests.XamlSemEffectEmConteiner` (novo, varre `src/**/*.xaml`); `CapturaTests` ajustado à nova cor; REGRESSAO.md §12 |
 | Capturas | Todas as 25 regeneradas em 09/12/2026 com o tema corrigido |
-| Testes | 265 unitários verdes (`dotnet test tests/SmartFinance.Tests -c Release`) |
+| Testes | 265 unitários verdes (`dotnet test tests/SlinkyFinance.Tests -c Release`) |
 
 ## Rodada 12 (12/2026) — restyle do modo escuro (D-21)
 
-Anexo do usuário: `Palette.Dark.xaml` (paleta grafite neutra, um accent #3B6FD4) + mockup "Smart Finance — UI escura" (HTML; usado só como referência de cor/raio/fonte — layout/estrutura preservados, nenhum elemento removido ou adicionado). Trabalho feito na branch `ui/restyle-escuro`, em commits pequenos e verdes.
+Anexo do usuário: `Palette.Dark.xaml` (paleta grafite neutra, um accent #3B6FD4) + mockup "Slinky Finance — UI escura" (HTML; usado só como referência de cor/raio/fonte — layout/estrutura preservados, nenhum elemento removido ou adicionado). Trabalho feito na branch `ui/restyle-escuro`, em commits pequenos e verdes.
 
 | Item | Resultado |
 |---|---|

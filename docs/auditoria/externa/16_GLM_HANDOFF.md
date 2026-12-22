@@ -8,10 +8,10 @@
 O GLM deverá preservar funcionalidades corretas e evitar refatorações não relacionadas aos problemas identificados.
 
 ## 1. O que é
-Smart Finance 3.0: app desktop Windows de finanças pessoais (C# / WPF / .NET 10 / SQLite local em `%APPDATA%\SmartFinance\financas.db`). Reescrita de uma versão JavaFX 2.x; o **schema do banco é compatível com a 2.x** (mesmas tabelas, IDs de carteiras padrão, datas ISO, valores em centavos).
+Slinky Finance 3.0: app desktop Windows de finanças pessoais (C# / WPF / .NET 10 / SQLite local em `%APPDATA%\SlinkyFinance\financas.db`). Reescrita de uma versão JavaFX 2.x; o **schema do banco é compatível com a 2.x** (mesmas tabelas, IDs de carteiras padrão, datas ISO, valores em centavos).
 
 ## 2. Estrutura
-`Views (WPF)` → `Services (regras)` → `Data (SQLite)`. Composição em `App.OnStartup` (`Servicos`). Uma conexão SQLite única; `Database.EmTransacao` é reentrante. Linhas de lista são view-models pré-formatados (`Views/Linhas.cs`) com templates em `Themes/Templates.xaml`. Testes em `tests/SmartFinance.Tests` (xUnit, banco real em pasta temporária via `TestApp`); **não há teste de UI**.
+`Views (WPF)` → `Services (regras)` → `Data (SQLite)`. Composição em `App.OnStartup` (`Servicos`). Uma conexão SQLite única; `Database.EmTransacao` é reentrante. Linhas de lista são view-models pré-formatados (`Views/Linhas.cs`) com templates em `Themes/Templates.xaml`. Testes em `tests/SlinkyFinance.Tests` (xUnit, banco real em pasta temporária via `TestApp`); **não há teste de UI**.
 
 ## 3. Estado atual
 - Suíte existente: 79 execuções, reportadas verdes pela auditoria anterior (não reverificado nesta auditoria).
@@ -24,7 +24,7 @@ SF-001 → SF-010 → SF-002 → SF-003 → SF-009 (Etapa 0); depois SF-004, SF-
 ## 5. Sequência de execução
 1. Ler `00`, `12`, `13`, `14`, `15`.
 2. Rodar `dotnet build` e `dotnet test` e **registrar o resultado real** (baseline).
-3. Rodar o smoke manual (seção A de `14`) com um banco **de teste** (`SMARTFINANCE_DB_PATH`). Marcar cada achado de UI como confirmado ou refutado; refutados são descartados e anotados.
+3. Rodar o smoke manual (seção A de `14`) com um banco **de teste** (`SLINKYFINANCE_DB_PATH`). Marcar cada achado de UI como confirmado ou refutado; refutados são descartados e anotados.
 4. Para cada achado: reproduzir (teste que falha) → corrigir → teste verde → `dotnet test` completo.
 5. Decisões de produto pendentes (SF-007, SF-008, SF-013): registrar a decisão num arquivo antes de implementar; não decidir em silêncio.
 6. Atualizar documentação (Etapa 6) por último.

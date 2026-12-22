@@ -3,7 +3,7 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
 **Escopo:** todas as funcionalidades oferecidas ao usuário (README 3.6.0), fluxo a fluxo, contra o código e contra execução real da suíte.
 **Método:** exercício de cada fluxo no código + testes existentes + 3 cenários empíricos adicionais (órfãos) executados nesta auditoria.
 

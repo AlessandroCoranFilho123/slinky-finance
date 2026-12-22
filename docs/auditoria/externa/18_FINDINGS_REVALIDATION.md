@@ -290,7 +290,7 @@ Totais: VALID 16 · PARTIALLY VALID 9 · INCONCLUSIVE 4 · INVALID 0.
 | Causa técnica | `Salvar` captura só `IOException`; `UnauthorizedAccessException` não deriva dela |
 | Evidência | `TemaManager.Salvar`, chamado por `Aplicar` em `Inicializar` (dentro de `OnStartup`) |
 | Problema na original | Correto; faltou ligar a SF-009 |
-| Impacto real | Pasta `%APPDATA%\SmartFinance` sem escrita ⇒ falha de inicialização (zumbi, SF-009) |
+| Impacto real | Pasta `%APPDATA%\SlinkyFinance` sem escrita ⇒ falha de inicialização (zumbi, SF-009) |
 | Correção | Capturar também; não gravar em `Inicializar` |
 | Teste | `T-021` |
 | Pendências | — |
@@ -360,7 +360,7 @@ Totais: VALID 16 · PARTIALLY VALID 9 · INCONCLUSIVE 4 · INVALID 0.
 |---|---|
 | Veredito / Sev. / Conf. | PARTIALLY VALID · INFO · MEDIUM |
 | Causa técnica | `Microsoft.Data.Sqlite 10.0.0` + `SQLitePCLRaw.bundle_e_sqlite3 3.0.5` explícito |
-| Evidência | `SmartFinance.csproj`; justificativa em `SECURITY_REPORT.md` |
+| Evidência | `SlinkyFinance.csproj`; justificativa em `SECURITY_REPORT.md` |
 | Problema na original | `NoWarn` verificado; compatibilidade de pacotes e CVE **não verificados** (UNVERIFIED) |
 | Impacto real | Desconhecido; risco de incompatibilidade em runtime nativo/FTS5 |
 | Correção | Validar combinação (smoke + FTS5 + WAL + publish) |

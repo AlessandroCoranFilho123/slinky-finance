@@ -15,7 +15,7 @@
 | SF-045 | INFO | Funcional | Movimentações de cartão usam categoria `Compras` (misturam-se em filtros — comportamento D-10) | Alto |
 | SF-046 | LOW | Funcional | Janela "Baixando atualização" sem Owner e download não cancelável | Alto |
 | SF-047 | INFO | Segurança | Hash do instalador publicado no mesmo canal da release (mitigado por TLS + repositório) | Alto |
-| SF-048 | LOW | Funcional | `%TEMP%\SmartFinance-Update` acumula instaladores antigos | Alto |
+| SF-048 | LOW | Funcional | `%TEMP%\SlinkyFinance-Update` acumula instaladores antigos | Alto |
 | SF-049 | INFO | Testes | `ContrasteTests` resolve paletas por caminho relativo do repositório | Alto |
 | SF-050 | INFO | Funcional | `settings.json`/`atualizacao.json` sem versionamento de schema | Alto |
 | SF-051 | LOW | Funcional/UX | Rótulo "Data de pagamento" do empréstimo ambíguo | Alto |
@@ -39,7 +39,7 @@
 **Severidade:** MEDIUM · **Categoria:** Funcional · **Confiança:** Alto (leitura de fluxo; não reproduzido)
 **Localização:** `MainWindow.xaml.cs` (`OferecerAtualizacao` → `InstalarAtualizacao` + `Shutdown`).
 **Descrição:** após iniciar o instalador silencioso, o aplicativo encerra imediatamente. Se o instalador falhar (UAC recusado, disco cheio), ninguém reabre o app e nenhuma mensagem específica é mostrada.
-**Comportamento esperado:** detectar a falha (aguardar o processo do instalador; se ele terminar e o app não tiver sido reaberto, reabrir `{app}\SmartFinance.exe` e registrar no log) ou adiar o encerramento até o instalador ter iniciado com sucesso.
+**Comportamento esperado:** detectar a falha (aguardar o processo do instalador; se ele terminar e o app não tiver sido reaberto, reabrir `{app}\SlinkyFinance.exe` e registrar no log) ou adiar o encerramento até o instalador ter iniciado com sucesso.
 **Impacto:** o usuário precisa reabrir manualmente; a atualização falha silenciosamente.
 **Correção recomendada:** aguardar o processo do instalador (timeout), checar exit code, registrar e reabrir o app em caso de falha; em caso de sucesso o instalador já reabre ([Run] incondicional).
 **Arquivos:** `MainWindow.xaml.cs`, `AtualizacaoService.cs`.
@@ -74,7 +74,7 @@
 ## SF-047 — Hash do instalador no mesmo canal
 **Severidade:** INFO · Ver `06_SECURITY_AUDIT.md`. Mitigado por TLS/repositório; mudança de canal (ex.: assinatura de código) está encerrada por decisão U1.
 
-## SF-048 — Acúmulo em `%TEMP%\SmartFinance-Update`
+## SF-048 — Acúmulo em `%TEMP%\SlinkyFinance-Update`
 **Severidade:** LOW · Correção: apagar versões anteriores antes de baixar.
 
 ## SF-049 — Caminho relativo no ContrasteTests

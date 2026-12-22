@@ -3,7 +3,7 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 (C# / WPF / .NET 10) — commit `e1cadad` (main) · **Data:** 2026-12-11
+**Projeto:** Slinky Finance 3.6.0 (C# / WPF / .NET 10) — commit `e1cadad` (main) · **Data:** 2026-12-11
 **Escopo:** organização de camadas, acoplamento, composição, fluxo de dependências, padrões adotados, aderência do diagrama (mermaid anexo) à implementação.
 **Método:** leitura integral do código-fonte (`src/`), do grafo de dependências entre projetos e do esquema de composição em `App.OnStartup`; confronto com o diagrama mermaid anexado pelo solicitante e com `docs/ARQUITETURA.md`.
 
@@ -50,7 +50,7 @@ Todas as Views e diálogos fazem `private readonly Servicos _servicos = App.Serv
 **Recomendação:** injetar `Servicos` por construtor nas Views (a construção já é manual em `MainWindow`/`AoNavegar`) ou, no mínimo, inicializar `App.Servicos` antes de qualquer `InitializeComponent()` dependente. Esforço baixo; ganho real de testabilidade.
 
 ### ARQ-02 (Média) — Views vazam para a camada de dados
-`Database.CarteiraBancoId` / `CarteiraDinheiroFisicoId` (constantes de `SmartFinance.Data`) são referenciadas diretamente por Views e diálogos (`DashboardView.xaml.cs:29-30`, `TransacoesView.xaml.cs:74`, `CartoesView` via linhas, `TransferenciaDialog.xaml.cs:22-23`, `TransacaoDialog.xaml.cs:57`, `CartaoDialog.xaml.cs:47`, `PagamentoPessoalDialog.xaml.cs:99`). A UI conhece detalhes de persistência (GUIDs fixos do seed). Se as carteiras padrão mudarem, 6+ arquivos precisam mudar.
+`Database.CarteiraBancoId` / `CarteiraDinheiroFisicoId` (constantes de `SlinkyFinance.Data`) são referenciadas diretamente por Views e diálogos (`DashboardView.xaml.cs:29-30`, `TransacoesView.xaml.cs:74`, `CartoesView` via linhas, `TransferenciaDialog.xaml.cs:22-23`, `TransacaoDialog.xaml.cs:57`, `CartaoDialog.xaml.cs:47`, `PagamentoPessoalDialog.xaml.cs:99`). A UI conhece detalhes de persistência (GUIDs fixos do seed). Se as carteiras padrão mudarem, 6+ arquivos precisam mudar.
 **Recomendação:** expor `CarteiraService.CarteiraPadraoId()`/`CarteiraDinheiroId()` e usar só o serviço nas Views.
 
 ### ARQ-03 (Média) — Diálogos chamam `Servicos.Db.EmTransacao` diretamente
@@ -101,7 +101,7 @@ Pontos de atenção estrutural:
 2. **[P2]** Extrair `ICarteiraPadrao`/constantes de carteiras para um único ponto (`Servicos` ou `CarteiraService`) e remover usos de `Database.Carteira*Id` das Views (ARQ-02).
 3. **[P2]** Mover a transação de `CarteirasDialog` para `CarteiraService.AtualizarSaldosIniciais` (ARQ-03).
 4. **[P3]** Eliminar duplicação de categorias na UI (ARQ-05); remover `CalcularSaldoDisponivelCentavos` (ARQ-07); extrair constante `DiasAlertaVencimento = 7`.
-5. **[P3]** Documentar no `ARQUITETURA.md` a regra "Views nunca chamam `Database`" e adicioná-la como teste de arquitetura (ex.: teste que varre `.cs` de `Views/` proibindo `using SmartFinance.Data` — mesmo padrão do `ConsistenciaProjetoTests`).
+5. **[P3]** Documentar no `ARQUITETURA.md` a regra "Views nunca chamam `Database`" e adicioná-la como teste de arquitetura (ex.: teste que varre `.cs` de `Views/` proibindo `using SlinkyFinance.Data` — mesmo padrão do `ConsistenciaProjetoTests`).
 
 ## 8. Conclusão
 

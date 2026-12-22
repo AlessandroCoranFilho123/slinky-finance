@@ -61,7 +61,7 @@
 ## SF-002 — ComboBoxes de Carteira e Meta exibem `ToString()` bruto
 **Severidade:** HIGH · **Categoria:** Interface · **Confiança:** Alto (estático)
 **Localização:** `TransacaoDialog.xaml` (`ComboCarteira`, `ComboMeta`), `TransferenciaDialog.xaml` (`ComboOrigem`, `ComboDestino`); `Models/Meta.cs`, `Models/Carteira.cs`; `Themes/Templates.xaml` (sem DataTemplate para `Meta`/`Carteira`).
-**Descrição/Evidência:** os combos recebem `List<Carteira>`/`List<Meta>` sem `DisplayMemberPath`/`ItemTemplate`. `Carteira` é `record` (ToString gera `Carteira { Id = ..., Nome = Banco, SaldoInicialCentavos = 0 }`); `Meta` é classe sem `ToString` (mostra `SmartFinance.Models.Meta`). `ItemCombo` tem `ToString` — mostra que o padrão era conhecido.
+**Descrição/Evidência:** os combos recebem `List<Carteira>`/`List<Meta>` sem `DisplayMemberPath`/`ItemTemplate`. `Carteira` é `record` (ToString gera `Carteira { Id = ..., Nome = Banco, SaldoInicialCentavos = 0 }`); `Meta` é classe sem `ToString` (mostra `SlinkyFinance.Models.Meta`). `ItemCombo` tem `ToString` — mostra que o padrão era conhecido.
 **Impacto:** o usuário não distingue metas entre si ao aplicar/resgatar dinheiro → lançamento na meta errada.
 **Correção:** `DisplayMemberPath="Nome"` nos quatro combos (mais simples) ou DataTemplates. Não sobrescrever `ToString` do record de domínio.
 **Arquivos:** os dois XAMLs de diálogo (+ Templates.xaml se optar por template).
@@ -212,7 +212,7 @@ O setter local do `TextBlock` tem precedência sobre herança; o texto do item "
 ## SF-026 — Auditoria anterior e docs com afirmações incorretas
 **Severidade:** INFO · **Categoria:** Documentação · **Confiança:** Alto
 - `docs/auditoria/TEST_INVENTORY.md`: "ValorMonetarioTests — 20 métodos". O arquivo tem 5 métodos (21 execuções).
-- `AUDIT_REPORT.md`/`TEST_RESULTS.md`: "0 warnings" — `SmartFinance.csproj` suprime `CS8602` (`NoWarn`), o que mascara avisos de nulabilidade.
+- `AUDIT_REPORT.md`/`TEST_RESULTS.md`: "0 warnings" — `SlinkyFinance.csproj` suprime `CS8602` (`NoWarn`), o que mascara avisos de nulabilidade.
 - `ARQUITETURA.md`: barra de título "acompanha o modo escuro" (ver SF-018); "sem código morto" — são código sem uso no app: `Formatacao.TryParseData`, `ValorMonetario.FormatarCentavos`, `MainWindow.AbrirDialogTransacao`, `FonteSaldo` em `Global.xaml`, `using System.ComponentModel` em `DashboardView.xaml.cs`, `MetaService.CalcularProgressoPercentual/MetaConcluida/ContarMetasConcluidas/CalcularRestante` (só testes).
 - GUI e interação ficaram "NÃO EXECUTADO"; mesmo assim SF-001/002/003/010 são visíveis na leitura do XAML — a "revisão estrutural" não os encontrou.
 - Duas pastas de auditoria: `docs/auditoria/` (anterior) e `docs/audit/` (esta).
@@ -220,7 +220,7 @@ O setter local do `TextBlock` tem precedência sobre herança; o texto do item "
 - Nome de teste enganoso: `ValorParcela_ArredondaParaCima` afirma arredondamento para baixo.
 
 ## SF-027 — Dependências e build
-**Severidade:** INFO · **Confiança:** Médio · **Localização:** `SmartFinance.csproj`.
+**Severidade:** INFO · **Confiança:** Médio · **Localização:** `SlinkyFinance.csproj`.
 `Microsoft.Data.Sqlite 10.0.0` é compilado contra a linha 2.1.x do `SQLitePCLRaw`; forçar `bundle_e_sqlite3 3.0.5` é uma combinação que precisa ser validada (inicialização, FTS5, WAL) — a justificativa (CVE do 2.1.11) está em `SECURITY_REPORT.md` e não foi verificada nesta sessão. `NoWarn CS8602` (ver SF-026). `IncludeNativeLibrariesForSelfExtract` é incondicional enquanto o resto é só Release. Alvo `net10.0` com SDK 11 RC. Sem CI.
 
 ## SF-028 — Duplo clique e teclado

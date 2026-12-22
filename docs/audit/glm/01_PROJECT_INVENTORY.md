@@ -6,9 +6,9 @@
 
 | Projeto | Conteúdo |
 |---|---|
-| `src/SmartFinance` | App WPF (Data 6, Models 6, Services 11, Views 15+6 diálogos, Themes 4, Assets) |
-| `tests/SmartFinance.Tests` | 136 execuções / 9 classes |
-| `tests/SmartFinance.GuiTests` | 12 execuções / 4 classes (interação 6, captura 2, acessibilidade 2, datas 2) |
+| `src/SlinkyFinance` | App WPF (Data 6, Models 6, Services 11, Views 15+6 diálogos, Themes 4, Assets) |
+| `tests/SlinkyFinance.Tests` | 136 execuções / 9 classes |
+| `tests/SlinkyFinance.GuiTests` | 12 execuções / 4 classes (interação 6, captura 2, acessibilidade 2, datas 2) |
 | `setup/` | Inno Setup (reabre o app também em instalação silenciosa) |
 | `.github/workflows/ci.yml` | CI Windows (build Release + unit + GUI) |
 | `docs/audit/` | Auditoria executável (rodada anterior, SF-040..051) |

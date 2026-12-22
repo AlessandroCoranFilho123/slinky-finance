@@ -3,7 +3,7 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
 **Escopo:** CI/CD (`.github/workflows`), build/publicação (`setup/`), empacotamento (Inno Setup), estrutura do repositório, arquivos soltos, higiene do working tree.
 **Método:** inspeção dos arquivos; execução local do build Release e das suítes; `git status`; conferência de `.gitignore`.
 
@@ -21,9 +21,9 @@ Pipeline único, `windows-latest`, disparado em push/PR para `main`:
 
 1. `actions/checkout@v4`
 2. `setup-dotnet@v4` com `10.0.x`
-3. `dotnet build SmartFinance.slnx -c Release`
-4. `dotnet test tests/SmartFinance.Tests -c Release --no-build`
-5. `dotnet test tests/SmartFinance.GuiTests -c Release --no-build --filter 'FullyQualifiedName!~Navegacao_Alcancar & FullyQualifiedName!~DataTransacoes'`
+3. `dotnet build SlinkyFinance.slnx -c Release`
+4. `dotnet test tests/SlinkyFinance.Tests -c Release --no-build`
+5. `dotnet test tests/SlinkyFinance.GuiTests -c Release --no-build --filter 'FullyQualifiedName!~Navegacao_Alcancar & FullyQualifiedName!~DataTransacoes'`
 6. Dump de `erro.log` em `if: always()`
 
 **O que está certo:** build+testes em Release; GUI tests no runner interativo (não stub); diagnóstico pós-falha; `fail-fast` implícito.
@@ -40,14 +40,14 @@ Pipeline único, `windows-latest`, disparado em push/PR para `main`:
 | Sem artifact de `.trx`/resultados publicados | diagnóstico pós-falha depende do log cru |
 | Actions pinadas por major tag, não por SHA | ver DEP item 4 |
 
-## 3. Publicação e release (`setup/Publicar.ps1` + `SmartFinance.iss`)
+## 3. Publicação e release (`setup/Publicar.ps1` + `SlinkyFinance.iss`)
 
 **Pontos fortes (incomuns para projeto solo):**
 - Êxito exigido em cada etapa (`$ErrorActionPreference='Stop'`): branch = `main`, árvore limpa, bump sincronizado nos 3 arquivos (csproj/iss/manifest com regex específico — o bug do manifesto 3.4.5 virou guarda).
 - Publicação `--self-contained -p:PublishSingleFile=true -p:PublishReadyToRun=true`.
 - **Valida que o exe publicado inicia** (mata a release se o processo morre com código inesperado) — defesa real contra o bug SxS/manifesto.
 - Hashes SHA-256 do exe e do instalador nas notas da release; verificação ponta a ponta (baixa o asset publicado e confere o hash) antes de declarar sucesso.
-- Dados do usuário (`%APPDATA%\SmartFinance`) **preservados** na desinstalação (`[UninstallDelete]` vazio + comentário).
+- Dados do usuário (`%APPDATA%\SlinkyFinance`) **preservados** na desinstalação (`[UninstallDelete]` vazio + comentário).
 
 **Riscos/defeitos:**
 
@@ -70,13 +70,13 @@ Pipeline único, `windows-latest`, disparado em push/PR para `main`:
 ```
 
 - **21 PNGs de documentação modificados e não commitados** — resultado do restyle D-21. Se não forem commitados, o `Publicar.ps1` (exige árvore limpa) trava; e o histórico documental fica incompleto. **Ação: commitar ou descartar conscientemente.**
-- **`financas.db` (28 KB) na raiz do repositório** — banco SQLite **real** do usuário, não rastreado (`.gitignore: *.db`). Está protegido de commit acidental, mas é um arquivo de dados pessoais solto na árvore do projeto: qualquer `git add -f`, zip de pasta ou `git clean -fdx` o destruiria sem aviso. **Ação recomendada:** mover para `%APPDATA%\SmartFinance\` (local canônico) ou para fora do repo; apagar o `identifier.sqlite` (0 bytes, lixo de ferramenta).
+- **`financas.db` (28 KB) na raiz do repositório** — banco SQLite **real** do usuário, não rastreado (`.gitignore: *.db`). Está protegido de commit acidental, mas é um arquivo de dados pessoais solto na árvore do projeto: qualquer `git add -f`, zip de pasta ou `git clean -fdx` o destruiria sem aviso. **Ação recomendada:** mover para `%APPDATA%\SlinkyFinance\` (local canônico) ou para fora do repo; apagar o `identifier.sqlite` (0 bytes, lixo de ferramenta).
 - `.gitignore` cobre bin/obj/dist/outputs/IDE — correto para arquivos **novos**, mas **inócuo contra os 315 MB de instaladores já rastreados** (ver 4.1b). Incluir `*.db-shm`/`*.db-wal` está coberto por `*.db-*`.
 
 ### 4.1b Instaladores de 47 MB rastreados no git (achado desta auditoria, grave)
 
 Apesar de `.gitignore` listar `setup/Output/`, **sete instaladores estão versionados**:
-`setup/Output/SmartFinance-Setup-3.1.0.exe` … `3.4.2.exe` — **~315 MB no histórico do repositório** (`git ls-tree -r -l HEAD -- setup/Output`). Clones baixam centenas de MB à toa; binários de release não pertencem a VCS (pertencem às Releases do GitHub). Risco adicional: os `.exe` antigos contêm builds com defeitos já corrigidos. **Ação:** `git rm -r --cached setup/Output` + `git filter-repo` (ou BFG) para purgar o histórico, e release dos binários apenas via GitHub Releases.
+`setup/Output/SlinkyFinance-Setup-3.1.0.exe` … `3.4.2.exe` — **~315 MB no histórico do repositório** (`git ls-tree -r -l HEAD -- setup/Output`). Clones baixam centenas de MB à toa; binários de release não pertencem a VCS (pertencem às Releases do GitHub). Risco adicional: os `.exe` antigos contêm builds com defeitos já corrigidos. **Ação:** `git rm -r --cached setup/Output` + `git filter-repo` (ou BFG) para purgar o histórico, e release dos binários apenas via GitHub Releases.
 
 ### 4.2 Histórico e estrutura
 
@@ -104,7 +104,7 @@ Apesar de `.gitignore` listar `setup/Output/`, **sete instaladores estão versio
 3. **[P2]** Expurgar `setup/Output/*.exe` do histórico git (`git rm -r --cached` + filter-repo/BFG) e passar a publicar instaladores somente como assets de Release (§4.1b).
 4. **[P2]** `TreatWarningsAsErrors` em Release + `.editorconfig`.
 5. **[P3]** Release: gerar SBOM (`dotnet list package --include-transitive > sbom.txt` anexado à release) e checksums já existentes; considerar GitHub Actions para o passo de verificação (não para assinatura).
-6. **[P3]** `INFRA-01`: documentar o AppId como imutável no `SmartFinance.iss` (comentário) para ninguém "consertar" depois.
+6. **[P3]** `INFRA-01`: documentar o AppId como imutável no `SlinkyFinance.iss` (comentário) para ninguém "consertar" depois.
 7. **[P3]** Documentar matriz de testes de release no README (o que roda manualmente antes de cada release).
 
 ## 7. Conclusão

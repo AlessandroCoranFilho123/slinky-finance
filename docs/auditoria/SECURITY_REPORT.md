@@ -17,7 +17,7 @@ Classificações seguem BUG_REPORT (CRÍTICO/ALTO/MÉDIO/BAIXO/INFORMATIVO). Nen
 | S6 | Path traversal / manipulação de arquivos | PASSOU | Caminho do banco fixo em `%APPDATA%` (override apenas via variável de ambiente definida pelo próprio usuário); exportação usa `SaveFileDialog` |
 | S7 | Desserialização insegura | PASSOU | Único JSON lido é `settings.json` via `System.Text.Json` em tipos fechados |
 | S8 | Privilégios | PASSOU | Aplicativo executa como usuário comum (sem manifest de elevação); testes de runtime rodaram sem admin |
-| S9 | Integridade do executável distribuído | PASSOU | SHA-256 publicado nas notas da release; conferir com `certutil -hashfile SmartFinance.exe SHA256` |
+| S9 | Integridade do executável distribuído | PASSOU | SHA-256 publicado nas notas da release; conferir com `certutil -hashfile SlinkyFinance.exe SHA256` |
 
 ## Riscos residuais
 

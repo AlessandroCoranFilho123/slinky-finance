@@ -3,7 +3,7 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
 **Escopo:** `README.md`, `docs/` (ARQUITETURA, REGRESSAO, SECURITY), árvore `docs/audit*` e `docs/auditoria*/`, o snapshot de ingestão anexado à solicitação (`ingest-smartfinance.txt`, 13.512 linhas) e o diagrama mermaid anexo.
 **Método:** conferência de cada afirmação quantitativa e factual contra o repositório atual (build, testes, contagens, links).
 
@@ -98,4 +98,4 @@ MIT presente e coerente com "fonte aberta, distribuição permitida". `README` r
 
 ## 6. Conclusão
 
-A documentação do Smart Finance é **honesta, rastreável e incomumente rica em contexto de decisão** — e ao mesmo tempo **desatualizada em números e excessiva em camadas redundantes**. O custo de correção é baixo (horas) e o ganho, imediato: qualquer terceiro que chegue hoje sabe o que é verdade no código e o que é história.
+A documentação do Slinky Finance é **honesta, rastreável e incomumente rica em contexto de decisão** — e ao mesmo tempo **desatualizada em números e excessiva em camadas redundantes**. O custo de correção é baixo (horas) e o ganho, imediato: qualquer terceiro que chegue hoje sabe o que é verdade no código e o que é história.

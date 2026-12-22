@@ -3,7 +3,7 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
 **Escopo:** XAML (Views, Diálogos, Temas), code-behind de UI, acessibilidade, fluxos de interação, mensagens de erro, estados vazios, descoberta de funcionalidades.
 **Método:** inspeção de XAML/code-behind; referência aos testes de GUI/contraste (CapturaTests, ContrasteTests, AcessibilidadeTests); verificação de capturas versionadas (usadas, não regeneradas nesta auditoria).
 

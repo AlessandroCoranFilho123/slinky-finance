@@ -3,7 +3,7 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
 **Escopo:** capacidade de crescer em dados, em funcionalidades e em contribuidores; custo de mudança; dívida técnica estrutural.
 **Método:** análise de acoplamento/coesão, pontos de extensão, limites empíricos (volume de dados, nº de telas), histórico de evolução (12 rodadas de auditoria em ~1 ano), e custo estimado das mudanças mais prováveis.
 
@@ -21,7 +21,7 @@ Para o que o projeto é — um **aplicativo desktop pessoal, um usuário, um aut
 |---|---|---|---|
 | Linhas em `transacao` | Sem paginação; índices corretos; FTS5 | **~10⁵–10⁶ linhas** sem degradação perceptível em buscas/filtros do dia a dia | `AuditoriaExternaTests.Volume_10MilTransacoes_ConsultasRapidas` verde; planos de consulta usam índices (ver 05-PERFORMANCE) |
 | Tamanho do arquivo .db | WAL + `secure_delete`; backup diário integral | ~centenas de MB antes de o backup diário ficar caro (cópia full) | `BackupService` |
-| Conexões concorrentes | 1 conexão, single-user | 1 — por design | mutex `Local\SmartFinance.SingleInstance` |
+| Conexões concorrentes | 1 conexão, single-user | 1 — por design | mutex `Local\SlinkyFinance.SingleInstance` |
 | Usuários simultâneos | 1 (arquivo local) | N/A — fora do escopo por definição | — |
 | Transações/mês típico (uso pessoal) | ~100–500 | décadas de uso sem atingir o limite | — |
 

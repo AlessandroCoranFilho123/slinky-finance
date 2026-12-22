@@ -3,8 +3,8 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
-**Escopo:** `src/SmartFinance` (~4,8 mil linhas C# + ~2,0 mil XAML), `tests/` (~3,5 mil linhas).
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Escopo:** `src/SlinkyFinance` (~4,8 mil linhas C# + ~2,0 mil XAML), `tests/` (~3,5 mil linhas).
 **Método:** leitura integral; verificações mecânicas (build Release, `git grep`); comparação com as convenções declaradas em `docs/ARQUITETURA.md`.
 
 ---
@@ -19,7 +19,7 @@ Verificações executadas:
 
 | Verificação | Resultado |
 |---|---|
-| `dotnet build SmartFinance.slnx -c Release` | 0 avisos, 0 erros |
+| `dotnet build SlinkyFinance.slnx -c Release` | 0 avisos, 0 erros |
 | Todos os `.cs` UTF-8 estrito (guardado por teste) | OK (testado na suíte) |
 | Lint/analisadores configurados | **Nenhum** (`.editorconfig` ausente, sem `AnalysisLevel`) |
 | `TreatWarningsAsErrors` | Não |

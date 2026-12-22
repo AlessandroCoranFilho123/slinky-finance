@@ -1,9 +1,9 @@
-# Inventário de testes — Smart Finance
+# Inventário de testes — Slinky Finance
 
 > **Errata (2026-12-11):** documento historico, preservado como registro. Commit `7233e7b` e parte dos textos de triagem/GLM declaravam como resolvidos os itens SF-041/046/048/051/054/055/056 (e derivados), mas a implementacao nao existia no codigo; ela entrou de verdade em 2026-12-11, junto com as correcoes de integridade (migracao FK v0->v1, vinculo transacao<->origem, estorno de parcelas). O estado atual de cada achado citado aqui esta em `docs/auditoria-2026-12/13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md`; testes: 301 unitarios + 15 GUI (13 no CI). Nada neste arquivo deve ser lido como "estado atual" sem checar a conciliacao.
 
 
-Atualizado: 12/11/2026 (rodada 6) · Suítes: `tests/SmartFinance.Tests` (**136 execuções**) e `tests/SmartFinance.GuiTests` (**12 execuções**).
+Atualizado: 12/11/2026 (rodada 6) · Suítes: `tests/SlinkyFinance.Tests` (**136 execuções**) e `tests/SlinkyFinance.GuiTests` (**12 execuções**).
 
 | Classe | Categoria | Métodos | Objetivo | Qualidade | Observações |
 |---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Atualizado: 12/11/2026 (rodada 6) · Suítes: `tests/SmartFinance.Tests` (**136 
 | `AuditoriaTests` | Auditoria (fases 3-6) | 14 | Busca degradada, Unicode, volumes (10k), concorrência, corrupção, idempotência | Boa | Criados nesta auditoria; incluem regressões de AUD-001/004 |
 | `ManutencaoTests` | Auditoria (P6/P8) | 5 | Backup diário (criação, idempotência, poda) e rotação de log | Boa | Segunda rodada |
 | `TestApp` | Suporte | — | Banco SQLite isolado por teste em `%TEMP%` | Adequada | Sem dados reais do usuário |
-| `GuiTests` (projeto `SmartFinance.GuiTests`) | GUI/Interação (P1) | 6 | Automação UIA real: dashboard, navegação nas 5 visões, criação de transação persistida, Escape, diálogo de carteiras, tema com persistência | Boa | FlaUI 5; requer sessão interativa; roda no CI e com `--filter Category=GUI` |
+| `GuiTests` (projeto `SlinkyFinance.GuiTests`) | GUI/Interação (P1) | 6 | Automação UIA real: dashboard, navegação nas 5 visões, criação de transação persistida, Escape, diálogo de carteiras, tema com persistência | Boa | FlaUI 5; requer sessão interativa; roda no CI e com `--filter Category=GUI` |
 
 ## Testes que não existem
 

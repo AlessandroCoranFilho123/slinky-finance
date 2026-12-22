@@ -3,7 +3,7 @@
 > **Atualizacao (2026-12-11):** documento historico, preservado como registro da auditoria de 10-11/12. As correcoes indicadas como pendentes aqui foram implementadas e testadas em 2026-12-11 (ver `13_CONCILIACAO_DAS_AUDITORIAS_ANTERIORES.md` e `docs/auditoria/DECISOES_PRODUTO.md`, rodada 13). Onde texto e realidade divergirem, vale a conciliacao (13) e o codigo.
 
 
-**Projeto:** Smart Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
+**Projeto:** Slinky Finance 3.6.0 — commit `e1cadad` · **Data:** 2026-12-11
 **Escopo:** pacotes NuGet diretos e transitivos, runtime .NET, toolchain de build e publicação, licenças.
 **Método:** `dotnet list package --vulnerable --include-transitive`, `dotnet list package --outdated`, inspeção dos `.csproj`, `setup/*` e CI.
 
@@ -17,7 +17,7 @@
 
 ## 2. Inventário completo
 
-### Produção (`src/SmartFinance`)
+### Produção (`src/SlinkyFinance`)
 
 | Pacote | Versão | Papel | Licença (conhecimento geral) | Estado |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@
 - O fix explícito do bundle (comentário no `.csproj`) mostra atenção a CVE transitivo — positivo.
 - Êxito `NativeSQLite3`/`e_sqlite3` via bundle: correto para self-contained single-file.
 
-### Testes (`tests/SmartFinance.Tests`, `tests/SmartFinance.GuiTests`)
+### Testes (`tests/SlinkyFinance.Tests`, `tests/SlinkyFinance.GuiTests`)
 
 | Pacote | Versão | Mais recente | Papel |
 |---|---|---|---|
