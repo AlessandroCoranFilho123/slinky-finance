@@ -10,7 +10,7 @@
     <AssemblyName>SlinkyFinance</AssemblyName>
     <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>3.6.0</Version>
+    <Version>3.7.0</Version>
     <Authors>Alessandro Coran Filho</Authors>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
