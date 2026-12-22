@@ -8,12 +8,12 @@ porque o teste correspondente foi removido, enfraquecido ou ignorado.
 Executar as suítes:
 
 ```bash
-dotnet test tests/SmartFinance.Tests        # 301 testes unitários (~35 s)
-dotnet test tests/SmartFinance.GuiTests     # 15 testes GUI (sessão interativa, ~3 min; 13 rodam no CI)
+dotnet test tests/SlinkyFinance.Tests        # 309 testes unitários (~35 s)
+dotnet test tests/SlinkyFinance.GuiTests     # 15 testes GUI (sessão interativa, ~3 min; 13 rodam no CI)
 ```
 
 Requisitos da suíte GUI: Windows com sessão interativa (o runner do CI atende),
-`.NET 10`; o aplicativo é lançado com banco isolado em `%TEMP%` (`SMARTFINANCE_DB_PATH`),
+`.NET 10`; o aplicativo é lançado com banco isolado em `%TEMP%` (`SLINKYFINANCE_DB_PATH`),
 exceto `DataTransacoesTests` (ver limitação WAL abaixo). Os testes que injetam
 entrada crua (mouse/teclas via SendInput: ESC de fechar diálogo, duplo clique na
 lista, DataTransacoes) só rodam com a janela realmente em primeiro plano: o
@@ -34,7 +34,7 @@ falham os que dependem de input cru ou de pixels.
 
 ## 1. Codificação de fontes (mojibake no binário)
 
-- **Sintoma histórico**: MessageBox de instância única exibia "O Smart Finance jÃ¡
+- **Sintoma histórico**: MessageBox de instância única exibia "O Slinky Finance jÃ¡
   estÃ¡ em execuÃ§Ã£o."; strings de log garimpadas ("backup diÃ¡rio").
 - **Causa raiz**: um **único byte cp1252 inválido** (0xE3) dentro de um comentário
   de `App.xaml.cs`. O Roslyn valida o arquivo como UTF-8, falha, e recodifica o
@@ -47,7 +47,7 @@ falham os que dependem de input cru ou de pixels.
 - **Reprodução manual**: gravar qualquer byte inválido (ex.: `ç` em cp1252 = 0xE7
   após uma sequência quebrada) em um .cs e reconstruir — o texto acento do
   binário sai "Ã©"/"Ã§".
-- **Detecção em produção**: mojibake em `%APPDATA%\SmartFinance\erro.log` ou em
+- **Detecção em produção**: mojibake em `%APPDATA%\SlinkyFinance\erro.log` ou em
   qualquer diálogo = arquivo corrompido na árvore.
 
 ## 2. Bump de versão corrompendo o manifest (exe que não inicia)
@@ -63,7 +63,7 @@ falham os que dependem de input cru ou de pixels.
     valida o manifest como XML: declaração `1.0` intacta, `manifestVersion="1.0"`,
     e `assemblyIdentity/@version` **igual à `<Version>` do csproj + ".0"**;
   - `ConsistenciaProjetoTests.Versao_DoCsproj_CasaComOInstalador` — csproj ×
-    `SmartFinance.iss` (o `-replace` de bump também é global no iss).
+    `SlinkyFinance.iss` (o `-replace` de bump também é global no iss).
 - **Reprodução manual**: aplicar o replace antigo no manifest, reconstruir e
   iniciar o exe — erro SxS imediato. O regex correto (em `Publicar.ps1`) só toca
   `(<assemblyIdentity[^>]*version=")[0-9.]+(")`.
@@ -175,13 +175,13 @@ falham os que dependem de input cru ou de pixels.
   PRÓPRIA sem app prévio, **asserta o texto** ("Falha ao iniciar"), fotografa e
   verifica o encerramento.
 - **Reprodução manual**: gravar bytes aleatórios em um .db e apontar
-  `SMARTFINANCE_DB_PATH` para ele — mensagem clara + encerramento limpo.
+  `SLINKYFINANCE_DB_PATH` para ele — mensagem clara + encerramento limpo.
 
 ## 10. Auto-atualização (F5/F6)
 
 - **Sintoma histórico**: instalador podia ser executado sem verificação quando
   a release não publicava hash nas notas; teste F5 mutava o
-  `%APPDATA%\SmartFinance\atualizacao.json` real do usuário.
+  `%APPDATA%\SlinkyFinance\atualizacao.json` real do usuário.
 - **Guardas**: `MainWindow.OferecerAtualizacao` recusa instalação silenciosa sem
   hash (abre a página da release) — [INCONFIRMADO em teste automatizado: requer
   rede/Release; coberto indiretamente por `ExtrairHashSetup`/`VerificarIntegridade`
@@ -189,7 +189,7 @@ falham os que dependem de input cru ou de pixels.
   `F5_DeveVerificarHoje_MarcaUmaVezPorDia` roda com arquivo de controle em temp
   (restaura o original em `finally`).
 - **Publicar.ps1 valida que o exe INICIA** (implementado após o incidente da
-  3.4.5): após o publish, o fluxo de release lança o `dist\SmartFinance.exe`
+  3.4.5): após o publish, o fluxo de release lança o `dist\SlinkyFinance.exe`
   com banco temporário — falha de SxS/manifest aborta a release **antes** de
   empacotar um executável morto. Ressalva: se o app do usuário estiver rodando,
   a instância de validação mostra a caixa de instância única e encerra com
@@ -357,9 +357,9 @@ falham os que dependem de input cru ou de pixels.
   monitora o processo do instalador por uma janela de tempo (exit 0 →
   `Concluido`; exit ≠ 0 → `Falha`, app **não fecha**; ainda vivo →
   `EmExecucao`, o Inno `CloseApplications`/`[Run]` fecha/reabre o app);
-  `LimparInstaladoresAntigos` remove `SmartFinance-Setup-*.exe` antigos antes
+  `LimparInstaladoresAntigos` remove `SlinkyFinance-Setup-*.exe` antigos antes
   de baixar; `CapturaTests`/`CorrompidoTests` gravam capturas em `%TEMP%`
-  (override `SMARTFINANCE_CAPTURAS_DIR`) em vez de sujar o repositório.
+  (override `SLINKYFINANCE_CAPTURAS_DIR`) em vez de sujar o repositório.
 - **Guardas**: `AtualizacaoTests` — falha/sucesso/em execução/cancelamento do
   `AguardarPartidaInstaladorAsync`, limpeza da pasta de staging,
   `VerificarIntegridade` (SHA-256), `ExtrairHashSetup`, marcação diária.

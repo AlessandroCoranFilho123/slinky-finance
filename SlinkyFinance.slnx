@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SlinkyFinance/SlinkyFinance.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SlinkyFinance.Tests/SlinkyFinance.Tests.csproj" />
+    <Project Path="tests/SlinkyFinance.GuiTests/SlinkyFinance.GuiTests.csproj" />
+  </Folder>
+</Solution>

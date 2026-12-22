@@ -1,4 +1,4 @@
-# Arquitetura do Smart Finance
+# Arquitetura do Slinky Finance
 
 Este documento descreve a implementação real da versão 3.0 (C# / WPF).
 
@@ -18,7 +18,7 @@ A composição acontece em `App.OnStartup` (classe `Servicos`), que também reso
 
 ## Banco de dados
 
-Arquivo: `%APPDATA%\SmartFinance\financas.db` (override para desenvolvimento via variável `SMARTFINANCE_DB_PATH`).
+Arquivo: `%APPDATA%\SlinkyFinance\financas.db` (override para desenvolvimento via variável `SLINKYFINANCE_DB_PATH`).
 
 O schema é mantido **compatível com a versão JavaFX 2.x** (mesmos nomes de tabelas, colunas, IDs de carteiras padrão e formato ISO `yyyy-MM-dd` para datas, centavos inteiros para valores), então bancos existentes funcionam sem migração manual. `Database.Initialize()`:
 
@@ -71,15 +71,15 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 
 - Todo `.cs` do projeto deve ser **UTF-8 estrito** (sem bytes inválidos). O compilador Roslyn valida o arquivo como UTF-8 e, **se houver um único byte inválido, recodifica o arquivo INTEIRO no codepage ANSI (cp1252)** — todas as strings acentuadas viram mojibake no binário (bug real da 3.4.x: a MessageBox de instância única exibia "jÃ¡ estÃ¡").
 - Arquivos UTF-8 válido **sem BOM** compilam corretamente (verificado com repro mínimo no SDK em uso); BOM é opcional, consistência não é.
-- Deteção: `python -c "open(arquivo, 'rb').read().decode('utf-8')"` em todos os `.cs`; o `erro.log` do app (`%APPDATA%\SmartFinance`) exibe as strings do runtime — mojibake lá = arquivo corrompido.
+- Deteção: `python -c "open(arquivo, 'rb').read().decode('utf-8')"` em todos os `.cs`; o `erro.log` do app (`%APPDATA%\SlinkyFinance`) exibe as strings do runtime — mojibake lá = arquivo corrompido.
 
 ## Configuração do usuário (`settings.json`) — convenção (SF-050)
 
-`%APPDATA%\SmartFinance\settings.json` é **tolerante a campos desconhecidos e a campos ausentes**: propriedades novas são ignoradas por versões antigas e propriedades removidas não causam erro em versões novas (o parser nunca rejeita o arquivo; usa defaults). Não há `schemaVersion` próprio — o arquivo é pequeno demais para justificar um segundo esquema além das tolerâncias acima (decisão D-26 em DECISOES_PRODUTO). Quem escreve o settings é só o `TemaManager` (chave `tema`); leituras desconhecidas passam direto.
+`%APPDATA%\SlinkyFinance\settings.json` é **tolerante a campos desconhecidos e a campos ausentes**: propriedades novas são ignoradas por versões antigas e propriedades removidas não causam erro em versões novas (o parser nunca rejeita o arquivo; usa defaults). Não há `schemaVersion` próprio — o arquivo é pequeno demais para justificar um segundo esquema além das tolerâncias acima (decisão D-26 em DECISOES_PRODUTO). Quem escreve o settings é só o `TemaManager` (chave `tema`); leituras desconhecidas passam direto.
 
 ## Testes
 
-`tests/SmartFinance.Tests` cobre com banco SQLite real em pasta temporária (`TestApp`):
+`tests/SlinkyFinance.Tests` cobre com banco SQLite real em pasta temporária (`TestApp`):
 
 - parsing e formatação monetária;
 - validações e fluxos do `TransacaoService` (incluindo rollback de atualização, clamp de meta e reversão na exclusão);
@@ -91,29 +91,29 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 - regras de cartão, empréstimos e metas;
 - formatos dos exportadores CSV/TXT.
 
-`tests/SmartFinance.GuiTests` exercita a interface real via UIA/FlaUI (app com banco isolado em `%TEMP%`):
+`tests/SlinkyFinance.GuiTests` exercita a interface real via UIA/FlaUI (app com banco isolado em `%TEMP%`):
 
 - `GuiTests` — navegação, criação de transação pela UI, diálogos, teclado, persistência;
 - `DataTransacoesTests` — seletores de data da tela de transações (o filtro por datas é coberto em unitários; **excluído do CI**: semear o banco por segunda conexão SQLite não é visível para a conexão WAL já aberta pelo app — limitação de ambiente documentada em SF-058);
 - `AlinhamentoTests` - alturas/alinhamento dos campos do filtro e da linha de botões do diálogo de edição;
-- `CapturaTests` - captura todas as telas/diálogos e o calendário nos dois temas em `%TEMP%\smartfinance-capturas` (defina `SMARTFINANCE_CAPTURAS_DIR` para gravar em `docs/auditoria/imagens`) e **asserta cores por pixel** (cartão do popup, dia de hoje, campo de data) para prevenir regressão de contraste;
+- `CapturaTests` - captura todas as telas/diálogos e o calendário nos dois temas em `%TEMP%\slinkyfinance-capturas` (defina `SLINKYFINANCE_CAPTURAS_DIR` para gravar em `docs/auditoria/imagens`) e **asserta cores por pixel** (cartão do popup, dia de hoje, campo de data) para prevenir regressão de contraste;
 - `AcessibilidadeTests` - varredura de árvore UIA.
 
-Contagens atuais: **301 testes unitários** + **15 GUI** (13 no CI; `Navegacao_AlcancarTodasAsVisoes` e `DataTransacoesTests` excluídos via trait `GuiExcluidoCI`). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest, exceto os sensíveis a ambiente - ver `ci.yml`). Dois tipos de teste GUI dependem de entrada crua do SO (clique/teclas via SendInput) ou de pixels renderizados; esses **só passam com o app em primeiro plano e a sessão desbloqueada** — fora disso falham por ambiente, não por defeito do app (ver `docs/REGRESSAO.md` § Requisitos da suíte GUI; o helper `Foco.Exigir` impede cliques na janela errada). A navegação entre telas usa UIA sem input cru (`UiA.Invocar`).
+Contagens atuais: **309 testes unitários** + **15 GUI** (13 no CI; `Navegacao_AlcancarTodasAsVisoes` e `DataTransacoesTests` excluídos via trait `GuiExcluidoCI`). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest, exceto os sensíveis a ambiente - ver `ci.yml`). Dois tipos de teste GUI dependem de entrada crua do SO (clique/teclas via SendInput) ou de pixels renderizados; esses **só passam com o app em primeiro plano e a sessão desbloqueada** — fora disso falham por ambiente, não por defeito do app (ver `docs/REGRESSAO.md` § Requisitos da suíte GUI; o helper `Foco.Exigir` impede cliques na janela errada). A navegação entre telas usa UIA sem input cru (`UiA.Invocar`).
 
 O mapa completo **classe de bug → teste que a prende → reprodução manual** está em [docs/REGRESSAO.md](REGRESSAO.md) — toda classe de bug nova deve ser registrada lá com sua guarda.
 
 ## Publicação
 
-`dotnet publish src/SmartFinance -c Release -o dist` produz um único `SmartFinance.exe` autocontido (`win-x64`, ReadyToRun, bibliotecas nativas embutidas — extraídas para `%TEMP%\.net` na primeira execução).
+`dotnet publish src/SlinkyFinance -c Release -o dist` produz um único `SlinkyFinance.exe` autocontido (`win-x64`, ReadyToRun, bibliotecas nativas embutidas — extraídas para `%TEMP%\.net` na primeira execução).
 
 ### Release completa (automatizada)
 
 `powershell -File setup/Publicar.ps1 -Versao 3.4.4` (a partir do worktree da `main`, árvore limpa) executa o fluxo inteiro:
 
-1. bump da versão em `SmartFinance.csproj` e `setup/SmartFinance.iss` + commit;
+1. bump da versão em `SlinkyFinance.csproj` e `setup/SlinkyFinance.iss` + commit;
 2. build Release + testes unitários;
-3. publicação do exe (`dist/`) e geração do instalador com Inno Setup (`setup/Output/SmartFinance-Setup-<versão>.exe`);
+3. publicação do exe (`dist/`) e geração do instalador com Inno Setup (`setup/Output/SlinkyFinance-Setup-<versão>.exe`);
 4. push do `main`;
 5. criação da release no GitHub (via API, usando a credencial do Git Credential Manager) com o instalador como asset e os hashes SHA-256 do exe e do instalador nas notas — é esse hash que o auto-atualizador confere (`AtualizacaoService.ExtrairHashSetup`);
 6. verificação ponta a ponta: `releases/latest` apontando para a nova versão, hash parseável nas notas e SHA-256 do asset baixado igual ao publicado.

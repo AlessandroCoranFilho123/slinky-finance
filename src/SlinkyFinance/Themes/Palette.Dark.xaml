@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Paleta escura v2 — grafite neutro (sem matiz azulado nas superfícies),
+         UM accent azul (#3B6FD4) e três cores semânticas (entrada/saída/aviso).
+         Elevação = degraus de luminosidade (Bg < Sidebar < Card), nunca sombra
+         (D-20). Sem gradiente. Todos os pares texto/fundo ≥ 4,5:1 e controles
+         ≥ 3:1 (ContrasteTests).
+         Fonte da paleta: docs/auditoria/DECISOES_PRODUTO.md (D-21) — mesma
+         paleta do mockup "Slinky Finance — UI escura" aprovado pelo usuário. -->
+    <Color x:Key="ColorAccent">#3B6FD4</Color>
+
+    <!-- Superfícies -->
+    <SolidColorBrush x:Key="BrushBg" Color="#111214" />
+    <SolidColorBrush x:Key="BrushSidebar" Color="#16171A" />
+    <SolidColorBrush x:Key="BrushCard" Color="#1B1C20" />
+    <SolidColorBrush x:Key="BrushCardBorder" Color="#2C2E34" />
+    <SolidColorBrush x:Key="BrushDivider" Color="#25272C" />
+    <SolidColorBrush x:Key="BrushHover" Color="#212328" />
+    <SolidColorBrush x:Key="BrushTrack" Color="#26282D" />
+
+    <!-- Texto -->
+    <SolidColorBrush x:Key="BrushTextPrimary" Color="#ECEDEF" />
+    <SolidColorBrush x:Key="BrushTextSecondary" Color="#A3A7B0" />
+
+    <!-- Accent (fundo de botão primário) e variantes -->
+    <SolidColorBrush x:Key="BrushAccent" Color="#3B6FD4" />
+    <SolidColorBrush x:Key="BrushAccentHover" Color="#3563C0" />
+    <SolidColorBrush x:Key="BrushAccentTexto" Color="#8AB0FF" />
+    <SolidColorBrush x:Key="BrushAccentSoft" Color="#1F2A40" />
+    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
+
+    <!-- Branco puro (texto sobre cor sólida, ex.: BotaoPerigo) -->
+    <SolidColorBrush x:Key="BrushBranco" Color="#FFFFFF" />
+
+    <!-- Semânticas (dinheiro e estado) -->
+    <SolidColorBrush x:Key="BrushEntrada" Color="#4CC38A" />
+    <SolidColorBrush x:Key="BrushSaida" Color="#F0707A" />
+    <SolidColorBrush x:Key="BrushAviso" Color="#E5A93D" />
+    <SolidColorBrush x:Key="BrushErro" Color="#F0707A" />
+
+    <!-- Campos -->
+    <SolidColorBrush x:Key="BrushFieldBg" Color="#17181C" />
+    <SolidColorBrush x:Key="BrushFieldBorder" Color="#656973" />
+
+    <!-- Navegação lateral: item ativo -->
+    <SolidColorBrush x:Key="BrushNavSelecionado" Color="#22304D" />
+    <SolidColorBrush x:Key="BrushNavSelecionadoTexto" Color="#FFFFFF" />
+</ResourceDictionary>

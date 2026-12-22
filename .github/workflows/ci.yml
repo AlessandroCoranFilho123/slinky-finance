@@ -18,16 +18,16 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restaurar e compilar
-        run: dotnet build SmartFinance.slnx -c Release
+        run: dotnet build SlinkyFinance.slnx -c Release
 
       - name: Testes de negócio e dados
-        run: dotnet test tests/SmartFinance.Tests -c Release --no-build
+        run: dotnet test tests/SlinkyFinance.Tests -c Release --no-build
 
       - name: Testes de interface (UIA — sessão interativa do runner)
-        run: dotnet test tests/SmartFinance.GuiTests -c Release --no-build --filter "Category!=GuiExcluidoCI"
+        run: dotnet test tests/SlinkyFinance.GuiTests -c Release --no-build --filter "Category!=GuiExcluidoCI"
 
       - name: Log do aplicativo (diagnóstico)
         if: always()
         shell: pwsh
         run: |
-          if (Test-Path "$env:APPDATA\SmartFinance\erro.log") { Get-Content "$env:APPDATA\SmartFinance\erro.log" -Raw } else { Write-Output "sem erro.log" }
+          if (Test-Path "$env:APPDATA\SlinkyFinance\erro.log") { Get-Content "$env:APPDATA\SlinkyFinance\erro.log" -Raw } else { Write-Output "sem erro.log" }

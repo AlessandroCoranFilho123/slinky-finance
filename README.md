@@ -1,6 +1,6 @@
-# Smart Finance
+# Slinky Finance
 
-Smart Finance é um aplicativo desktop **para Windows** de controle financeiro pessoal: transações, carteiras, metas, compras parceladas no cartão e empréstimos — com busca textual, filtros, exportação e tema claro/escuro.
+Slinky Finance é um aplicativo desktop **para Windows** de controle financeiro pessoal: transações, carteiras, metas, compras parceladas no cartão e empréstimos — com busca textual, filtros, exportação e tema claro/escuro.
 
 A versão 3.x é uma **reescrita completa em C# / WPF (.NET 10)**. A versão anterior era JavaFX e foi substituída por um aplicativo nativo mais leve: sem JVM, inicialização praticamente instantânea e distribuição em um único executável.
 
@@ -22,11 +22,11 @@ A versão 3.x é uma **reescrita completa em C# / WPF (.NET 10)**. A versão ant
 
 Disponível somente para Windows 10/11.
 
-Baixe o instalador `SmartFinance-Setup-<versão>.exe` (atalhos e desinstalador) na [página de releases](https://github.com/AlessandroCoranFilho123/smart-finance/releases/latest). A partir da 3.4.0 o aplicativo também se atualiza sozinho (verificação diária). Testado no Windows 10; Windows 11 suportado pelo runtime, mas sem teste próprio.
+Baixe o instalador `SlinkyFinance-Setup-<versão>.exe` (atalhos e desinstalador) na [página de releases](https://github.com/AlessandroCoranFilho123/slinky-finance/releases/latest). A partir da 3.4.0 o aplicativo também se atualiza sozinho (verificação diária). Testado no Windows 10; Windows 11 suportado pelo runtime, mas sem teste próprio.
 
 <p align="center">
-  <a href="https://github.com/AlessandroCoranFilho123/smart-finance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AlessandroCoranFilho123/smart-finance/ci.yml?label=CI&style=for-the-badge" alt="CI"></a>
-  <a href="https://github.com/AlessandroCoranFilho123/smart-finance"><img src="https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white&style=for-the-badge" alt="GitHub"></a>
+  <a href="https://github.com/AlessandroCoranFilho123/slinky-finance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AlessandroCoranFilho123/slinky-finance/ci.yml?label=CI&style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/AlessandroCoranFilho123/slinky-finance"><img src="https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white&style=for-the-badge" alt="GitHub"></a>
   <a href="https://smart-finance-site-seven.vercel.app/"><img src="https://img.shields.io/badge/site-no%20ar-3D5BE0?style=for-the-badge" alt="Site"></a>
 </p>
 
@@ -37,12 +37,14 @@ Baixe o instalador `SmartFinance-Setup-<versão>.exe` (atalhos e desinstalador) 
 Os dados ficam em banco SQLite local:
 
 ```text
-%APPDATA%\SmartFinance\financas.db
+%APPDATA%\SlinkyFinance\financas.db
 ```
+
+Na primeira execução após o rebrand, o aplicativo copia automaticamente os dados de `%APPDATA%\SmartFinance` para a pasta nova; a pasta antiga é preservada como salvaguarda.
 
 O schema é o mesmo da versão JavaFX: **quem já usava a versão 2.x mantém transações, metas, carteiras, compras no cartão e empréstimos sem migração manual**. O aplicativo aplica automaticamente as migrations incrementais em bancos antigos.
 
-Preferências de tema ficam em `%APPDATA%\SmartFinance\settings.json`.
+Preferências de tema ficam em `%APPDATA%\SlinkyFinance\settings.json`.
 
 ## Segurança
 
@@ -54,14 +56,14 @@ Requisitos: [.NET SDK 10 ou superior](https://dotnet.microsoft.com/download) (o 
 
 ```bash
 # restaurar e rodar
-dotnet run --project src/SmartFinance
+dotnet run --project src/SlinkyFinance
 
-# testes (294 unitários + 15 de interface; o mapa "classe de bug → teste" está em docs/REGRESSAO.md)
-dotnet test tests/SmartFinance.Tests
-dotnet test tests/SmartFinance.GuiTests
+# testes (309 unitários + 15 de interface; o mapa "classe de bug → teste" está em docs/REGRESSAO.md)
+dotnet test tests/SlinkyFinance.Tests
+dotnet test tests/SlinkyFinance.GuiTests
 
 # publicar executável único autocontido (win-x64)
-dotnet publish src/SmartFinance -c Release -r win-x64 --self-contained true \
+dotnet publish src/SlinkyFinance -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:PublishReadyToRun=true \
   -p:IncludeNativeLibrariesForSelfExtract=true -o dist
 ```
@@ -74,20 +76,20 @@ o instalador e os hashes — o app se auto-atualiza a partir da release), use
 Para apontar o aplicativo para outro banco durante o desenvolvimento:
 
 ```bash
-SMARTFINANCE_DB_PATH=C:\caminho\para\teste.db dotnet run --project src/SmartFinance
+SLINKYFINANCE_DB_PATH=C:\caminho\para\teste.db dotnet run --project src/SlinkyFinance
 ```
 
 ## Estrutura
 
 ```
-src/SmartFinance/            aplicativo WPF
+src/SlinkyFinance/            aplicativo WPF
 ├── Data/                    acesso ao SQLite (Database + repositórios)
 ├── Models/                  registros de domínio e enums
 ├── Services/                regras de negócio, parsing monetário e exportadores
 ├── Themes/                  paletas clara/escura, estilos e templates
 ├── Views/                   janela principal, visões e diálogos
 └── Assets/                  ícones
-tests/SmartFinance.Tests/    testes de negócio, dados e exportação
+tests/SlinkyFinance.Tests/    testes de negócio, dados e exportação
 docs/                        arquitetura e segurança
 ```
 
@@ -103,7 +105,7 @@ Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcio
 
 ## Backup automático
 
-A cada dia de uso o aplicativo gera um snapshot do banco em `%APPDATA%\SmartFinance\backups` (retenção de 7 cópias), usando a API de backup online do SQLite. Para restaurar: feche o aplicativo e copie um snapshot de volta para `%APPDATA%\SmartFinance\financas.db`.
+A cada dia de uso o aplicativo gera um snapshot do banco em `%APPDATA%\SlinkyFinance\backups` (retenção de 7 cópias), usando a API de backup online do SQLite. Para restaurar: feche o aplicativo e copie um snapshot de volta para `%APPDATA%\SlinkyFinance\financas.db`.
 
 ## Capturas de tela
 

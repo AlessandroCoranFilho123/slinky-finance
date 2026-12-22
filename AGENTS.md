@@ -10,4 +10,4 @@ Regras de convivência (já praticadas no projeto, reforçadas aqui):
 - Não executar `git rm`, `filter-repo`, force-push ou reescrita de histórico sem instrução explícita.
 - Não commitar credenciais/segredos; arquivos `.gitignore`ados ficam de fora.
 - Verificar antes de marcar como "resolvido": evidência executável (testes) ou medição, nunca só leitura.
-- Capturas GUI e outputs de teste vão para `%TEMP%` (`SMARTFINANCE_CAPTURAS_DIR` redireciona).
+- Capturas GUI e outputs de teste vão para `%TEMP%` (`SLINKYFINANCE_CAPTURAS_DIR` redireciona).
