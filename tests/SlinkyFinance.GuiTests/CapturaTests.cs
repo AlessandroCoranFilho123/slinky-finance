@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Tools;
@@ -32,6 +33,7 @@ public class CapturaTests : IDisposable
     private readonly Process _processo;
     private readonly UIA3Automation _automation;
     private readonly Window _janela;
+    private readonly HashSet<string> _capturasVistas = new();
 
     public CapturaTests(ITestOutputHelper saida)
     {
@@ -536,7 +538,32 @@ public class CapturaTests : IDisposable
             TimeSpan.FromSeconds(10), ignoreException: true).Result;
     }
 
-    private void CapturarTelaAtual(string nomeArquivo) => CapturarJanela(_janela, nomeArquivo);
+    private void CapturarTelaAtual(string nomeArquivo)
+    {
+        _janela.SetForeground();
+        for (int tentativa = 1; tentativa <= 5; tentativa++)
+        {
+            Thread.Sleep(350);
+            using var bitmap = _janela.Capture();
+            using var memoria = new MemoryStream();
+            bitmap.Save(memoria, ImageFormat.Png);
+            byte[] bytes = memoria.ToArray();
+
+            // a arvore UIA muda antes do repaint: repete a captura enquanto a
+            // imagem for identica a uma tela ja capturada (evita foto atrasada)
+            string hash = Convert.ToHexString(SHA256.HashData(bytes));
+            if (!_capturasVistas.Contains(hash) || tentativa == 5)
+            {
+                File.WriteAllBytes(Path.Combine(_pastaCapturas, nomeArquivo + ".png"), bytes);
+                _capturasVistas.Add(hash);
+                _saida.WriteLine($"captura: {nomeArquivo}.png ({bitmap.Width}x{bitmap.Height})" +
+                    (tentativa > 1 ? $" tentativa {tentativa}" : ""));
+                return;
+            }
+
+            Thread.Sleep(500);
+        }
+    }
 
     private void CapturarJanela(Window janela, string nomeArquivo)
     {

@@ -106,3 +106,16 @@ Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcio
 ## Backup automático
 
 A cada dia de uso o aplicativo gera um snapshot do banco em `%APPDATA%\SlinkyFinance\backups` (retenção de 7 cópias), usando a API de backup online do SQLite. Para restaurar: feche o aplicativo e copie um snapshot de volta para `%APPDATA%\SlinkyFinance\financas.db`.
+
+## Capturas de tela
+
+Capturas atuais geradas pela suíte `CapturaTests` (temas escuro e claro; conjunto completo em `docs/auditoria/imagens/`):
+
+<p align="center">
+  <img src="docs/auditoria/imagens/01-dashboard-escuro.png" width="820" alt="Início">
+  <img src="docs/auditoria/imagens/02-transacoes-escuro.png" width="820" alt="Transações">
+</p>
+<p align="center">
+  <img src="docs/auditoria/imagens/06-dialogo-nova-transacao-escuro.png" width="420" alt="Nova transação">
+  <img src="docs/auditoria/imagens/08-dialogo-nova-meta-escuro.png" width="420" alt="Nova meta">
+</p>
