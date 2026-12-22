@@ -27,7 +27,6 @@ Baixe o instalador `SlinkyFinance-Setup-<versão>.exe` (atalhos e desinstalador)
 <p align="center">
   <a href="https://github.com/AlessandroCoranFilho123/slinky-finance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AlessandroCoranFilho123/slinky-finance/ci.yml?label=CI&style=for-the-badge" alt="CI"></a>
   <a href="https://github.com/AlessandroCoranFilho123/slinky-finance"><img src="https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white&style=for-the-badge" alt="GitHub"></a>
-  <a href="https://smart-finance-site-seven.vercel.app/"><img src="https://img.shields.io/badge/site-no%20ar-3D5BE0?style=for-the-badge" alt="Site"></a>
 </p>
 
 > O antivirus pode pedir confirmação na primeira execução por se tratar de um executável novo. O primeiro início também extrai bibliotecas nativas para uma pasta temporária e é um pouco mais lento; nas próximas execuções a inicialização é praticamente imediata.
@@ -40,7 +39,7 @@ Os dados ficam em banco SQLite local:
 %APPDATA%\SlinkyFinance\financas.db
 ```
 
-Na primeira execução após o rebrand, o aplicativo copia automaticamente os dados de `%APPDATA%\SmartFinance` para a pasta nova; a pasta antiga é preservada como salvaguarda.
+Na primeira execução após o rebrand, o aplicativo copia automaticamente a pasta de dados da versão anterior para a nova; a pasta antiga é preservada como salvaguarda.
 
 O schema é o mesmo da versão JavaFX: **quem já usava a versão 2.x mantém transações, metas, carteiras, compras no cartão e empréstimos sem migração manual**. O aplicativo aplica automaticamente as migrations incrementais em bancos antigos.
 
@@ -106,16 +105,3 @@ Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcio
 ## Backup automático
 
 A cada dia de uso o aplicativo gera um snapshot do banco em `%APPDATA%\SlinkyFinance\backups` (retenção de 7 cópias), usando a API de backup online do SQLite. Para restaurar: feche o aplicativo e copie um snapshot de volta para `%APPDATA%\SlinkyFinance\financas.db`.
-
-## Capturas de tela
-
-Modo escuro (paleta grafite — ver `docs/auditoria/DECISOES_PRODUTO.md`, D-21):
-
-<p align="center">
-  <img src="docs/auditoria/imagens/01-dashboard-escuro.png" width="820" alt="Início">
-  <img src="docs/auditoria/imagens/02-transacoes-escuro.png" width="820" alt="Transações">
-</p>
-<p align="center">
-  <img src="docs/auditoria/imagens/06-dialogo-nova-transacao-escuro.png" width="420" alt="Nova transação">
-  <img src="docs/auditoria/imagens/08-dialogo-nova-meta-escuro.png" width="420" alt="Nova meta">
-</p>
