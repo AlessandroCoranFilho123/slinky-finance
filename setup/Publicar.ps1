@@ -61,7 +61,7 @@ if ($LASTEXITCODE -ne 0) { throw "publish falhou" }
 # manifest/encoding corrompido falha no Start-Process (erro SxS) e a release
 # é abortada antes de empacotar um executável morto
 Passo "Validando que o executável inicia"
-$dbValidacao = Join-Path $env:TEMP ("sf-release-" + [guid]::NewGuid().ToString('N') + ".db")
+$dbValidacao = Join-Path $env:TEMP ("slinky-release-" + [guid]::NewGuid().ToString('N') + ".db")
 $env:SLINKYFINANCE_DB_PATH = $dbValidacao
 try {
     $proc = Start-Process -FilePath "$raiz\dist\SlinkyFinance.exe" -PassThru
@@ -128,7 +128,7 @@ $corpo = @{
     body             = $notas
 } | ConvertTo-Json
 
-$arquivoCorpo = Join-Path $env:TEMP "sf-release-$Versao.json"
+$arquivoCorpo = Join-Path $env:TEMP "slinky-release-$Versao.json"
 [System.IO.File]::WriteAllText($arquivoCorpo, $corpo)
 
 $resposta = curl.exe -s --max-time 30 -X POST `

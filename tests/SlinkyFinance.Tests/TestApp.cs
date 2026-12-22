@@ -24,7 +24,7 @@ internal sealed class TestApp : IDisposable
 
     public TestApp()
     {
-        _dir = Path.Combine(Path.GetTempPath(), "sf-tests-" + Guid.NewGuid().ToString("N"));
+        _dir = Path.Combine(Path.GetTempPath(), "slinky-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dir);
 
         Db = new Database(Path.Combine(_dir, "test.db"));

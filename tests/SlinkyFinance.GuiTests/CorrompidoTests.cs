@@ -22,7 +22,7 @@ public class CorrompidoTests
     [Fact]
     public void SF009_BancoCorrompido_MostraErroEEncerra()
     {
-        var dirTemp = Path.Combine(Path.GetTempPath(), "sf-corrompido-" + Guid.NewGuid().ToString("N"));
+        var dirTemp = Path.Combine(Path.GetTempPath(), "slinky-corrompido-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dirTemp);
         var caminhoBanco = Path.Combine(dirTemp, "corrompido.db");
         File.WriteAllBytes(caminhoBanco, new byte[] { 0xDE, 0xAD, 0xBE, 0xEF, 0x00, 0x01 });

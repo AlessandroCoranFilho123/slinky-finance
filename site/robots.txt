@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://slinky-finance-site-seven.vercel.app/sitemap.xml

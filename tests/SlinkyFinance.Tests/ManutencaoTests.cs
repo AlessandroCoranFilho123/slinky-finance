@@ -87,7 +87,7 @@ public class ManutencaoTests
 
     private static string NovoDir()
     {
-        string dir = Path.Combine(Path.GetTempPath(), "sf-manutencao-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Combine(Path.GetTempPath(), "slinky-manutencao-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         return dir;
     }

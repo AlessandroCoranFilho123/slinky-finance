@@ -11,7 +11,7 @@ namespace SlinkyFinance.Tests;
 /// </summary>
 public class AtualizacaoTests : IDisposable
 {
-    private readonly string _dirTemp = Path.Combine(Path.GetTempPath(), "sf-atualizacao-test-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dirTemp = Path.Combine(Path.GetTempPath(), "slinky-atualizacao-test-" + Guid.NewGuid().ToString("N"));
 
     public AtualizacaoTests()
     {

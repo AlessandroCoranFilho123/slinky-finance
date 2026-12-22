@@ -312,7 +312,7 @@ public class RecursosNovosTests : IDisposable
     {
         // arquivo de controle em temp: tocar o %APPDATA% real sujaria o estado
         // do usuário e bloquearia a checagem diária do app (auditoria 15/11/2026)
-        var temporario = Path.Combine(Path.GetTempPath(), $"sf-f5-{Guid.NewGuid():N}.json");
+        var temporario = Path.Combine(Path.GetTempPath(), $"slinky-f5-{Guid.NewGuid():N}.json");
         try
         {
             Assert.True(AtualizacaoService.DeveVerificarHoje(temporario)); // sem arquivo de controle
@@ -367,7 +367,7 @@ public class RecursosNovosTests : IDisposable
     [Fact]
     public void F6_VerificarIntegridade_ConfereSha256()
     {
-        string arquivo = Path.Combine(Path.GetTempPath(), "sf-f6-" + Guid.NewGuid().ToString("N"));
+        string arquivo = Path.Combine(Path.GetTempPath(), "slinky-f6-" + Guid.NewGuid().ToString("N"));
         File.WriteAllText(arquivo, "conteúdo de teste");
 
         using var sha = System.Security.Cryptography.SHA256.Create();

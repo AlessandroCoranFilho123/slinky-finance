@@ -33,7 +33,7 @@ public class DatabaseTests
     [Fact]
     public void MigrarPastaSeNecessario_CopiaDadosEMantemAOrigem()
     {
-        string raiz = Path.Combine(Path.GetTempPath(), "sf-migracao-" + Guid.NewGuid().ToString("N"));
+        string raiz = Path.Combine(Path.GetTempPath(), "slinky-migracao-" + Guid.NewGuid().ToString("N"));
         string antiga = Path.Combine(raiz, "SmartFinance");
         string nova = Path.Combine(raiz, "SlinkyFinance");
         Directory.CreateDirectory(Path.Combine(antiga, "backups"));
@@ -56,7 +56,7 @@ public class DatabaseTests
     [Fact]
     public void MigrarPastaSeNecessario_NaoSobrescrevePastaNova()
     {
-        string raiz = Path.Combine(Path.GetTempPath(), "sf-migracao-" + Guid.NewGuid().ToString("N"));
+        string raiz = Path.Combine(Path.GetTempPath(), "slinky-migracao-" + Guid.NewGuid().ToString("N"));
         string antiga = Path.Combine(raiz, "SmartFinance");
         string nova = Path.Combine(raiz, "SlinkyFinance");
         Directory.CreateDirectory(antiga);
@@ -77,7 +77,7 @@ public class DatabaseTests
     [Fact]
     public void MigrarPastaSeNecessario_SemPastaAntiga_UsaNova()
     {
-        string raiz = Path.Combine(Path.GetTempPath(), "sf-migracao-" + Guid.NewGuid().ToString("N"));
+        string raiz = Path.Combine(Path.GetTempPath(), "slinky-migracao-" + Guid.NewGuid().ToString("N"));
         string antiga = Path.Combine(raiz, "SmartFinance");
         string nova = Path.Combine(raiz, "SlinkyFinance");
         try
@@ -110,7 +110,7 @@ public class DatabaseTests
     [Fact]
     public void Initialize_MigraBancoLegadoSemColunasNovas()
     {
-        string dir = Path.Combine(Path.GetTempPath(), "sf-tests-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Combine(Path.GetTempPath(), "slinky-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         string caminho = Path.Combine(dir, "legado.db");
 

@@ -26,7 +26,7 @@ public class ExporterTests
     [Fact]
     public void Txt_Exportar_GravaArquivoEmDisco()
     {
-        string destino = Path.Combine(Path.GetTempPath(), "sf-test-" + Guid.NewGuid().ToString("N") + ".txt");
+        string destino = Path.Combine(Path.GetTempPath(), "slinky-test-" + Guid.NewGuid().ToString("N") + ".txt");
         try
         {
             TransacaoTxtExporter.Exportar(destino, Amostra());
@@ -46,7 +46,7 @@ public class ExporterTests
     [Fact]
     public void Csv_Exportar_GravaComBom()
     {
-        string destino = Path.Combine(Path.GetTempPath(), "sf-test-" + Guid.NewGuid().ToString("N") + ".csv");
+        string destino = Path.Combine(Path.GetTempPath(), "slinky-test-" + Guid.NewGuid().ToString("N") + ".csv");
         try
         {
             TransacaoCsvExporter.Exportar(destino, Amostra());

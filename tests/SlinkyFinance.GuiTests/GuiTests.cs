@@ -30,7 +30,7 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
     {
         public AppFixture()
         {
-            DiretorioTemp = Path.Combine(Path.GetTempPath(), "sf-guitests-" + Guid.NewGuid().ToString("N"));
+            DiretorioTemp = Path.Combine(Path.GetTempPath(), "slinky-guitests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(DiretorioTemp);
             CaminhoBanco = Path.Combine(DiretorioTemp, "gui.db");
             CaminhoConfig = Path.Combine(

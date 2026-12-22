@@ -9,7 +9,7 @@ namespace SlinkyFinance.Tests;
 public class TemaManagerTests : IDisposable
 {
     private readonly string _arquivo = Path.Combine(
-        Path.Combine(Path.GetTempPath(), "sf-tema-test-" + Guid.NewGuid().ToString("N")), "settings.json");
+        Path.Combine(Path.GetTempPath(), "slinky-tema-test-" + Guid.NewGuid().ToString("N")), "settings.json");
 
     private readonly string _original = SlinkyFinance.Themes.TemaManager.CaminhoConfig;
 

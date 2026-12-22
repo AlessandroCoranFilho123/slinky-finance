@@ -36,7 +36,7 @@ public class CapturaTests : IDisposable
     public CapturaTests(ITestOutputHelper saida)
     {
         _saida = saida;
-        _dirTemp = Path.Combine(Path.GetTempPath(), "sf-captura-" + Guid.NewGuid().ToString("N"));
+        _dirTemp = Path.Combine(Path.GetTempPath(), "slinky-captura-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dirTemp);
         _caminhoBanco = Path.Combine(_dirTemp, "captura.db");
         // Capturas vão para %TEMP% por padrão (não sujam o repositório). Para gerar as

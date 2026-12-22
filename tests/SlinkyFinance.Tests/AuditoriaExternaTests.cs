@@ -353,7 +353,7 @@ public class AuditoriaExternaTests : IDisposable
 
     private static string NovoDir()
     {
-        string dir = Path.Combine(Path.GetTempPath(), "sf-audext-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Combine(Path.GetTempPath(), "slinky-audext-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         return dir;
     }

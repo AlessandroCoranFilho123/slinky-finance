@@ -16,7 +16,7 @@ public class MigrationTests : IDisposable
 
     public MigrationTests()
     {
-        _dir = Path.Combine(Path.GetTempPath(), "sf-mig-" + Guid.NewGuid().ToString("N"));
+        _dir = Path.Combine(Path.GetTempPath(), "slinky-mig-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dir);
     }
 
