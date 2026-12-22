@@ -15,6 +15,6 @@
 - [auditoria/](auditoria/) — auditorias internas e triagem.
 - [auditoria-2026-12/](auditoria-2026-12/) — rodada de auditoria de dezembro/2026 e conciliação.
 
-Documentos históricos preservam o nome e os números da época em que foram escritos;
-eles não são atualizados a cada rebrand. Para o estado atual, use os documentos da
-primeira secção.
+Documentos históricos foram atualizados para a marca atual (decisão de 22/12/2026),
+mas mantêm os números e o conteúdo da época em que foram escritos. Para o estado
+atual, use os documentos da primeira secção.
