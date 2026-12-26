@@ -1,0 +1,54 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlinkyFinance.Avalonia.App"
+             RequestedThemeVariant="Light">
+    <Application.Styles>
+        <FluentTheme />
+
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        </Style>
+
+        <Style Selector="Button.nav-button">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <Style Selector="Button.nav-button:pointerover">
+            <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        </Style>
+
+        <Style Selector="Button.nav-button.selected">
+            <Setter Property="Background" Value="{DynamicResource BrushNavSelecionado}" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushNavSelecionadoTexto}" />
+        </Style>
+
+        <Style Selector="Button.theme-button">
+            <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="14,10" />
+        </Style>
+    </Application.Styles>
+
+    <Application.Resources>
+        <SolidColorBrush x:Key="BrushBg" Color="#F4F6FB" />
+        <SolidColorBrush x:Key="BrushSidebar" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BrushCard" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BrushCardBorder" Color="#D4DBE7" />
+        <SolidColorBrush x:Key="BrushTextPrimary" Color="#17203A" />
+        <SolidColorBrush x:Key="BrushTextSecondary" Color="#5D6880" />
+        <SolidColorBrush x:Key="BrushAccent" Color="#3D5BE0" />
+        <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BrushHover" Color="#EEF2FA" />
+        <SolidColorBrush x:Key="BrushNavSelecionado" Color="#E6EBFF" />
+        <SolidColorBrush x:Key="BrushNavSelecionadoTexto" Color="#3D5BE0" />
+    </Application.Resources>
+</Application>

@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SlinkyFinance.Avalonia.MainWindow"
+        Title="Slinky Finance"
+        Width="1300"
+        Height="800"
+        MinWidth="960"
+        MinHeight="600"
+        Background="{DynamicResource BrushBg}"
+        WindowStartupLocation="CenterScreen">
+    <Grid ColumnDefinitions="232,*">
+        <Border Grid.Column="0"
+                Background="{DynamicResource BrushSidebar}"
+                BorderBrush="{DynamicResource BrushCardBorder}"
+                BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="14,22,14,18">
+                <StackPanel Grid.Row="0" HorizontalAlignment="Center" Spacing="10">
+                    <Image Source="avares://SlinkyFinance/Assets/logo.png"
+                           Width="52"
+                           Height="52" />
+                    <TextBlock Text="Slinky Finance"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Finanças pessoais"
+                               FontSize="12"
+                               Foreground="{DynamicResource BrushTextSecondary}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Margin="0,18,0,0">
+                    <Button Classes="nav-button selected"
+                            Tag="Início"
+                            Click="Navegar">
+                        <TextBlock Text="Início" />
+                    </Button>
+                    <Button Classes="nav-button"
+                            Tag="Transações"
+                            Click="Navegar">
+                        <TextBlock Text="Transações" />
+                    </Button>
+                    <Button Classes="nav-button"
+                            Tag="Metas"
+                            Click="Navegar">
+                        <TextBlock Text="Metas" />
+                    </Button>
+                    <Button Classes="nav-button"
+                            Tag="Cartão"
+                            Click="Navegar">
+                        <TextBlock Text="Cartão" />
+                    </Button>
+                    <Button Classes="nav-button"
+                            Tag="A pagar"
+                            Click="Navegar">
+                        <TextBlock Text="A pagar" />
+                    </Button>
+                    <Button Classes="nav-button"
+                            Tag="Empréstimos"
+                            Click="Navegar">
+                        <TextBlock Text="Empréstimos" />
+                    </Button>
+                </StackPanel>
+
+                <Button Grid.Row="2"
+                        Classes="theme-button"
+                        Content="Alternar tema"
+                        Click="AlternarTema" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Padding="30" Background="{DynamicResource BrushBg}">
+            <StackPanel Spacing="10">
+                <TextBlock x:Name="TituloConteudo"
+                           Text="Início"
+                           FontSize="30"
+                           FontWeight="Bold" />
+                <TextBlock x:Name="DescricaoConteudo"
+                           Text="A interface Avalonia está pronta para receber a primeira tela migrada."
+                           FontSize="14"
+                           Foreground="{DynamicResource BrushTextSecondary}" />
+                <Border Margin="0,24,0,0"
+                        Padding="22"
+                        Background="{DynamicResource BrushCard}"
+                        BorderBrush="{DynamicResource BrushCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Slinky Finance"
+                                   FontSize="20"
+                                   FontWeight="Bold" />
+                        <TextBlock Text="Shell Avalonia multiplataforma"
+                                   Foreground="{DynamicResource BrushAccent}" />
+                        <TextBlock Text="O Core compartilhado já está conectado. As telas e os fluxos serão migrados uma por vez, preservando o banco e os serviços existentes."
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource BrushTextSecondary}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

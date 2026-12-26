@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/SlinkyFinance.Core/SlinkyFinance.Core.csproj" />
+    <Project Path="src/SlinkyFinance.Avalonia/SlinkyFinance.Avalonia.csproj" />
     <Project Path="src/SlinkyFinance/SlinkyFinance.csproj" />
   </Folder>
   <Folder Name="/tests/">

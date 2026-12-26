@@ -85,3 +85,15 @@ Concluída a extração estrutural inicial:
 - SQLite permanece no Core com os mesmos pacotes e versões; schema, migrações e namespaces públicos não foram alterados.
 - `dotnet build SlinkyFinance.slnx -c Release --no-restore`: passou com 0 warnings e 0 erros.
 - `dotnet test ... --filter FullyQualifiedName~ValorMonetarioTests`: não concluiu por falha do `testhost` em conectar ao `vstest` após 90 s; a falha também ocorre no baseline anterior à extração.
+
+## Fatia 2 — shell Avalonia
+
+Concluída a base inicial da nova UI:
+
+- `src/SlinkyFinance.Avalonia` usa Avalonia `12.2.2`, `Avalonia.Desktop` e `Avalonia.Themes.Fluent`.
+- O `AssemblyName` é `SlinkyFinance`; a aplicação referencia `SlinkyFinance.Core` e preserva a identidade de exibição.
+- `App.axaml` contém FluentTheme, tokens derivados das paletas WPF e estados de navegação/tema; `MainWindow` reproduz a estrutura de sidebar 232 px + conteúdo 1300×800 da referência WPF.
+- O shell tem navegação principal e alternância clara/escura; as telas ainda são marcadores intencionais, não paridade funcional.
+- `dotnet build SlinkyFinance.slnx -c Release --no-restore`: passou com 0 warnings e 0 erros.
+- `dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false`: passou; o diretório publicado contém o host `SlinkyFinance`, `SlinkyFinance.dll`, `SlinkyFinance.runtimeconfig.json` e `libe_sqlite3.so`.
+- Execução gráfica em Linux e validação de DPI/fontes/clipboard ainda não foram realizadas nesta máquina Windows.
