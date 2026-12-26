@@ -39,16 +39,35 @@
     </Application.Styles>
 
     <Application.Resources>
-        <SolidColorBrush x:Key="BrushBg" Color="#F4F6FB" />
-        <SolidColorBrush x:Key="BrushSidebar" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="BrushCard" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="BrushCardBorder" Color="#D4DBE7" />
-        <SolidColorBrush x:Key="BrushTextPrimary" Color="#17203A" />
-        <SolidColorBrush x:Key="BrushTextSecondary" Color="#5D6880" />
-        <SolidColorBrush x:Key="BrushAccent" Color="#3D5BE0" />
-        <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="BrushHover" Color="#EEF2FA" />
-        <SolidColorBrush x:Key="BrushNavSelecionado" Color="#E6EBFF" />
-        <SolidColorBrush x:Key="BrushNavSelecionadoTexto" Color="#3D5BE0" />
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BrushBg" Color="#F4F6FB" />
+                    <SolidColorBrush x:Key="BrushSidebar" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushCard" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushCardBorder" Color="#D4DBE7" />
+                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#17203A" />
+                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#5D6880" />
+                    <SolidColorBrush x:Key="BrushAccent" Color="#3D5BE0" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushHover" Color="#EEF2FA" />
+                    <SolidColorBrush x:Key="BrushNavSelecionado" Color="#E6EBFF" />
+                    <SolidColorBrush x:Key="BrushNavSelecionadoTexto" Color="#3D5BE0" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BrushBg" Color="#111214" />
+                    <SolidColorBrush x:Key="BrushSidebar" Color="#16171A" />
+                    <SolidColorBrush x:Key="BrushCard" Color="#1B1C20" />
+                    <SolidColorBrush x:Key="BrushCardBorder" Color="#2C2E34" />
+                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#ECEDEF" />
+                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#A3A7B0" />
+                    <SolidColorBrush x:Key="BrushAccent" Color="#3B6FD4" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushHover" Color="#212328" />
+                    <SolidColorBrush x:Key="BrushNavSelecionado" Color="#22304D" />
+                    <SolidColorBrush x:Key="BrushNavSelecionadoTexto" Color="#FFFFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

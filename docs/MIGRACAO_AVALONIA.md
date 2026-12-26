@@ -98,6 +98,8 @@ Concluída a base inicial da nova UI:
 - `dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false`: passou; o diretório publicado contém o host `SlinkyFinance`, `SlinkyFinance.dll`, `SlinkyFinance.runtimeconfig.json` e `libe_sqlite3.so`.
 - Execução gráfica em Linux e validação de DPI/fontes/clipboard ainda não foram realizadas nesta máquina Windows.
 
+O shell usa `ThemeDictionaries` Light/Dark com os mesmos valores RGB das paletas WPF; o `RequestedThemeVariant` agora troca efetivamente os brushes de superfície, texto, navegação e accent.
+
 ## Fatia 3 — caminhos XDG
 
 Concluída a resolução de locais de usuário no Core:
