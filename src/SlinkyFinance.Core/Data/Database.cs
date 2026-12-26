@@ -59,9 +59,10 @@ public sealed class Database : IDisposable
         }
     }
 
-    /// <summary>Resolve o caminho do banco de produção: %APPDATA%\SlinkyFinance\financas.db.
-    /// Na primeira execução após o rebrand, os dados de %APPDATA%\SmartFinance são copiados
-    /// para a pasta nova (a antiga permanece intacta) por <see cref="PastaDados"/>.</summary>
+    /// <summary>Resolve o caminho do banco de produção na pasta de dados da plataforma.
+    /// No Windows, a pasta é %APPDATA%\SlinkyFinance; no Linux, segue XDG_DATA_HOME
+    /// ou ~/.local/share. Na primeira execução após o rebrand no Windows, os dados de
+    /// %APPDATA%\SmartFinance são copiados para a pasta nova.</summary>
     public static string CaminhoPadrao()
     {
         string? overridePath = Environment.GetEnvironmentVariable("SLINKYFINANCE_DB_PATH");
@@ -73,12 +74,14 @@ public sealed class Database : IDisposable
         return Path.Combine(PastaDados, CaminhoPadraoRelativo);
     }
 
-    private static string PastaPadrao() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SlinkyFinance");
+    private static string PastaPadrao() => PlatformPaths.DataDirectory;
 
     /// <summary>Pasta de dados do usuário (banco, backups, tema e log). Fonte única:
     /// nada deve compor %APPDATA% à mão.</summary>
     internal static string PastaDados { get; private set; } = PastaPadrao();
+
+    /// <summary>Pasta de configuração: %APPDATA% no Windows e XDG_CONFIG_HOME/~/.config no Linux.</summary>
+    internal static string PastaConfig => PlatformPaths.ConfigDirectory;
 
     /// <summary>
     /// Chamado no startup do aplicativo: na primeira execução após o rebrand, copia os

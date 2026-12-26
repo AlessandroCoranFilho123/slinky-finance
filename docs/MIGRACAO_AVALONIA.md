@@ -97,3 +97,13 @@ Concluída a base inicial da nova UI:
 - `dotnet build SlinkyFinance.slnx -c Release --no-restore`: passou com 0 warnings e 0 erros.
 - `dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false`: passou; o diretório publicado contém o host `SlinkyFinance`, `SlinkyFinance.dll`, `SlinkyFinance.runtimeconfig.json` e `libe_sqlite3.so`.
 - Execução gráfica em Linux e validação de DPI/fontes/clipboard ainda não foram realizadas nesta máquina Windows.
+
+## Fatia 3 — caminhos XDG
+
+Concluída a resolução de locais de usuário no Core:
+
+- Windows preserva `%APPDATA%\\SlinkyFinance` para dados e configuração.
+- Linux usa `XDG_DATA_HOME` ou `~/.local/share/SlinkyFinance` para banco, backups e logs.
+- Linux usa `XDG_CONFIG_HOME` ou `~/.config/SlinkyFinance` para `settings.json` e controle de atualização.
+- `PlatformPathsTests` cobre XDG absoluto, fallback, rejeição de XDG relativo e caminho Windows.
+- Nenhum banco real do usuário é tocado pelos testes.

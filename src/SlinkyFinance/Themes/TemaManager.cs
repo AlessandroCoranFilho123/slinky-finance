@@ -18,7 +18,7 @@ public static class TemaManager
 {
     // internal (e não private) para os testes isolarem o caminho do arquivo sem tocar no %APPDATA% real (SF-007)
     internal static string CaminhoConfig { get; set; } =
-        Path.Combine(Database.PastaDados, "settings.json");
+        Path.Combine(Database.PastaConfig, "settings.json");
 
     private const string DicionarioClaro = "pack://application:,,,/Themes/Palette.Light.xaml";
     private const string DicionarioEscuro = "pack://application:,,,/Themes/Palette.Dark.xaml";
