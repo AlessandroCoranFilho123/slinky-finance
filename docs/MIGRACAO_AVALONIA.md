@@ -1,0 +1,76 @@
+# Migração WPF para Avalonia
+
+## Estado inicial
+
+- **Baseline:** commit `8be1bc7`.
+- **Aplicação atual:** `src/SlinkyFinance`, `WinExe`, `net10.0-windows`, WPF.
+- **Testes atuais:** `tests/SlinkyFinance.Tests` e `tests/SlinkyFinance.GuiTests`, ambos `net10.0-windows`/WPF.
+- **Pacotes atuais:** `Microsoft.Data.Sqlite 10.0.0`, `SQLitePCLRaw.bundle_e_sqlite3 3.0.5`, xUnit 2.9.3/runner 3.1.5, FlaUI.UIA3 5.0.0.
+- **Baseline executável:** `dotnet build SlinkyFinance.slnx -c Release --no-restore` passa com 0 warnings e 0 errors. A descoberta de testes não conclui porque o `testhost` não responde após 90 segundos no ambiente Windows atual.
+
+## Inventário do WPF
+
+### Camadas reaproveitáveis
+
+Os arquivos abaixo não importam WPF, WinForms, WinRT, Registry ou APIs nativas e serão propriedade do novo `SlinkyFinance.Core`:
+
+- `Models/`: 7 arquivos — modelos e enums de domínio.
+- `Data/`: 10 arquivos — `Database`, repositórios, migrações, FTS5, WAL, transações e vínculos.
+- `Services/`: 12 arquivos — regras de negócio, backup, atualização, formatação, parsing monetário e exportadores.
+- `Servicos.cs`: composição dos serviços usados pela interface.
+
+O acesso SQLite já usa `Path.GetFullPath`/`Path.Combine`, parâmetros e `Microsoft.Data.Sqlite`. `Database.cs` mantém o schema/migrações e `TransacaoRepository.cs` concentra a busca FTS5. Nenhum schema será alterado nesta fatia.
+
+### UI que permanece como referência
+
+- `MainWindow.xaml`/`.cs`.
+- Views: `DashboardView`, `TransacoesView`, `MetasView`, `CartoesView`, `APagarView`, `EmprestimosView` e `SeletorData`.
+- Diálogos: transação, transferência, meta, cartão, carteiras, empréstimo e pagamento pessoal.
+- `Themes/`: paletas, estilos globais e templates WPF.
+- `Views/`: linhas de apresentação, ícones, interação de listas, máscara monetária e integração nativa.
+
+Não haverá reescrita ou remoção dessas telas antes de a variante Avalonia alcançar paridade. A UI WPF continuará compilando durante a migração.
+
+### Pontos Windows-only encontrados
+
+| Ponto | Evidência | Decisão de migração |
+|---|---|---|
+| Target/UI | `src/SlinkyFinance/SlinkyFinance.csproj:4-6` | WPF fica como referência; Avalonia será o novo executável multiplataforma |
+| Tema do sistema | `Themes/TemaManager.cs:3,49-59` lê o Registro | extrair preferências para Core; detecção de tema fica no adaptador Avalonia |
+| Barra de título e instância | `Views/JanelaNativa.cs:14-24` usa `dwmapi.dll`/`user32.dll`; `App.xaml.cs:30` usa mutex nomeado | substituir por serviço cross-platform de instância/ativação; nenhuma chamada Win32 no Core |
+| File picker | `Views/TransacoesView.xaml.cs:4,123-159` usa `Microsoft.Win32.SaveFileDialog` | usar `StorageProvider` Avalonia |
+| Atualização | `Services/AtualizacaoService.cs:136,179-183` baixa/executa `.exe`; `setup/SlinkyFinance.iss` é Inno Setup | mover política de atualização para adaptador por plataforma; manter instalador Windows separado |
+| Testes GUI | `tests/SlinkyFinance.GuiTests` usa FlaUI e `user32.dll` | manter testes Windows durante transição; adicionar headless Avalonia quando a primeira tela estiver pronta |
+
+Não foram encontrados `System.Printing`, `FlowDocument`, `PrintDialog`, WebView2, Toast, COM, DPAPI, `ServiceBase`, sockets locais, pipes nomeados, associação de arquivos ou autostart no código atual. Também não há `ViewModels` ou `Controls` customizados separados: a UI usa code-behind e linhas de apresentação.
+
+## Arquitetura de transição
+
+```text
+SlinkyFinance.Core (net10.0)
+  Models + Data + Services + Servicos
+       ▲                 ▲
+       │                 │
+SlinkyFinance (WPF)   SlinkyFinance.Avalonia
+  net10.0-windows       net10.0, Windows + Linux
+```
+
+O Core manterá o namespace público `SlinkyFinance` e será a única fonte dos arquivos puros. A UI WPF e a UI Avalonia referenciarão o Core; regras de negócio não serão copiadas para a nova interface.
+
+## Decisões da primeira fatia
+
+1. Usar Avalonia `12.2.2`, a versão estável disponível no NuGet no momento da migração, com `Avalonia.Desktop` e `Avalonia.Themes.Fluent` na mesma versão. A compatibilidade publicada inclui `net10.0` e os sistemas desktop Windows/Linux: <https://www.nuget.org/packages/Avalonia/12.2.2>.
+2. Manter o TFM `net10.0` para o Core e para a aplicação Avalonia.
+3. Mover os arquivos puros para o projeto Core; não usar links duplicados nem manter duas cópias de Models/Data/Services.
+4. Preservar `AssemblyName=SlinkyFinance` na aplicação Avalonia. O nome do executável será `SlinkyFinance` no Linux e `SlinkyFinance.exe` no Windows, conforme a convenção do projeto.
+5. Não alterar banco, schema, migrações, caminhos de produção ou comportamento funcional na extração estrutural.
+
+## Próximas fatias
+
+1. Extrair Core e fazer WPF/testes referenciarem o Core.
+2. Criar shell Avalonia mínimo, compilável em Windows/Linux, com FluentTheme e identidade Slinky Finance.
+3. Implementar resolução de caminhos XDG no Core e cobrir Windows/Linux com testes.
+4. Migrar navegação e Dashboard, depois telas/diálogos por grupo funcional.
+5. Adicionar testes headless Avalonia, CI Windows/Linux e publicação `win-x64`/`linux-x64`.
+
+Cada fatia deve deixar a solução compilável, ser testada proporcionalmente e ser commitada separadamente.
