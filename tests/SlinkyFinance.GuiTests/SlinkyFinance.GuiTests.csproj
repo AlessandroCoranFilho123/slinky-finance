@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\SlinkyFinance.Core\SlinkyFinance.Core.csproj" />
     <ProjectReference Include="..\..\src\SlinkyFinance\SlinkyFinance.csproj" />
   </ItemGroup>
 

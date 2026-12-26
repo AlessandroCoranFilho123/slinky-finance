@@ -74,3 +74,14 @@ O Core manterá o namespace público `SlinkyFinance` e será a única fonte dos 
 5. Adicionar testes headless Avalonia, CI Windows/Linux e publicação `win-x64`/`linux-x64`.
 
 Cada fatia deve deixar a solução compilável, ser testada proporcionalmente e ser commitada separadamente.
+
+## Fatia 1 — Core extraído
+
+Concluída a extração estrutural inicial:
+
+- `src/SlinkyFinance.Core/SlinkyFinance.Core.csproj` é `net10.0` e concentra Models, Data, Services e `Servicos.cs`.
+- Os arquivos foram movidos, sem cópias, de `src/SlinkyFinance` para `src/SlinkyFinance.Core`.
+- WPF e os dois projetos de teste referenciam diretamente o Core.
+- SQLite permanece no Core com os mesmos pacotes e versões; schema, migrações e namespaces públicos não foram alterados.
+- `dotnet build SlinkyFinance.slnx -c Release --no-restore`: passou com 0 warnings e 0 erros.
+- `dotnet test ... --filter FullyQualifiedName~ValorMonetarioTests`: não concluiu por falha do `testhost` em conectar ao `vstest` após 90 s; a falha também ocorre no baseline anterior à extração.
