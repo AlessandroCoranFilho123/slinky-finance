@@ -100,6 +100,18 @@ Concluída a base inicial da nova UI:
 
 O shell usa `ThemeDictionaries` Light/Dark com os mesmos valores RGB das paletas WPF; o `RequestedThemeVariant` agora troca efetivamente os brushes de superfície, texto, navegação e accent.
 
+## Fatia 4 — Dashboard funcional
+
+Concluída a primeira tela com dados reais:
+
+- `ServicosFactory` passou a concentrar a composição dos repositórios/serviços; WPF e Avalonia usam a mesma montagem.
+- O app Avalonia inicializa/migra o banco Windows quando aplicável, abre SQLite pelo Core e libera a conexão no encerramento.
+- `DashboardView` lê saldo total, receitas/despesas do mês, saldos das carteiras, dez transações recentes, metas e próximos pagamentos usando os serviços existentes.
+- A estrutura visual mantém o card de saldo, duas colunas de conteúdo, cores semânticas e banner de vencimentos da referência WPF.
+- `dotnet build SlinkyFinance.slnx -c Release --no-restore`: passou com 0 warnings e 0 erros.
+- `dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false`: passou novamente após o Dashboard; o artefato contém `SlinkyFinance`, `SlinkyFinance.dll`, `SlinkyFinance.Core.dll` e `libe_sqlite3.so`.
+- Ainda não há CRUD Avalonia nesta tela: os botões/diálogos de criação e edição serão migrados junto das telas de Transações/Metas, sem remover a implementação WPF.
+
 ## Fatia 3 — caminhos XDG
 
 Concluída a resolução de locais de usuário no Core:

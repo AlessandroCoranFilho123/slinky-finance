@@ -91,27 +91,7 @@ public partial class App : Application
             ExecutarBackupDiario(db);
         }
 
-        var transacaoRepo = new TransacaoRepository(db);
-        var metaRepo = new MetaRepository(db);
-        var carteiraRepo = new CarteiraRepository(db);
-        var vinculoRepo = new VinculoMovimentacaoRepository(db);
-        var carteiras = new CarteiraService(carteiraRepo, transacaoRepo);
-        var transacoes = new TransacaoService(db, transacaoRepo, metaRepo, carteiras, vinculoRepo);
-
-        Servicos = new Servicos(
-            db,
-            transacoes,
-            carteiras,
-            new MetaService(metaRepo),
-            new CartaoCreditoService(
-                db,
-                new CartaoCreditoRepository(db),
-                new PagamentoCartaoRepository(db),
-                transacaoRepo,
-                transacoes,
-                carteiras),
-            new EmprestimoService(db, new EmprestimoRepository(db), transacaoRepo, transacoes),
-            new PagamentoPessoalService(db, new PagamentoPessoalRepository(db), transacaoRepo, carteiras));
+        Servicos = ServicosFactory.Criar(db);
 
         TemaManager.Inicializar();
 

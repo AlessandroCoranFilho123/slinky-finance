@@ -91,6 +91,11 @@ public sealed class Database : IDisposable
     /// </summary>
     internal static void MigrarDadosDaMarcaAntiga()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
         if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SLINKYFINANCE_DB_PATH")))
         {
             return;
