@@ -1,9 +1,9 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using SlinkyFinance.Models;
+using SkiaSharp;
 
 namespace SlinkyFinance.Avalonia;
 
@@ -70,9 +70,10 @@ public static class Icones
     }
 
     /// <summary>
-    /// Ícone monocromático na cor pedida (D-18): preserva o alpha do PNG e troca o RGB
-    /// de cada pixel. Usa <see cref="WriteableBitmap.Lock()"/> + <see cref="Marshal"/> para
-    /// acessar os pixels; em caso de qualquer falha, devolve o original sem tint.
+    /// Ícone monocromático na cor pedida (D-18): preserva o alpha do PNG e troca a cor.
+    /// O tint é "assado" com SkiaSharp (<see cref="SKColorFilter"/> SrcIn) e devolvido como
+    /// <see cref="Bitmap"/> comum — o <see cref="WriteableBitmap"/> tingido via Lock/Marshal
+    /// não refletia o tint no Win32 (a GPU não recebia os pixels). Em falha, devolve o original.
     /// </summary>
     public static IImage CarregarTintido(string caminhoRelativo, Color cor)
     {
@@ -85,8 +86,8 @@ public static class Icones
         try
         {
             using Stream fluxo = AssetLoader.Open(new Uri(Base + caminhoRelativo));
-            var bitmap = WriteableBitmap.Decode(fluxo);
-            Tingir(bitmap, cor);
+            byte[] png = TingirPng(fluxo, cor);
+            IImage bitmap = new Bitmap(new MemoryStream(png));
             Cache[chave] = bitmap;
             return bitmap;
         }
@@ -99,62 +100,33 @@ public static class Icones
         }
     }
 
-    private static void Tingir(WriteableBitmap bitmap, Color cor)
+    /// <summary>
+    /// Tinge um PNG monocromático (preservando o alpha) na cor pedida via Skia e devolve os
+    /// bytes do PNG. Isolado (internal) para ser testável headless sem a plataforma de imagem
+    /// do Avalonia (SKBitmap é CPU puro; só o <c>new Bitmap</c> final depende da plataforma).
+    /// </summary>
+    internal static byte[] TingirPng(Stream pngStream, Color cor)
     {
-        using ILockedFramebuffer bloqueado = bitmap.Lock();
+        using SKBitmap? origem = SKBitmap.Decode(pngStream)
+            ?? throw new InvalidDataException("PNG não decodificado.");
 
-        PixelFormat formato = bloqueado.Format;
-        if (formato != PixelFormat.Rgba8888 && formato != PixelFormat.Bgra8888)
+        using SKPaint pincel = new()
         {
-            return; // formato inesperado: não tinge
+            // SrcIn: mantém o alpha do ícone e troca a cor pela alvo (alvo é opaco).
+            ColorFilter = SKColorFilter.CreateBlendMode(
+                new SKColor(cor.R, cor.G, cor.B, cor.A), SKBlendMode.SrcIn)
+        };
+
+        using SKBitmap destino = new(origem.Width, origem.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using (SKCanvas canvas = new(destino))
+        {
+            canvas.DrawBitmap(origem, 0, 0, pincel);
         }
 
-        bool bgra = formato == PixelFormat.Bgra8888;
-        bool premultiplicado = bloqueado.AlphaFormat == AlphaFormat.Premul;
-        bool forcaOpaco = bloqueado.AlphaFormat == AlphaFormat.Opaque;
-
-        int largura = (int)bloqueado.Size.Width;
-        int altura = (int)bloqueado.Size.Height;
-        int stride = (int)bloqueado.RowBytes;
-        int total = stride * altura;
-
-        byte[] pixels = new byte[total];
-        Marshal.Copy(bloqueado.Address, pixels, 0, total);
-
-        byte r = cor.R, g = cor.G, b = cor.B;
-        int offsetR = bgra ? 2 : 0;
-        int offsetB = bgra ? 0 : 2;
-
-        for (int y = 0; y < altura; y++)
-        {
-            int linha = y * stride;
-            for (int x = 0; x < largura; x++)
-            {
-                int i = linha + (x * 4);
-                byte alpha = pixels[i + 3];
-
-                if (premultiplicado && alpha > 0 && alpha < 255)
-                {
-                    // reconstrói o RGB premultiplicado para a cor sólida pedida
-                    pixels[i + offsetR] = (byte)(r * alpha / 255);
-                    pixels[i + 1] = (byte)(g * alpha / 255);
-                    pixels[i + offsetB] = (byte)(b * alpha / 255);
-                }
-                else
-                {
-                    pixels[i + offsetR] = r;
-                    pixels[i + 1] = g;
-                    pixels[i + offsetB] = b;
-                }
-
-                if (forcaOpaco)
-                {
-                    pixels[i + 3] = 255;
-                }
-            }
-        }
-
-        Marshal.Copy(pixels, 0, bloqueado.Address, total);
+        using SKImage imagem = SKImage.FromBitmap(destino);
+        using SKData dados = imagem.Encode(SKEncodedImageFormat.Png, 100)
+            ?? throw new InvalidDataException("PNG não codificado.");
+        return dados.ToArray();
     }
 
     /// <summary>Cor dos ícones da barra lateral conforme o tema ativo (D-18).</summary>

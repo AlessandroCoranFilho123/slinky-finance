@@ -47,6 +47,10 @@
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <!-- Tint dos ícones monocromáticos via SKColorFilter (mesma versão resolvida via Avalonia.Skia).
+         O WriteableBitmap tingido via Lock/Marshal não renderizava o tint no Win32 (a GPU não
+         recebia os pixels); TingirPng assa o tint num PNG e devolve um Bitmap comum, que renderiza. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
   </ItemGroup>
 
   <!-- Ícones compartilhados com a UI WPF (mesmos assets), preservando a estrutura de
