@@ -8,6 +8,7 @@
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
+        WindowDecorations="None"
         Background="{DynamicResource BrushBg}">
 
     <StackPanel Margin="24">
