@@ -85,6 +85,46 @@ public sealed class AvaloniaHeadlessTests(AvaloniaHeadlessFixture fixture)
     }
 
     [Fact]
+    public async Task ViewsSemDados_MostramEstadoVazioEAtualizamAoReceberDados()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+
+            var dashboard = new DashboardView(ambiente.Servicos);
+            Assert.True(dashboard.FindControl<StackPanel>("EstadoTransacoes")!.IsVisible);
+            Assert.True(dashboard.FindControl<StackPanel>("EstadoMetas")!.IsVisible);
+
+            var transacoes = new TransacoesView(ambiente.Servicos);
+            Assert.True(transacoes.FindControl<StackPanel>("EstadoVazio")!.IsVisible);
+
+            var metas = new MetasView(ambiente.Servicos);
+            Assert.True(metas.FindControl<StackPanel>("EstadoVazio")!.IsVisible);
+
+            var cartoes = new CartoesView(ambiente.Servicos);
+            Assert.True(cartoes.FindControl<StackPanel>("EstadoVazio")!.IsVisible);
+
+            var aPagar = new APagarView(ambiente.Servicos);
+            Assert.True(aPagar.FindControl<StackPanel>("EstadoVazio")!.IsVisible);
+
+            var emprestimos = new EmprestimosView(ambiente.Servicos);
+            Assert.True(emprestimos.FindControl<StackPanel>("EstadoEmprestei")!.IsVisible);
+            Assert.True(emprestimos.FindControl<StackPanel>("EstadoPedi")!.IsVisible);
+
+            var hoje = DateOnly.FromDateTime(DateTime.Today);
+            ambiente.Servicos.Transacoes.Registrar(
+                TipoTransacao.Entrada, Categoria.Salario, 100_00, null, "salário", hoje);
+            transacoes.Atualizar();
+            dashboard.Atualizar();
+
+            Assert.False(transacoes.FindControl<StackPanel>("EstadoVazio")!.IsVisible);
+            Assert.False(dashboard.FindControl<StackPanel>("EstadoTransacoes")!.IsVisible);
+            Assert.True(dashboard.FindControl<StackPanel>("EstadoMetas")!.IsVisible);
+        });
+    }
+
+    [Fact]
     public async Task MainWindow_NavegaPorTodasAsTelasEAlternaTema()
     {
         await ExecutarNaUiAsync(() =>

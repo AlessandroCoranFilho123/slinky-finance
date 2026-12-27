@@ -56,6 +56,32 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- Estado vazio: mantém a densidade do WPF, mas evita áreas silenciosas no primeiro uso
+         ou após um filtro sem resultados. O botão continua sendo uma ação explícita, não um
+         elemento decorativo. -->
+    <Style Selector="StackPanel.empty-state">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="6" />
+        <Setter Property="Margin" Value="24" />
+    </Style>
+
+    <Style Selector="TextBlock.empty-state-title">
+        <Setter Property="FontSize" Value="{DynamicResource FonteMedia}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.empty-state-description">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontePequena}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxWidth" Value="320" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
     <!-- ===== Cartões ===== -->
     <Style Selector="Border.card">
         <Setter Property="Background" Value="{DynamicResource BrushCard}" />
@@ -457,6 +483,7 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
                 <!-- Mesma correção do ComboBoxItem: Border#fundo sem Background local (para os

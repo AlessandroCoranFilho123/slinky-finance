@@ -22,12 +22,16 @@ public partial class EmprestimosView : UserControl, IViewAtualizavel
         TxtEmprestei.Text = Formatacao.Moeda(_servicos.Emprestimos.TotalPorTipoCentavos(TipoEmprestimo.Emprestei));
         TxtPedi.Text = Formatacao.Moeda(_servicos.Emprestimos.TotalPorTipoCentavos(TipoEmprestimo.PediEmprestado));
 
-        ListaEmprestei.ItemsSource = _servicos.Emprestimos.ListarPorTipo(TipoEmprestimo.Emprestei)
+        var emprestei = _servicos.Emprestimos.ListarPorTipo(TipoEmprestimo.Emprestei)
             .Select(e => new LinhaEmprestimo(e))
             .ToList();
-        ListaPedi.ItemsSource = _servicos.Emprestimos.ListarPorTipo(TipoEmprestimo.PediEmprestado)
+        var pedi = _servicos.Emprestimos.ListarPorTipo(TipoEmprestimo.PediEmprestado)
             .Select(e => new LinhaEmprestimo(e))
             .ToList();
+        ListaEmprestei.ItemsSource = emprestei;
+        ListaPedi.ItemsSource = pedi;
+        EstadoEmprestei.IsVisible = emprestei.Count == 0;
+        EstadoPedi.IsVisible = pedi.Count == 0;
     }
 
     private async void NovoEmprestimo(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) => await AbrirDialogo(null);

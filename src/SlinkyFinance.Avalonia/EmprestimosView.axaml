@@ -14,8 +14,15 @@
                     <TextBlock Text="Emprestei pra alguém" Classes="titulo-secao" />
                     <TextBlock Grid.Row="1" x:Name="TxtEmprestei" Text="R$ 0,00" FontSize="{DynamicResource FonteGrande}" FontWeight="Bold"
                                Foreground="{DynamicResource BrushAccentTexto}" Margin="0,4,0,6" />
-                    <ListBox Grid.Row="2" x:Name="ListaEmprestei" MinHeight="180"
-                             ItemTemplate="{StaticResource TemplateLinhaEmprestimo}" DoubleTapped="EditarSelecionado" />
+                    <Grid Grid.Row="2" MinHeight="180">
+                        <ListBox x:Name="ListaEmprestei" ItemTemplate="{StaticResource TemplateLinhaEmprestimo}"
+                                 DoubleTapped="EditarSelecionado" />
+                        <StackPanel x:Name="EstadoEmprestei" Classes="empty-state" IsVisible="False">
+                            <TextBlock Text="Nenhum empréstimo" Classes="empty-state-title" />
+                            <TextBlock Text="Registre valores emprestados para acompanhar o retorno."
+                                       Classes="empty-state-description" />
+                        </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
 
@@ -24,8 +31,15 @@
                     <TextBlock Text="Pedi emprestado" Classes="titulo-secao" />
                     <TextBlock Grid.Row="1" x:Name="TxtPedi" Text="R$ 0,00" FontSize="{DynamicResource FonteGrande}" FontWeight="Bold"
                                Foreground="{DynamicResource BrushAviso}" Margin="0,4,0,6" />
-                    <ListBox Grid.Row="2" x:Name="ListaPedi" MinHeight="180"
-                             ItemTemplate="{StaticResource TemplateLinhaEmprestimo}" DoubleTapped="EditarSelecionado" />
+                    <Grid Grid.Row="2" MinHeight="180">
+                        <ListBox x:Name="ListaPedi" ItemTemplate="{StaticResource TemplateLinhaEmprestimo}"
+                                 DoubleTapped="EditarSelecionado" />
+                        <StackPanel x:Name="EstadoPedi" Classes="empty-state" IsVisible="False">
+                            <TextBlock Text="Nenhum empréstimo" Classes="empty-state-title" />
+                            <TextBlock Text="Registre valores recebidos para acompanhar o retorno."
+                                       Classes="empty-state-description" />
+                        </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
         </Grid>

@@ -25,8 +25,17 @@
             </Grid>
         </Border>
 
-        <ListBox Grid.Row="2" x:Name="ListaCompras" Margin="0,16,0,0"
-                 ItemTemplate="{StaticResource TemplateLinhaCompra}" DoubleTapped="EditarCompra" />
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+            <ListBox x:Name="ListaCompras" ItemTemplate="{StaticResource TemplateLinhaCompra}"
+                     DoubleTapped="EditarCompra" />
+            <StackPanel x:Name="EstadoVazio" Classes="empty-state" IsVisible="False">
+                <TextBlock Text="Nenhuma compra no cartão" Classes="empty-state-title" />
+                <TextBlock Text="Cadastre uma compra parcelada para acompanhar parcelas e vencimentos."
+                           Classes="empty-state-description" />
+                <Button Content="+ Nova compra" Classes="primario"
+                        HorizontalAlignment="Center" Click="NovaCompra" />
+            </StackPanel>
+        </Grid>
 
         <TextBlock Grid.Row="3" Margin="4,10,4,0"
                    Text="Duplo clique em uma compra para editar ou excluir"

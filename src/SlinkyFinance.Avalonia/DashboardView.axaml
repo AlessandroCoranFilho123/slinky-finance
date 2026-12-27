@@ -79,10 +79,18 @@
                             </StackPanel>
                         </Grid>
 
-                        <ListBox x:Name="ListaTransacoes" Grid.Row="1" Margin="0,10,0,0"
-                                 MinHeight="260" MaxHeight="440"
-                                 ItemTemplate="{StaticResource TemplateLinhaTransacao}"
-                                 DoubleTapped="EditarTransacao" />
+                        <Grid Grid.Row="1" Margin="0,10,0,0">
+                            <ListBox x:Name="ListaTransacoes" MinHeight="260" MaxHeight="440"
+                                     ItemTemplate="{StaticResource TemplateLinhaTransacao}"
+                                     DoubleTapped="EditarTransacao" />
+                            <StackPanel x:Name="EstadoTransacoes" Classes="empty-state" IsVisible="False">
+                                <TextBlock Text="Nenhuma transação recente" Classes="empty-state-title" />
+                                <TextBlock Text="Comece registrando sua primeira movimentação."
+                                           Classes="empty-state-description" />
+                                <Button Content="+ Nova transação" Classes="primario"
+                                        HorizontalAlignment="Center" Click="NovaTransacao" />
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </Border>
 
@@ -97,10 +105,18 @@
                             <Button Grid.Column="1" Content="+ Nova meta" Classes="primario" Padding="12,7" Click="NovaMeta" />
                         </Grid>
 
-                        <ListBox x:Name="ListaMetas" Grid.Row="1" Margin="0,10,0,0"
-                                 MinHeight="260" MaxHeight="440"
-                                 ItemTemplate="{StaticResource TemplateLinhaMeta}"
-                                 DoubleTapped="EditarMeta" />
+                        <Grid Grid.Row="1" Margin="0,10,0,0">
+                            <ListBox x:Name="ListaMetas" MinHeight="260" MaxHeight="440"
+                                     ItemTemplate="{StaticResource TemplateLinhaMeta}"
+                                     DoubleTapped="EditarMeta" />
+                            <StackPanel x:Name="EstadoMetas" Classes="empty-state" IsVisible="False">
+                                <TextBlock Text="Nenhuma meta cadastrada" Classes="empty-state-title" />
+                                <TextBlock Text="Crie uma meta para acompanhar seu progresso."
+                                           Classes="empty-state-description" />
+                                <Button Content="+ Nova meta" Classes="primario"
+                                        HorizontalAlignment="Center" Click="NovaMeta" />
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>

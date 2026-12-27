@@ -47,7 +47,7 @@
 
                     <StackPanel Grid.Column="5" Margin="12,0,0,0" VerticalAlignment="Bottom" Spacing="4">
                         <TextBlock Text=" " Classes="rotulo-form" />
-                        <Button Content="Limpar" Classes="perigo" Click="LimparFiltros" />
+                        <Button Content="Limpar" Classes="secundario" Click="LimparFiltros" />
                     </StackPanel>
                 </Grid>
 
@@ -73,8 +73,18 @@
 
         <!-- Lista -->
         <TextBlock Grid.Row="2" Text="Histórico" Classes="titulo-secao" Margin="2,16,0,8" />
-        <ListBox Grid.Row="3" x:Name="ListaTransacoes" ItemTemplate="{StaticResource TemplateLinhaTransacao}"
-                 DoubleTapped="EditarTransacao" />
+        <Grid Grid.Row="3">
+            <ListBox x:Name="ListaTransacoes" ItemTemplate="{StaticResource TemplateLinhaTransacao}"
+                     DoubleTapped="EditarTransacao" />
+            <StackPanel x:Name="EstadoVazio" Classes="empty-state" IsVisible="False">
+                <TextBlock x:Name="TxtEstadoVazio" Text="Nenhuma transação encontrada"
+                           Classes="empty-state-title" />
+                <TextBlock Text="Registre sua primeira movimentação ou ajuste os filtros para continuar."
+                           Classes="empty-state-description" />
+                <Button Content="+ Nova transação" Classes="primario"
+                        HorizontalAlignment="Center" Click="NovaTransacao" />
+            </StackPanel>
+        </Grid>
 
         <!-- Rodapé -->
         <Grid Grid.Row="4" Margin="4,10,4,0" ColumnDefinitions="*,Auto">

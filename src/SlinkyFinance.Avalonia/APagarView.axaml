@@ -21,8 +21,17 @@
             </Grid>
         </Border>
 
-        <ListBox Grid.Row="2" x:Name="ListaPagamentos" Margin="0,16,0,0"
-                 ItemTemplate="{StaticResource TemplateLinhaPagamentoPessoal}" DoubleTapped="EditarPagamento" />
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+            <ListBox x:Name="ListaPagamentos" ItemTemplate="{StaticResource TemplateLinhaPagamentoPessoal}"
+                     DoubleTapped="EditarPagamento" />
+            <StackPanel x:Name="EstadoVazio" Classes="empty-state" IsVisible="False">
+                <TextBlock Text="Nenhum compromisso cadastrado" Classes="empty-state-title" />
+                <TextBlock Text="Adicione contas recorrentes para receber lembretes de vencimento."
+                           Classes="empty-state-description" />
+                <Button Content="+ Novo compromisso" Classes="primario"
+                        HorizontalAlignment="Center" Click="NovoPagamento" />
+            </StackPanel>
+        </Grid>
 
         <TextBlock Grid.Row="3" Margin="4,10,4,0"
                    Text="Duplo clique em um compromisso para editar, marcar como pago (avança o vencimento em um mês) ou excluir. Pagamentos geram transações normais: excluir o compromisso não desfaz o que já foi pago."

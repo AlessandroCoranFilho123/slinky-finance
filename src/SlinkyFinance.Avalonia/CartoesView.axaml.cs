@@ -25,9 +25,11 @@ public partial class CartoesView : UserControl, IViewAtualizavel
         long vencendo = _servicos.Cartao.ContarVencendoEmAte(7, hoje);
         TxtVencendo.Text = $"{vencendo} compra(s)";
 
-        ListaCompras.ItemsSource = _servicos.Cartao.ListarTodas()
+        var compras = _servicos.Cartao.ListarTodas()
             .Select(c => new LinhaCompra(c, hoje))
             .ToList();
+        ListaCompras.ItemsSource = compras;
+        EstadoVazio.IsVisible = compras.Count == 0;
     }
 
     private async void NovaCompra(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) => await AbrirDialogo(null);

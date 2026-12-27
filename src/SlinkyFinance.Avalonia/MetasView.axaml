@@ -8,8 +8,17 @@
             <Button Grid.Column="1" Content="+ Nova meta" Classes="primario" Click="NovaMeta" />
         </Grid>
 
-        <ListBox Grid.Row="1" x:Name="ListaMetas" Margin="0,16,0,0"
-                 ItemTemplate="{StaticResource TemplateLinhaMeta}" DoubleTapped="EditarMeta" />
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+            <ListBox x:Name="ListaMetas" ItemTemplate="{StaticResource TemplateLinhaMeta}"
+                     DoubleTapped="EditarMeta" />
+            <StackPanel x:Name="EstadoVazio" Classes="empty-state" IsVisible="False">
+                <TextBlock Text="Nenhuma meta cadastrada" Classes="empty-state-title" />
+                <TextBlock Text="Crie uma meta para acompanhar seu progresso financeiro."
+                           Classes="empty-state-description" />
+                <Button Content="+ Nova meta" Classes="primario"
+                        HorizontalAlignment="Center" Click="NovaMeta" />
+            </StackPanel>
+        </Grid>
 
         <TextBlock Grid.Row="2" Margin="4,10,4,0"
                    Text="Duplo clique em uma meta para editar ou excluir"

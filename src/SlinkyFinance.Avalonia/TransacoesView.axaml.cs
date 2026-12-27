@@ -77,6 +77,10 @@ public partial class TransacoesView : UserControl, IViewAtualizavel
         ListaTransacoes.ItemsSource = _resultado
             .Select(t => new LinhaTransacao(t, nomesCarteiras.GetValueOrDefault(t.CarteiraId ?? Database.CarteiraBancoId, "")))
             .ToList();
+        EstadoVazio.IsVisible = _resultado.Count == 0;
+        TxtEstadoVazio.Text = TemFiltrosAtivos()
+            ? "Nenhuma transação corresponde aos filtros"
+            : "Nenhuma transação encontrada";
 
         long entradas = _resultado.Where(t => t.Tipo == TipoTransacao.Entrada).Sum(t => t.ValorCentavos);
         long saidas = _resultado.Where(t => t.Tipo == TipoTransacao.Saida).Sum(t => t.ValorCentavos);
@@ -85,6 +89,13 @@ public partial class TransacoesView : UserControl, IViewAtualizavel
         TxtSaldoFiltro.Text = Formatacao.Moeda(entradas - saidas);
         TxtTotal.Text = $"Total: {_resultado.Count} transação(ões)";
     }
+
+    private bool TemFiltrosAtivos() =>
+        !string.IsNullOrWhiteSpace(CampoBusca.Text)
+        || TipoSelecionado is not null
+        || CategoriaSelecionada is not null
+        || DataInicio.DataSelecionada is not null
+        || DataFim.DataSelecionada is not null;
 
     private void LimparFiltros(object? sender, RoutedEventArgs e)
     {

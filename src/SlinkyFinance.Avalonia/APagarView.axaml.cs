@@ -24,9 +24,11 @@ public partial class APagarView : UserControl, IViewAtualizavel
         long vencendo = _servicos.PagamentosPessoais.VencendoEmAte(7, hoje).Count;
         TxtVencendo.Text = $"{vencendo} compromisso(s)";
 
-        ListaPagamentos.ItemsSource = _servicos.PagamentosPessoais.ListarTodas()
+        var pagamentos = _servicos.PagamentosPessoais.ListarTodas()
             .Select(p => new LinhaPagamentoPessoal(p, hoje))
             .ToList();
+        ListaPagamentos.ItemsSource = pagamentos;
+        EstadoVazio.IsVisible = pagamentos.Count == 0;
     }
 
     private async void NovoPagamento(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) => await AbrirDialogo(null);

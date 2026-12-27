@@ -37,14 +37,18 @@ public partial class DashboardView : UserControl, IViewAtualizavel
         var nomesCarteiras = _servicos.Carteiras.ListarCarteiras()
             .ToDictionary(c => c.Id, c => c.Nome);
 
-        ListaTransacoes.ItemsSource = _servicos.Transacoes.ListarRecentes(10)
+        var transacoes = _servicos.Transacoes.ListarRecentes(10)
             .Select(t => new LinhaTransacao(
                 t, nomesCarteiras.GetValueOrDefault(t.CarteiraId ?? Database.CarteiraBancoId, "")))
             .ToList();
 
-        ListaMetas.ItemsSource = _servicos.Metas.ListarTodasMetas()
+        var metas = _servicos.Metas.ListarTodasMetas()
             .Select(m => new LinhaMeta(m))
             .ToList();
+        ListaTransacoes.ItemsSource = transacoes;
+        ListaMetas.ItemsSource = metas;
+        EstadoTransacoes.IsVisible = transacoes.Count == 0;
+        EstadoMetas.IsVisible = metas.Count == 0;
 
         AtualizarVencimentos(hoje);
     }

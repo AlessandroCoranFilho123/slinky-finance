@@ -19,9 +19,11 @@ public partial class MetasView : UserControl, IViewAtualizavel
 
     public void Atualizar()
     {
-        ListaMetas.ItemsSource = _servicos.Metas.ListarTodasMetas()
+        var metas = _servicos.Metas.ListarTodasMetas()
             .Select(m => new LinhaMeta(m))
             .ToList();
+        ListaMetas.ItemsSource = metas;
+        EstadoVazio.IsVisible = metas.Count == 0;
     }
 
     private async void NovaMeta(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) => await AbrirDialogo(null);
