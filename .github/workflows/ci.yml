@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  build-e-testes:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,14 +20,52 @@ jobs:
       - name: Restaurar e compilar
         run: dotnet build SlinkyFinance.slnx -c Release
 
-      - name: Testes de negócio e dados
+      - name: Testes de negócio e dados (Core)
         run: dotnet test tests/SlinkyFinance.Tests -c Release --no-build
+
+      - name: Testes headless Avalonia
+        run: dotnet test tests/SlinkyFinance.Avalonia.Tests -c Release --no-build
 
       - name: Testes de interface (UIA — sessão interativa do runner)
         run: dotnet test tests/SlinkyFinance.GuiTests -c Release --no-build --filter "Category!=GuiExcluidoCI"
+
+      - name: Publicar Avalonia win-x64
+        run: dotnet publish src/SlinkyFinance.Avalonia -c Release -r win-x64 --self-contained false -o publish/win-x64
+
+      - name: Conferir executável Windows
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "publish/win-x64/SlinkyFinance.exe")) { throw "SlinkyFinance.exe não foi gerado" }
 
       - name: Log do aplicativo (diagnóstico)
         if: always()
         shell: pwsh
         run: |
           if (Test-Path "$env:APPDATA\SlinkyFinance\erro.log") { Get-Content "$env:APPDATA\SlinkyFinance\erro.log" -Raw } else { Write-Output "sem erro.log" }
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # O WPF e os testes GUI continuam net10.0-windows; no Linux compilamos apenas
+      # os projetos multiplataforma (Core, Avalonia e as suítes portáveis).
+      - name: Compilar aplicação Avalonia
+        run: dotnet build src/SlinkyFinance.Avalonia/SlinkyFinance.Avalonia.csproj -c Release
+
+      - name: Testes de negócio e dados (Core)
+        run: dotnet test tests/SlinkyFinance.Tests -c Release
+
+      - name: Testes headless Avalonia
+        run: dotnet test tests/SlinkyFinance.Avalonia.Tests -c Release
+
+      - name: Publicar Avalonia linux-x64
+        run: dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false -o publish/linux-x64
+
+      - name: Conferir biblioteca nativa do SQLite
+        run: test -f publish/linux-x64/libe_sqlite3.so
