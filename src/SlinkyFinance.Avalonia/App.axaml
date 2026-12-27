@@ -157,6 +157,7 @@
                 na seleção (BrushHover / BrushAccentSoft).
             -->
             <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+                <Setter Property="Background" Value="Transparent" />
                 <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
                 <Setter Property="FontFamily" Value="{DynamicResource FontePrincipal}" />
                 <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
@@ -165,8 +166,10 @@
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="Template">
                     <ControlTemplate>
-                        <!-- Border#fundo sem Background local: os part-styles de estado o pintam. -->
-                        <Border Name="fundo" CornerRadius="{DynamicResource RaioItem}" Padding="10,8">
+                        <!-- Background base Transparent (TemplateBinding): a opção inteira captura
+                             o mouse (Border com Background nulo não recebe hit-test). Os part-styles
+                             de estado sobrescrevem no hover/seleção. -->
+                        <Border Name="fundo" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RaioItem}" Padding="10,8">
                             <ContentPresenter Name="conteudo"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"

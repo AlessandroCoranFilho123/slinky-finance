@@ -446,8 +446,12 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
-    <!-- Item de lista transparente com hover/selected do design (sem os visuais do Fluent). -->
+    <!-- Item de lista com hover/selected do design (sem os visuais do Fluent). Background base
+         Transparent (TemplateBinding) para o item inteiro (inclusive o padding) capturar o mouse;
+         os part-styles de estado sobrescrevem. O ContentPresenter leva Background/Foreground
+         locais para bloquear as cores do ControlTheme Fluent. -->
     <Style Selector="ListBoxItem">
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
@@ -455,10 +459,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- Mesma correção do ComboBoxItem: Border#fundo sem Background local (para os
-                     estados pintarem) e ContentPresenter com Background/Foreground locais (para
-                     bloquear as cores do ControlTheme Fluent por baixo do nosso design). -->
-                <Border Name="fundo" CornerRadius="{DynamicResource RaioItem}" Padding="10,6">
+                <Border Name="fundo" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RaioItem}" Padding="10,6">
                     <ContentPresenter Name="conteudo"
                                       Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -547,12 +548,15 @@
 
     <!-- Célula de dia: quadrado arredondado 32px. Template próprio com TextBlock explícito
          (o Foreground por estado senão seria vencido pelo estilo implícito de TextBlock).
-         Border#fundo SEM Background no template: os estados pintam via part-style. -->
+         Background base Transparent (via TemplateBinding) para a célula inteira capturar o mouse
+         — Border com Background nulo não recebe hit-test, e só o número (centro) pegava o hover.
+         Os part-styles de estado (hover/hoje/selecionada) sobrescrevem o TemplateBinding. -->
     <Style Selector="Button.cal-dia">
         <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Margin" Value="1" />
         <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
         <Setter Property="FontSize" Value="{DynamicResource FontePequena}" />
         <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
@@ -563,7 +567,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="fundo" CornerRadius="{TemplateBinding CornerRadius}">
+                <Border Name="fundo" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
                     <TextBlock Name="texto" Text="{TemplateBinding Content}"
                                Foreground="{TemplateBinding Foreground}"
                                FontSize="{TemplateBinding FontSize}"
