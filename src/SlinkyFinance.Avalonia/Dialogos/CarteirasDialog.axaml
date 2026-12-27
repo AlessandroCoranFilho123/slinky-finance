@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SlinkyFinance.Avalonia.Dialogos.CarteirasDialog"
+        Title="Carteiras"
+        Width="480"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BrushBg}">
+
+    <StackPanel Margin="24">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource RaioControle}"
+                    Background="{DynamicResource BrushAccentSoft}" Padding="8">
+                <Image Source="avares://SlinkyFinance/Assets/icons/logo.png" Stretch="Uniform" />
+            </Border>
+            <TextBlock Grid.Column="1" Text="Carteiras" Classes="titulo-view"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <TextBlock Margin="0,16,0,0"
+                   Text="Ajuste o saldo inicial de cada carteira. O saldo atual soma as transações e transferências."
+                   Classes="texto-secundario" TextWrapping="Wrap" />
+
+        <TextBlock Text="Saldo inicial — Banco" Classes="rotulo-form" Margin="0,18,0,4" />
+        <TextBox x:Name="CampoBanco" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+
+        <TextBlock Text="Saldo inicial — Dinheiro físico" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoDinheiro" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+
+        <TextBlock x:Name="TxtErro" Classes="texto-erro" Margin="2,14,0,0"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,20,0,4">
+            <Button Content="Cancelar" Classes="secundario" IsCancel="True" Click="Cancelar" />
+            <Button Content="Salvar" Classes="primario" Margin="8,0,0,0" Padding="20,8" IsDefault="True" Click="Salvar" />
+        </StackPanel>
+
+    </StackPanel>
+</Window>

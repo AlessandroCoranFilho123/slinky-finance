@@ -6,68 +6,86 @@
         Height="800"
         MinWidth="960"
         MinHeight="600"
-        Background="{DynamicResource BrushBg}"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BrushBg}">
+
     <Grid ColumnDefinitions="232,*">
+        <!-- Barra lateral -->
         <Border Grid.Column="0"
                 Background="{DynamicResource BrushSidebar}"
                 BorderBrush="{DynamicResource BrushCardBorder}"
                 BorderThickness="0,0,1,0">
             <Grid RowDefinitions="Auto,*,Auto" Margin="14,22,14,18">
                 <StackPanel Grid.Row="0" HorizontalAlignment="Center" Spacing="10">
-                    <Image Source="avares://SlinkyFinance/Assets/logo.png"
+                    <Image Source="avares://SlinkyFinance/Assets/icons/logo.png"
                            Width="52"
                            Height="52" />
                     <TextBlock Text="Slinky Finance"
-                               FontSize="17"
+                               FontSize="{DynamicResource FonteTituloJanela}"
                                FontWeight="Bold"
                                HorizontalAlignment="Center" />
                     <TextBlock Text="Finanças pessoais"
-                               FontSize="12"
+                               FontSize="{DynamicResource FontePequena}"
                                Foreground="{DynamicResource BrushTextSecondary}"
                                HorizontalAlignment="Center" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Margin="0,18,0,0">
-                    <Button Classes="nav-button selected"
-                            Tag="Início"
-                            Click="Navegar">
-                        <TextBlock Text="Início" />
+                    <Button x:Name="NavInicio" Classes="nav-button selected" Tag="Início" Click="Navegar">
+                        <StackPanel HorizontalAlignment="Center" Spacing="5">
+                            <Image x:Name="IconeNavInicio" Width="18" Height="18" Stretch="Uniform" />
+                            <TextBlock Text="Início" FontSize="{DynamicResource FonteNormal}" HorizontalAlignment="Center"
+                                       Foreground="{Binding $parent[Button].Foreground}" />
+                        </StackPanel>
                     </Button>
-                    <Button Classes="nav-button"
-                            Tag="Transações"
-                            Click="Navegar">
-                        <TextBlock Text="Transações" />
+                    <Button x:Name="NavTransacoes" Classes="nav-button" Tag="Transações" Click="Navegar">
+                        <StackPanel HorizontalAlignment="Center" Spacing="5">
+                            <Image x:Name="IconeNavTransacoes" Width="18" Height="18" Stretch="Uniform" />
+                            <TextBlock Text="Transações" FontSize="{DynamicResource FonteNormal}" HorizontalAlignment="Center"
+                                       Foreground="{Binding $parent[Button].Foreground}" />
+                        </StackPanel>
                     </Button>
-                    <Button Classes="nav-button"
-                            Tag="Metas"
-                            Click="Navegar">
-                        <TextBlock Text="Metas" />
+                    <Button x:Name="NavMetas" Classes="nav-button" Tag="Metas" Click="Navegar">
+                        <StackPanel HorizontalAlignment="Center" Spacing="5">
+                            <Image x:Name="IconeNavMetas" Width="18" Height="18" Stretch="Uniform" />
+                            <TextBlock Text="Metas" FontSize="{DynamicResource FonteNormal}" HorizontalAlignment="Center"
+                                       Foreground="{Binding $parent[Button].Foreground}" />
+                        </StackPanel>
                     </Button>
-                    <Button Classes="nav-button"
-                            Tag="Cartão"
-                            Click="Navegar">
-                        <TextBlock Text="Cartão" />
+                    <Button x:Name="NavCartoes" Classes="nav-button" Tag="Cartão" Click="Navegar">
+                        <StackPanel HorizontalAlignment="Center" Spacing="5">
+                            <Image x:Name="IconeNavCartoes" Width="18" Height="18" Stretch="Uniform" />
+                            <TextBlock Text="Cartão" FontSize="{DynamicResource FonteNormal}" HorizontalAlignment="Center"
+                                       Foreground="{Binding $parent[Button].Foreground}" />
+                        </StackPanel>
                     </Button>
-                    <Button Classes="nav-button"
-                            Tag="A pagar"
-                            Click="Navegar">
-                        <TextBlock Text="A pagar" />
+                    <Button x:Name="NavAPagar" Classes="nav-button" Tag="A pagar" Click="Navegar">
+                        <StackPanel HorizontalAlignment="Center" Spacing="5">
+                            <Image x:Name="IconeNavAPagar" Width="18" Height="18" Stretch="Uniform" />
+                            <TextBlock Text="A pagar" FontSize="{DynamicResource FonteNormal}" HorizontalAlignment="Center"
+                                       Foreground="{Binding $parent[Button].Foreground}" />
+                        </StackPanel>
                     </Button>
-                    <Button Classes="nav-button"
-                            Tag="Empréstimos"
-                            Click="Navegar">
-                        <TextBlock Text="Empréstimos" />
+                    <Button x:Name="NavEmprestimos" Classes="nav-button" Tag="Empréstimos" Click="Navegar">
+                        <StackPanel HorizontalAlignment="Center" Spacing="5">
+                            <Image x:Name="IconeNavEmprestimos" Width="18" Height="18" Stretch="Uniform" />
+                            <TextBlock Text="Empréstimos" FontSize="{DynamicResource FonteNormal}" HorizontalAlignment="Center"
+                                       Foreground="{Binding $parent[Button].Foreground}" />
+                        </StackPanel>
                     </Button>
                 </StackPanel>
 
-                <Button Grid.Row="2"
-                        Classes="theme-button"
-                        Content="Alternar tema"
-                        Click="AlternarTema" />
+                <Button Grid.Row="2" x:Name="BotaoTema" Classes="theme-button" Click="AlternarTema">
+                    <StackPanel HorizontalAlignment="Center" Spacing="5">
+                        <Image x:Name="IconeTema" Width="18" Height="18" Stretch="Uniform" />
+                        <TextBlock x:Name="TextoTema" Text="Tema escuro" HorizontalAlignment="Center"
+                                   FontSize="{DynamicResource FonteNormal}" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
 
+        <!-- Conteúdo -->
         <Border Grid.Column="1" Padding="22,20" Background="{DynamicResource BrushBg}">
             <ContentControl x:Name="AreaConteudo" />
         </Border>

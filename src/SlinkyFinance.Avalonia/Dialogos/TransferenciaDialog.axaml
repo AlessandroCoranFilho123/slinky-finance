@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SlinkyFinance.Avalonia.Dialogos.TransferenciaDialog"
+        Title="Transferir entre carteiras"
+        Width="500"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BrushBg}">
+
+    <StackPanel Margin="24">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource RaioControle}"
+                    Background="{DynamicResource BrushAccentSoft}" Padding="8">
+                <Image x:Name="Icone" Stretch="Uniform" />
+            </Border>
+            <TextBlock Grid.Column="1" Text="Transferir entre carteiras" Classes="titulo-view"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <Grid Margin="0,18,0,0" ColumnDefinitions="*,10,*">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Origem" Classes="rotulo-form" />
+                <ComboBox x:Name="ComboOrigem" ItemTemplate="{StaticResource TemplateNome}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+                <TextBlock Text="Destino" Classes="rotulo-form" />
+                <ComboBox x:Name="ComboDestino" ItemTemplate="{StaticResource TemplateNome}" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Valor" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+
+        <TextBlock Text="Data" Classes="rotulo-form" Margin="0,14,0,4" />
+        <DatePicker x:Name="CampoData" AutomationProperties.Name="Data da transferência" />
+
+        <TextBlock Text="Comentário" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoComentario" Height="58" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+
+        <TextBlock x:Name="TxtErro" Classes="texto-erro" Margin="2,14,0,0"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,20,0,4">
+            <Button Content="Cancelar" Classes="secundario" IsCancel="True" Click="Cancelar" />
+            <Button Content="Transferir" Classes="primario" Margin="8,0,0,0" Padding="20,8" IsDefault="True" Click="Salvar" />
+        </StackPanel>
+
+    </StackPanel>
+</Window>

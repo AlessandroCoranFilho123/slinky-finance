@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SlinkyFinance.Avalonia.Dialogos.TransacaoDialog"
+        Title="Nova transação"
+        Width="520"
+        MaxWidth="560"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BrushBg}">
+
+    <StackPanel Margin="24">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource RaioControle}"
+                    Background="{DynamicResource BrushAccentSoft}" Padding="8">
+                <Image x:Name="Icone" Stretch="Uniform" />
+            </Border>
+            <TextBlock x:Name="TxtTitulo" Grid.Column="1" Text="Nova transação" Classes="titulo-view"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <Grid Margin="0,18,0,0" ColumnDefinitions="*,8,*">
+            <ToggleButton x:Name="BotaoEntrada" Classes="alternar alternar-verde"
+                          Content="Entrada" IsCheckedChanged="AoMudarTipo" />
+            <ToggleButton x:Name="BotaoSaida" Grid.Column="2" Classes="alternar alternar-vermelho"
+                          Content="Saída" IsCheckedChanged="AoMudarTipo" />
+        </Grid>
+
+        <TextBlock Text="Valor" Classes="rotulo-form" Margin="0,16,0,4" />
+        <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarValorAoSair" />
+
+        <TextBlock Text="Data" Classes="rotulo-form" Margin="0,14,0,4" />
+        <DatePicker x:Name="CampoData" AutomationProperties.Name="Data da transação" />
+
+        <TextBlock Text="Categoria" Classes="rotulo-form" Margin="0,14,0,4" />
+        <ComboBox x:Name="ComboCategoria" SelectionChanged="AoMudarCategoria" />
+
+        <TextBlock Text="Carteira" Classes="rotulo-form" Margin="0,14,0,4" />
+        <ComboBox x:Name="ComboCarteira" ItemTemplate="{StaticResource TemplateNome}" />
+
+        <StackPanel x:Name="BoxMeta" IsVisible="False">
+            <TextBlock Text="Meta" Classes="rotulo-form" Margin="0,14,0,4" />
+            <ComboBox x:Name="ComboMeta" SelectionChanged="AoMudarMeta"
+                      ItemTemplate="{StaticResource TemplateNome}" />
+            <TextBlock x:Name="TxtInfoMeta" Classes="texto-secundario" Margin="2,6,0,0" />
+        </StackPanel>
+
+        <TextBlock Text="Comentário" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoComentario" Height="64" AcceptsReturn="False"
+                 TextWrapping="Wrap" VerticalContentAlignment="Top" />
+
+        <TextBlock x:Name="TxtErro" Classes="texto-erro" Margin="2,12,0,0"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <Grid Margin="0,20,0,4">
+            <Button x:Name="BotaoExcluir" Content="Excluir" Classes="excluir"
+                    HorizontalAlignment="Left" Click="Excluir" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Cancelar" Classes="secundario" IsCancel="True" Click="Cancelar" />
+                <Button x:Name="BotaoSalvar" Content="Salvar" Classes="primario"
+                        Margin="8,0,0,0" Padding="20,8" IsDefault="True" Click="Salvar" />
+            </StackPanel>
+        </Grid>
+
+    </StackPanel>
+</Window>

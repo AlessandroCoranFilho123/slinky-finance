@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlinkyFinance.Avalonia.CartoesView">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Cartão de crédito" Classes="titulo-view" />
+            <Button Grid.Column="1" Content="+ Nova compra" Classes="primario" Click="NovaCompra" />
+        </Grid>
+
+        <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+            <Grid ColumnDefinitions="*,*,*">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Total em aberto" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtAberto" Text="R$ 0,00" FontSize="{DynamicResource FonteDestaque}" FontWeight="Bold" Margin="0,3,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="Parcelas por mês" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtParcelasMes" Text="R$ 0,00" FontSize="{DynamicResource FonteDestaque}" FontWeight="Bold" Margin="0,3,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2">
+                    <TextBlock Text="Vencendo em até 7 dias" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtVencendo" Text="0 compra(s)" FontSize="{DynamicResource FonteDestaque}" FontWeight="Bold" Margin="0,3,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ListBox Grid.Row="2" x:Name="ListaCompras" Margin="0,16,0,0"
+                 ItemTemplate="{StaticResource TemplateLinhaCompra}" DoubleTapped="EditarCompra" />
+
+        <TextBlock Grid.Row="3" Margin="4,10,4,0"
+                   Text="Duplo clique em uma compra para editar ou excluir"
+                   Classes="texto-secundario" />
+    </Grid>
+</UserControl>

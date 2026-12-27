@@ -2,72 +2,153 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SlinkyFinance.Avalonia.App"
              RequestedThemeVariant="Light">
+
     <Application.Styles>
         <FluentTheme />
-
-        <Style Selector="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        </Style>
-
-        <Style Selector="Button.nav-button">
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="14,10" />
-            <Setter Property="Margin" Value="0,2" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-
-        <Style Selector="Button.nav-button:pointerover">
-            <Setter Property="Background" Value="{DynamicResource BrushHover}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        </Style>
-
-        <Style Selector="Button.nav-button.selected">
-            <Setter Property="Background" Value="{DynamicResource BrushNavSelecionado}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushNavSelecionadoTexto}" />
-        </Style>
-
-        <Style Selector="Button.theme-button">
-            <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Padding" Value="14,10" />
-        </Style>
+        <StyleInclude Source="avares://SlinkyFinance/Themes/Styles.axaml" />
     </Application.Styles>
 
+    <!--
+        DataTemplates das linhas de lista (equivalente ao Templates.xaml WPF). Os brushes
+        são resolvidos por DynamicResource a partir das ThemeDictionaries montadas em
+        App.axaml.cs a partir da paleta do Core (SlinkyFinance.Paleta).
+    -->
     <Application.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="BrushBg" Color="#F4F6FB" />
-                    <SolidColorBrush x:Key="BrushSidebar" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushCard" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushCardBorder" Color="#D4DBE7" />
-                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#17203A" />
-                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#5D6880" />
-                    <SolidColorBrush x:Key="BrushAccent" Color="#3D5BE0" />
-                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushHover" Color="#EEF2FA" />
-                    <SolidColorBrush x:Key="BrushNavSelecionado" Color="#E6EBFF" />
-                    <SolidColorBrush x:Key="BrushNavSelecionadoTexto" Color="#3D5BE0" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="BrushBg" Color="#111214" />
-                    <SolidColorBrush x:Key="BrushSidebar" Color="#16171A" />
-                    <SolidColorBrush x:Key="BrushCard" Color="#1B1C20" />
-                    <SolidColorBrush x:Key="BrushCardBorder" Color="#2C2E34" />
-                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#ECEDEF" />
-                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#A3A7B0" />
-                    <SolidColorBrush x:Key="BrushAccent" Color="#3B6FD4" />
-                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushHover" Color="#212328" />
-                    <SolidColorBrush x:Key="BrushNavSelecionado" Color="#22304D" />
-                    <SolidColorBrush x:Key="BrushNavSelecionadoTexto" Color="#FFFFFF" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
+
+            <!--
+                Tokens de design (D-21), espelhando o Global.xaml WPF. Mesmos nomes e valores
+                para manter a paridade visual; consumidos via DynamicResource para funcionar
+                tanto nos estilos (Styles.axaml) quanto nos templates e views.
+            -->
+            <FontFamily x:Key="FontePrincipal">Segoe UI Variable Display, Segoe UI, Noto Sans, DejaVu Sans</FontFamily>
+            <x:Double x:Key="FonteLegenda">11</x:Double>
+            <x:Double x:Key="FontePequena">12</x:Double>
+            <x:Double x:Key="FonteNormal">13</x:Double>
+            <x:Double x:Key="FonteMedia">14</x:Double>
+            <x:Double x:Key="FonteSecao">15</x:Double>
+            <x:Double x:Key="FonteDestaque">16</x:Double>
+            <x:Double x:Key="FonteTituloJanela">17</x:Double>
+            <x:Double x:Key="FonteGrande">18</x:Double>
+            <x:Double x:Key="FonteTitulo">20</x:Double>
+            <x:Double x:Key="FonteHero">34</x:Double>
+            <CornerRadius x:Key="RaioCard">8</CornerRadius>
+            <CornerRadius x:Key="RaioControle">6</CornerRadius>
+            <CornerRadius x:Key="RaioItem">6</CornerRadius>
+            <CornerRadius x:Key="RaioMinimo">3</CornerRadius>
+
+            <!-- Exibição de itens com propriedade Nome em combos (Carteira, Meta) -->
+            <DataTemplate x:Key="TemplateNome">
+                <TextBlock Text="{Binding Nome}" />
+            </DataTemplate>
+
+            <!-- Linha de transação -->
+            <DataTemplate x:Key="TemplateLinhaTransacao">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="4">
+                    <Border Grid.Column="0" Classes="chip-icone" Width="38" Height="38">
+                        <Image Source="{Binding Icone}" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Titulo}" FontSize="{DynamicResource FonteNormal}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Subtitulo}" Classes="texto-secundario"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Valor}" VerticalAlignment="Center"
+                               Foreground="{Binding CorValor}" FontSize="{DynamicResource FonteNormal}" FontWeight="Bold" />
+                </Grid>
+            </DataTemplate>
+
+            <!-- Linha de meta -->
+            <DataTemplate x:Key="TemplateLinhaMeta">
+                <Grid Margin="4,6" RowDefinitions="Auto,Auto,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Nome}" FontSize="{DynamicResource FonteNormal}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding Percentual}" FontSize="{DynamicResource FontePequena}"
+                                   Foreground="{Binding CorProgresso}" FontWeight="Bold" />
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding TextoValores}" Classes="texto-secundario"
+                               Margin="0,2,0,0" />
+                    <ProgressBar Grid.Row="2" Value="{Binding Progresso}" Maximum="1" Height="8"
+                                 Margin="0,7,0,0" Foreground="{Binding CorProgresso}"
+                                 Background="{DynamicResource BrushTrack}" />
+                </Grid>
+            </DataTemplate>
+
+            <!-- Linha de compra no cartão -->
+            <DataTemplate x:Key="TemplateLinhaCompra">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="4">
+                    <Border Grid.Column="0" Classes="chip-icone" Width="38" Height="38">
+                        <Image Source="{Binding Icone}" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Nome}" FontSize="{DynamicResource FonteNormal}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detalhe}" Classes="texto-secundario"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding ValorParcela}" FontSize="{DynamicResource FonteNormal}" FontWeight="Bold"
+                                   Foreground="{Binding CorAviso}" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding Aviso}" FontSize="{DynamicResource FonteLegenda}" Foreground="{Binding CorAviso}"
+                                   HorizontalAlignment="Right" IsVisible="{Binding AvisoVisivel}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
+
+            <!-- Linha de empréstimo -->
+            <DataTemplate x:Key="TemplateLinhaEmprestimo">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="4">
+                    <Border Grid.Column="0" Classes="chip-icone" Width="38" Height="38">
+                        <Image Source="{Binding Icone}" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Nome}" FontSize="{DynamicResource FonteNormal}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DataTexto}" Classes="texto-secundario" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Valor}" VerticalAlignment="Center"
+                               FontSize="{DynamicResource FonteNormal}" FontWeight="Bold" />
+                </Grid>
+            </DataTemplate>
+
+            <!-- Linha de "A pagar" (compromisso recorrente) -->
+            <DataTemplate x:Key="TemplateLinhaPagamentoPessoal">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="4">
+                    <Border Grid.Column="0" Classes="chip-icone" Width="38" Height="38">
+                        <Image Source="{Binding Icone}" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Nome}" FontSize="{DynamicResource FonteNormal}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detalhe}" Classes="texto-secundario"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Valor}" FontSize="{DynamicResource FonteNormal}" FontWeight="Bold"
+                                   HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding Aviso}" FontSize="{DynamicResource FonteLegenda}" Foreground="{Binding CorAviso}"
+                                   HorizontalAlignment="Right" IsVisible="{Binding AvisoVisivel}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
+
+            <!-- Item do banner "Próximos pagamentos" (dashboard) -->
+            <DataTemplate x:Key="TemplateLinhaVencimento">
+                <Grid ColumnDefinitions="*,Auto" Margin="2,4">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Titulo}" FontSize="{DynamicResource FontePequena}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Aviso}" FontSize="{DynamicResource FonteLegenda}" Foreground="{Binding Cor}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Valor}" FontSize="{DynamicResource FontePequena}" FontWeight="SemiBold"
+                               Foreground="{Binding Cor}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                </Grid>
+            </DataTemplate>
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>

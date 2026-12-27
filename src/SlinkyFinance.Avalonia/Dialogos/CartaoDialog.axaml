@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SlinkyFinance.Avalonia.Dialogos.CartaoDialog"
+        Title="Nova compra no cartão"
+        Width="480"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BrushBg}">
+
+    <StackPanel Margin="24">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource RaioControle}"
+                    Background="{DynamicResource BrushAccentSoft}" Padding="8">
+                <Image x:Name="Icone" Stretch="Uniform" />
+            </Border>
+            <TextBlock x:Name="TxtTitulo" Grid.Column="1" Text="Nova compra no cartão" Classes="titulo-view"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <TextBlock Text="Nome" Classes="rotulo-form" Margin="0,18,0,4" />
+        <TextBox x:Name="CampoNome" />
+
+        <TextBlock Text="Valor total" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+
+        <TextBlock Text="Entrada (à vista, 0 se não houver)" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoEntrada" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+
+        <TextBlock Text="Meses parcelados" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoParcelas" />
+
+        <TextBlock Text="Parcelas já pagas" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoPagas" />
+
+        <TextBlock Text="Vencimento da próxima parcela" Classes="rotulo-form" Margin="0,14,0,4" />
+        <DatePicker x:Name="CampoVencimento" AutomationProperties.Name="Vencimento da próxima parcela" />
+
+        <TextBlock Text="Carteira" Classes="rotulo-form" Margin="0,14,0,4" />
+        <ComboBox x:Name="ComboCarteira" ItemTemplate="{StaticResource TemplateNome}" />
+
+        <Border x:Name="PainelPagamento" Classes="card" Padding="14" Margin="0,16,0,0" IsVisible="False">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Pagar próxima parcela" Classes="titulo-secao" />
+                <TextBlock Classes="texto-secundario" TextWrapping="Wrap"
+                           Text="Para amortizar (ex.: quitar a última parcela adiantada com desconto), digite o valor que será pago agora — pode ser menor que a parcela cheia." />
+                <Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
+                    <TextBox x:Name="CampoValorPagamento" VerticalAlignment="Center"
+                             TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+                    <Button x:Name="BotaoPagar" Grid.Column="1" Content="Pagar" Classes="primario"
+                            Margin="8,0,0,0" Padding="16,7" Click="PagarParcela" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="TxtAvisoLegado" Classes="texto-secundario" Margin="2,10,0,0" IsVisible="False"
+                   TextWrapping="Wrap"
+                   Text="Compra de versão anterior: o valor total já foi lançado na carteira. Para registrar quitações, use o campo 'Parcelas já pagas' — não há lançamentos por parcela." />
+
+        <TextBlock x:Name="TxtNota" Classes="texto-secundario" Margin="2,10,0,0" TextWrapping="Wrap"
+                   Text="Ao salvar, sai da carteira apenas a entrada. O valor financiado fica em 'Total em aberto' e sai da carteira quando você paga cada parcela." />
+
+        <TextBlock x:Name="TxtErro" Classes="texto-erro" Margin="2,14,0,0"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <Grid Margin="0,20,0,4">
+            <Button x:Name="BotaoExcluir" Content="Excluir" Classes="excluir"
+                    HorizontalAlignment="Left" Click="Excluir" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Cancelar" Classes="secundario" IsCancel="True" Click="Cancelar" />
+                <Button x:Name="BotaoSalvar" Content="Salvar" Classes="primario"
+                        Margin="8,0,0,0" Padding="20,8" IsDefault="True" Click="Salvar" />
+            </StackPanel>
+        </Grid>
+
+    </StackPanel>
+</Window>

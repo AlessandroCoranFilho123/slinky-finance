@@ -6,7 +6,30 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SlinkyFinance.Avalonia</RootNamespace>
+    <!-- Convenção Slinky: executável final SlinkyFinance (Linux) / SlinkyFinance.exe (Windows) -->
     <AssemblyName>SlinkyFinance</AssemblyName>
+    <Version>3.7.0</Version>
+    <Authors>Alessandro Coran Filho</Authors>
+    <AssemblyTitle>Slinky Finance</AssemblyTitle>
+    <Product>Slinky Finance</Product>
+    <Description>Slinky Finance</Description>
+    <Copyright>Copyright (c) 2026 Alessandro Coran Filho</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!--
+        Bindings por reflexão (como no WPF): a UI usa DataTemplates cujos itens têm tipo
+        definido em tempo de execução (Linhas de lista) e contextos dinâmicos, que o
+        compiled binding do Avalonia 12 (ligado por padrão) não resolve em compilação.
+        Decisão documentada em docs/MIGRACAO_AVALONIA.md.
+    -->
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <!--
+        AVLN3001 ("XAML resource won't be reachable via runtime loader"): falso positivo
+        para esta arquitetura. A UI usa XAML compilado (InitializeComponent) e constrói
+        views/diálogos por injeção de dependência ( construtor com Servicos), nunca pelo
+        loader de XAML em runtime (que exigiria construtor público sem parâmetros).
+        Suprimir evita avisos sem esconder problema real. Ver docs/MIGRACAO_AVALONIA.md.
+    -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,9 +42,12 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
   </ItemGroup>
 
+  <!-- Ícones compartilhados com a UI WPF (mesmos assets), preservando a estrutura de
+       subpastas (categoria/, tema/) para as URIs avares://SlinkyFinance/Assets/icons/... -->
   <ItemGroup>
-    <AvaloniaResource Include="..\SlinkyFinance\Assets\icons\logo.png" Link="Assets\logo.png" />
-    <None Include="..\SlinkyFinance\Assets\icons\logo.ico" Link="Assets\logo.ico" />
+    <AvaloniaResource Include="..\SlinkyFinance\Assets\icons\**\*.png">
+      <Link>Assets\icons\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </AvaloniaResource>
   </ItemGroup>
 
 </Project>

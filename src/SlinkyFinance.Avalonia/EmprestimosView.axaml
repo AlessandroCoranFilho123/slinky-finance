@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlinkyFinance.Avalonia.EmprestimosView">
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Empréstimos" Classes="titulo-view" />
+            <Button Grid.Column="1" Content="+ Novo empréstimo" Classes="primario" Click="NovoEmprestimo" />
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,16,0,0" ColumnDefinitions="*,18,*">
+            <Border Classes="card">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <TextBlock Text="Emprestei pra alguém" Classes="titulo-secao" />
+                    <TextBlock Grid.Row="1" x:Name="TxtEmprestei" Text="R$ 0,00" FontSize="{DynamicResource FonteGrande}" FontWeight="Bold"
+                               Foreground="{DynamicResource BrushAccentTexto}" Margin="0,4,0,6" />
+                    <ListBox Grid.Row="2" x:Name="ListaEmprestei" MinHeight="180"
+                             ItemTemplate="{StaticResource TemplateLinhaEmprestimo}" DoubleTapped="EditarSelecionado" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Classes="card">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <TextBlock Text="Pedi emprestado" Classes="titulo-secao" />
+                    <TextBlock Grid.Row="1" x:Name="TxtPedi" Text="R$ 0,00" FontSize="{DynamicResource FonteGrande}" FontWeight="Bold"
+                               Foreground="{DynamicResource BrushAviso}" Margin="0,4,0,6" />
+                    <ListBox Grid.Row="2" x:Name="ListaPedi" MinHeight="180"
+                             ItemTemplate="{StaticResource TemplateLinhaEmprestimo}" DoubleTapped="EditarSelecionado" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

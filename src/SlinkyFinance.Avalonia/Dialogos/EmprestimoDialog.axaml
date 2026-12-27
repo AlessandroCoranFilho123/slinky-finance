@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SlinkyFinance.Avalonia.Dialogos.EmprestimoDialog"
+        Title="Novo empréstimo"
+        Width="480"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BrushBg}">
+
+    <StackPanel Margin="24">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource RaioControle}"
+                    Background="{DynamicResource BrushAccentSoft}" Padding="8">
+                <Image x:Name="Icone" Stretch="Uniform" />
+            </Border>
+            <TextBlock x:Name="TxtTitulo" Grid.Column="1" Text="Novo empréstimo" Classes="titulo-view"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <Grid Margin="0,18,0,0" ColumnDefinitions="*,8,*">
+            <ToggleButton x:Name="BotaoEmprestei" Classes="alternar alternar-verde"
+                          Content="Emprestei" IsCheckedChanged="AoMudarTipo" />
+            <ToggleButton x:Name="BotaoPedi" Grid.Column="2" Classes="alternar alternar-laranja"
+                          Content="Pedi emprestado" IsCheckedChanged="AoMudarTipo" />
+        </Grid>
+
+        <TextBlock Text="Nome" Classes="rotulo-form" Margin="0,16,0,4" />
+        <TextBox x:Name="CampoNome" />
+
+        <TextBlock Text="Valor" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+
+        <TextBlock Text="Previsão de retorno" Classes="rotulo-form" Margin="0,14,0,4" />
+        <DatePicker x:Name="CampoData" AutomationProperties.Name="Data do empréstimo" />
+
+        <!-- D-30: empréstimo como anotação pura, sem segunda movimentação na carteira -->
+        <CheckBox x:Name="CheckSomenteAnotacao"
+                  Content="Somente anotação (não gerar movimentação na carteira)"
+                  Margin="2,16,0,0" IsCheckedChanged="AoMudarSomenteAnotacao" />
+
+        <TextBlock Text="Carteira" Classes="rotulo-form" Margin="0,14,0,4" />
+        <ComboBox x:Name="ComboCarteira" ItemTemplate="{StaticResource TemplateNome}" />
+
+        <TextBlock x:Name="TxtAjuda" Classes="texto-secundario" Margin="2,10,0,0" TextWrapping="Wrap"
+                   Text="Emprestei gera uma saída; Pedi emprestado gera uma entrada na carteira escolhida." />
+        <TextBlock x:Name="TxtAjudaAnotacao" Classes="texto-secundario" Margin="2,10,0,0" TextWrapping="Wrap"
+                   IsVisible="False"
+                   Text="Somente anotação: o empréstimo fica registrado para controle e lembrete, sem gerar saída ou entrada na carteira. Use quando o dinheiro já saiu por outra transação — ex.: a divisão de uma compra já lançada." />
+
+        <TextBlock x:Name="TxtErro" Classes="texto-erro" Margin="2,14,0,0"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <Grid Margin="0,20,0,4">
+            <Button x:Name="BotaoExcluir" Content="Excluir" Classes="excluir"
+                    HorizontalAlignment="Left" Click="Excluir" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Cancelar" Classes="secundario" IsCancel="True" Click="Cancelar" />
+                <Button x:Name="BotaoSalvar" Content="Salvar" Classes="primario"
+                        Margin="8,0,0,0" Padding="20,8" IsDefault="True" Click="Salvar" />
+            </StackPanel>
+        </Grid>
+
+    </StackPanel>
+</Window>

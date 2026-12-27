@@ -103,8 +103,14 @@ public class ConsistenciaProjetoTests
         // contenha texto desliga o ClearType e deixa a UI embaçada.
         var raiz = EncontrarRaiz();
         var ofensores = new List<string>();
-        foreach (var arquivo in Directory.EnumerateFiles(Path.Combine(raiz, "src"), "*.xaml", SearchOption.AllDirectories))
+        foreach (var arquivo in Directory.EnumerateFiles(Path.Combine(raiz, "src"), "*.*", SearchOption.AllDirectories))
         {
+            if (!arquivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)
+                && !arquivo.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             if (arquivo.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                 || arquivo.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             {
@@ -143,8 +149,14 @@ public class ConsistenciaProjetoTests
         // Um literal aqui indica token esquecido - o valor divergiria do desenho.
         var raiz = EncontrarRaiz();
         var ofensores = new List<string>();
-        foreach (var arquivo in Directory.EnumerateFiles(Path.Combine(raiz, "src"), "*.xaml", SearchOption.AllDirectories))
+        foreach (var arquivo in Directory.EnumerateFiles(Path.Combine(raiz, "src"), "*.*", SearchOption.AllDirectories))
         {
+            if (!arquivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)
+                && !arquivo.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             if (arquivo.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                 || arquivo.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             {
@@ -163,7 +175,7 @@ public class ConsistenciaProjetoTests
                 ofensores.Add(rel + " (FontSize literal)");
             }
 
-            if (Regex.IsMatch(conteudo, "FontFamily=\"(?!\\{StaticResource FontePrincipal\\}\")"))
+            if (Regex.IsMatch(conteudo, "FontFamily=\"(?!(\\{StaticResource|\\{DynamicResource) FontePrincipal\\}\")"))
             {
                 ofensores.Add(rel + " (FontFamily fora do token FontePrincipal)");
             }

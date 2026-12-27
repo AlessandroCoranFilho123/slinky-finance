@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SlinkyFinance.Avalonia.Dialogos.MetaDialog"
+        Title="Nova meta"
+        Width="500"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BrushBg}">
+
+    <StackPanel Margin="24">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource RaioControle}"
+                    Background="{DynamicResource BrushAccentSoft}" Padding="8">
+                <Image x:Name="Icone" Stretch="Uniform" />
+            </Border>
+            <TextBlock x:Name="TxtTitulo" Grid.Column="1" Text="Nova meta" Classes="titulo-view"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <TextBlock Text="Nome da meta" Classes="rotulo-form" Margin="0,18,0,4" />
+        <TextBox x:Name="CampoNome" />
+
+        <TextBlock Text="Valor alvo" Classes="rotulo-form" Margin="0,14,0,4" />
+        <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
+
+        <StackPanel x:Name="BoxProgresso" IsVisible="False">
+            <Grid Margin="0,18,0,0" ColumnDefinitions="*,*,*">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Valor atual" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtAtual" Text="R$ 0,00" FontWeight="SemiBold" Margin="0,3,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="Restante" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtRestante" Text="R$ 0,00" FontWeight="SemiBold" Margin="0,3,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2">
+                    <TextBlock Text="Progresso" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtProgresso" Text="0%" FontWeight="Bold"
+                               Foreground="{DynamicResource BrushAccentTexto}" Margin="0,3,0,0" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <TextBlock x:Name="TxtErro" Classes="texto-erro" Margin="2,14,0,0"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <Grid Margin="0,20,0,4">
+            <Button x:Name="BotaoExcluir" Content="Excluir" Classes="excluir"
+                    HorizontalAlignment="Left" Click="Excluir" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Cancelar" Classes="secundario" IsCancel="True" Click="Cancelar" />
+                <Button x:Name="BotaoSalvar" Content="Salvar" Classes="primario"
+                        Margin="8,0,0,0" Padding="20,8" IsDefault="True" Click="Salvar" />
+            </StackPanel>
+        </Grid>
+
+    </StackPanel>
+</Window>

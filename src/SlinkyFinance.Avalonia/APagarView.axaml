@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlinkyFinance.Avalonia.APagarView">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="A pagar" Classes="titulo-view" />
+            <Button Grid.Column="1" Content="+ Novo compromisso" Classes="primario" Click="NovoPagamento" />
+        </Grid>
+
+        <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+            <Grid ColumnDefinitions="*,*">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Total mensal (ativos)" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtTotalMensal" Text="R$ 0,00" FontSize="{DynamicResource FonteDestaque}" FontWeight="Bold" Margin="0,3,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="Vencendo em até 7 dias" Classes="texto-secundario" />
+                    <TextBlock x:Name="TxtVencendo" Text="0 compromisso(s)" FontSize="{DynamicResource FonteDestaque}" FontWeight="Bold" Margin="0,3,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ListBox Grid.Row="2" x:Name="ListaPagamentos" Margin="0,16,0,0"
+                 ItemTemplate="{StaticResource TemplateLinhaPagamentoPessoal}" DoubleTapped="EditarPagamento" />
+
+        <TextBlock Grid.Row="3" Margin="4,10,4,0"
+                   Text="Duplo clique em um compromisso para editar, marcar como pago (avança o vencimento em um mês) ou excluir. Pagamentos geram transações normais: excluir o compromisso não desfaz o que já foi pago."
+                   Classes="texto-secundario" TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

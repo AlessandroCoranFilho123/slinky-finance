@@ -1,92 +1,110 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SlinkyFinance.Avalonia.DashboardView">
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="16">
-            <Border Background="{DynamicResource BrushCard}"
-                    BorderBrush="{DynamicResource BrushCardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="26">
+
+            <!-- Saldo -->
+            <Border Classes="card" Padding="26">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Saldo disponível"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource BrushTextSecondary}" />
-                        <TextBlock x:Name="TxtSaldo"
-                                   Text="R$ 0,00"
-                                   FontSize="34"
-                                   FontWeight="Bold" />
-                        <StackPanel Orientation="Horizontal" Spacing="36" Margin="0,12,0,0">
+                        <TextBlock Text="Saldo disponível" Classes="texto-secundario" />
+                        <TextBlock x:Name="TxtSaldo" Text="R$ 0,00" FontSize="{DynamicResource FonteHero}" FontWeight="Bold" Margin="0,6,0,0" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="36" Margin="0,14,0,0">
                             <StackPanel Spacing="2">
-                                <TextBlock Text="Receitas do mês" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" />
-                                <TextBlock x:Name="TxtReceitas" Text="R$ 0,00" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource BrushEntrada}" />
+                                <TextBlock Text="Receitas do mês" Classes="texto-secundario" />
+                                <TextBlock x:Name="TxtReceitas" Text="R$ 0,00" FontSize="{DynamicResource FonteMedia}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource BrushEntrada}" Margin="0,3,0,0" />
                             </StackPanel>
                             <StackPanel Spacing="2">
-                                <TextBlock Text="Despesas do mês" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" />
-                                <TextBlock x:Name="TxtDespesas" Text="R$ 0,00" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource BrushSaida}" />
+                                <TextBlock Text="Despesas do mês" Classes="texto-secundario" />
+                                <TextBlock x:Name="TxtDespesas" Text="R$ 0,00" FontSize="{DynamicResource FonteMedia}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource BrushSaida}" Margin="0,3,0,0" />
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
 
-                    <Border Grid.Column="1"
-                            Background="{DynamicResource BrushAccentSoft}"
-                            CornerRadius="6"
-                            Padding="14,10">
-                        <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushAccent}" VerticalAlignment="Center" />
-                                <TextBlock Text="Banco" FontSize="12" />
-                                <TextBlock x:Name="TxtSaldoBanco" Text="R$ 0,00" FontSize="12" FontWeight="SemiBold" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Top" Spacing="12">
+                        <Border x:Name="CardSaldos"
+                                Background="{DynamicResource BrushAccentSoft}"
+                                CornerRadius="{DynamicResource RaioControle}" Padding="14,10">
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushAccent}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Banco" FontSize="{DynamicResource FontePequena}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="TxtSaldoBanco" Text="R$ 0,00" FontSize="{DynamicResource FontePequena}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushEntrada}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Dinheiro físico" FontSize="{DynamicResource FontePequena}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="TxtSaldoDinheiro" Text="R$ 0,00" FontSize="{DynamicResource FontePequena}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushEntrada}" VerticalAlignment="Center" />
-                                <TextBlock Text="Dinheiro físico" FontSize="12" />
-                                <TextBlock x:Name="TxtSaldoDinheiro" Text="R$ 0,00" FontSize="12" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" Margin="0,12,0,0">
+                            <Button Content="Carteiras" Classes="secundario" Padding="12,7" Click="AbrirCarteiras" />
+                            <Button Grid.Column="1" Content="Transferir" Classes="secundario" Padding="12,7" Margin="8,0,0,0" Click="AbrirTransferencia" />
+                        </Grid>
+                    </StackPanel>
                 </Grid>
             </Border>
 
+            <!-- Próximos pagamentos (cartão + A pagar, vencendo em ≤ 7 dias) -->
+            <Border x:Name="CardVencimentos" Classes="card" Padding="18" IsVisible="False">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Próximos pagamentos" Classes="titulo-secao" />
+                    <ListBox x:Name="ListaVencimentos" MaxHeight="180" IsHitTestVisible="False" Focusable="False"
+                             ItemTemplate="{StaticResource TemplateLinhaVencimento}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Recentes + metas -->
             <Grid ColumnDefinitions="*,18,*">
-                <Border Grid.Column="0"
-                        Background="{DynamicResource BrushCard}"
-                        BorderBrush="{DynamicResource BrushCardBorder}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="18">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="Transações recentes" FontSize="15" FontWeight="SemiBold" />
-                        <ItemsControl x:Name="ListaTransacoes" />
-                    </StackPanel>
+                <Border Grid.Column="0" Classes="card">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Transações recentes" Classes="titulo-secao" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                                <Button Classes="link" VerticalAlignment="Center" Click="IrParaTransacoes">
+                                    <TextBlock Text="Ver todas →" Foreground="{DynamicResource BrushAccentTexto}" />
+                                </Button>
+                                <Button Content="+ Nova transação" Classes="primario" Padding="12,7" Click="NovaTransacao" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ListBox x:Name="ListaTransacoes" Grid.Row="1" Margin="0,10,0,0"
+                                 MinHeight="260" MaxHeight="440"
+                                 ItemTemplate="{StaticResource TemplateLinhaTransacao}"
+                                 DoubleTapped="EditarTransacao" />
+                    </Grid>
                 </Border>
 
-                <Border Grid.Column="2"
-                        Background="{DynamicResource BrushCard}"
-                        BorderBrush="{DynamicResource BrushCardBorder}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="18">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="Metas" FontSize="15" FontWeight="SemiBold" />
-                        <ItemsControl x:Name="ListaMetas" />
-                    </StackPanel>
+                <Border Grid.Column="2" Classes="card">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Metas" Classes="titulo-secao" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="+ Nova meta" Classes="primario" Padding="12,7" Click="NovaMeta" />
+                        </Grid>
+
+                        <ListBox x:Name="ListaMetas" Grid.Row="1" Margin="0,10,0,0"
+                                 MinHeight="260" MaxHeight="440"
+                                 ItemTemplate="{StaticResource TemplateLinhaMeta}"
+                                 DoubleTapped="EditarMeta" />
+                    </Grid>
                 </Border>
             </Grid>
 
-            <Border x:Name="CardVencimentos"
-                    Background="{DynamicResource BrushCard}"
-                    BorderBrush="{DynamicResource BrushCardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="18"
-                    IsVisible="False">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Próximos pagamentos" FontSize="15" FontWeight="SemiBold" />
-                    <ItemsControl x:Name="ListaVencimentos" />
-                </StackPanel>
-            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

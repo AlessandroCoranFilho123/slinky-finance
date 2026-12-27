@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlinkyFinance.Avalonia.MetasView">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Metas" Classes="titulo-view" />
+            <Button Grid.Column="1" Content="+ Nova meta" Classes="primario" Click="NovaMeta" />
+        </Grid>
+
+        <ListBox Grid.Row="1" x:Name="ListaMetas" Margin="0,16,0,0"
+                 ItemTemplate="{StaticResource TemplateLinhaMeta}" DoubleTapped="EditarMeta" />
+
+        <TextBlock Grid.Row="2" Margin="4,10,4,0"
+                   Text="Duplo clique em uma meta para editar ou excluir"
+                   Classes="texto-secundario" />
+    </Grid>
+</UserControl>

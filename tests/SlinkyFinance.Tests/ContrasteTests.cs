@@ -1,15 +1,16 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using System.Windows.Media;
+using SlinkyFinance;
 
 namespace SlinkyFinance.Tests;
 
 /// <summary>
-/// Verificação objetiva de contraste WCAG 2.1 para as paletas clara e escura:
-/// lê os hexes direto dos XAMLs de paleta e calcula a taxa de cada par
-/// semântico texto/fundo usado pela interface. Texto normal exige ≥ 4,5:1;
-/// elementos gráficos/bordas exigem ≥ 3:1. Falhas são reportadas com a taxa
-/// exata para ajuste da paleta no mesmo tom.
+/// Verificação objetiva de contraste WCAG 2.1 para a paleta do Core (<see cref="Paleta"/>):
+/// calcula a taxa de cada par semântico texto/fundo usado pela interface. Texto normal
+/// exige ≥ 4,5:1; elementos gráficos/bordas exigem ≥ 3:1. A UI Avalonia constrói seus
+/// brushes a partir de <see cref="Paleta"/>, então validar a paleta do Core valida a paleta
+/// efetivamente exibida. Um teste adicional garante que o XAML WPF de referência continua
+/// idêntico à paleta do Core (evita divergência enquanto a UI WPF existe).
 /// </summary>
 public class ContrasteTests
 {
@@ -28,47 +29,24 @@ public class ContrasteTests
         return dir!.FullName;
     }
 
-    private static Dictionary<string, Color> CarregarPaleta(string arquivo)
+    private static Dictionary<string, string> CarregarPaletaWpf(string arquivo)
     {
         string caminho = Path.Combine(EncontrarRaiz(), "src", "SlinkyFinance", "Themes", arquivo);
         Assert.True(File.Exists(caminho), $"paleta não encontrada: {caminho}");
 
-        var cores = new Dictionary<string, Color>(StringComparer.Ordinal);
+        var cores = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (Match m in PadraoCor.Matches(File.ReadAllText(caminho)))
         {
             string hex = m.Groups[2].Value;
-            if (hex.Length == 6)
+            if (hex.Length == 8)
             {
-                hex = "FF" + hex;
+                hex = hex[2..]; // remove alpha; brushes da paleta são opacos
             }
 
-            cores[m.Groups[1].Value] = Color.FromRgb(
-                byte.Parse(hex.AsSpan(2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture),
-                byte.Parse(hex.AsSpan(4, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture),
-                byte.Parse(hex.AsSpan(6, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+            cores[m.Groups[1].Value] = "#" + hex.ToUpperInvariant();
         }
 
         return cores;
-    }
-
-    private static double Luminancia(Color c)
-    {
-        double Canal(double v)
-        {
-            v /= 255.0;
-            return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
-        }
-
-        return 0.2126 * Canal(c.R) + 0.7152 * Canal(c.G) + 0.0722 * Canal(c.B);
-    }
-
-    public static double TaxaContraste(Color a, Color b)
-    {
-        double l1 = Luminancia(a);
-        double l2 = Luminancia(b);
-        double maisClara = Math.Max(l1, l2);
-        double maisEscura = Math.Min(l1, l2);
-        return (maisClara + 0.05) / (maisEscura + 0.05);
     }
 
     private static (string Fore, string Back, double Minimo, string Uso)[] ParesTexto => new[]
@@ -98,18 +76,17 @@ public class ContrasteTests
         ("BrushAccent", "BrushBg", 3.0, "elementos de destaque contra o fundo"),
     };
 
-    public static string VerificarPaleta(string arquivo)
+    private static string VerificarPaleta(IReadOnlyDictionary<string, string> paleta, string nome)
     {
-        var paleta = CarregarPaleta(arquivo);
         var falhas = new List<string>();
         var relatorio = new List<string>();
 
         foreach (var (fore, back, minimo, uso) in ParesTexto.Concat(ParesGraficos))
         {
-            Assert.True(paleta.ContainsKey(fore), $"cor ausente na paleta: {fore}");
-            Assert.True(paleta.ContainsKey(back), $"cor ausente na paleta: {back}");
+            Assert.True(paleta.ContainsKey(fore), $"cor ausente na paleta {nome}: {fore}");
+            Assert.True(paleta.ContainsKey(back), $"cor ausente na paleta {nome}: {back}");
 
-            double taxa = TaxaContraste(paleta[fore], paleta[back]);
+            double taxa = ContrasteCores.TaxaContraste(paleta[fore], paleta[back]);
             string linha = $"{fore} sobre {back} ({uso}): {taxa:F2}:1 (mín {minimo:0.0})";
             relatorio.Add(linha);
             if (taxa < minimo)
@@ -119,8 +96,8 @@ public class ContrasteTests
         }
 
         // bordas decorativas: reportadas, mas não reprovam (ver comentário acima)
-        double bordaCartao = TaxaContraste(paleta["BrushCardBorder"], paleta["BrushBg"]);
-        double bordaCampo = TaxaContraste(paleta["BrushFieldBorder"], paleta["BrushFieldBg"]);
+        double bordaCartao = ContrasteCores.TaxaContraste(paleta["BrushCardBorder"], paleta["BrushBg"]);
+        double bordaCampo = ContrasteCores.TaxaContraste(paleta["BrushFieldBorder"], paleta["BrushFieldBg"]);
         relatorio.Add($"[decorativo] BrushCardBorder sobre BrushBg: {bordaCartao:F2}:1");
         relatorio.Add($"[decorativo] BrushFieldBorder sobre BrushFieldBg: {bordaCampo:F2}:1");
 
@@ -132,14 +109,40 @@ public class ContrasteTests
     [Fact]
     public void PaletaClara_TodosOsParesAtendemContraste()
     {
-        string resultado = VerificarPaleta("Palette.Light.xaml");
+        string resultado = VerificarPaleta(Paleta.Clara, "Clara");
         Assert.True(resultado.StartsWith("OK"), resultado);
     }
 
     [Fact]
     public void PaletaEscura_TodosOsParesAtendemContraste()
     {
-        string resultado = VerificarPaleta("Palette.Dark.xaml");
+        string resultado = VerificarPaleta(Paleta.Escura, "Escura");
         Assert.True(resultado.StartsWith("OK"), resultado);
+    }
+
+    [Fact]
+    public void PaletaWpf_Cluara_IdenticaAoCore()
+        => AssertWpfIgualAoCore("Palette.Light.xaml", Paleta.Clara);
+
+    [Fact]
+    public void PaletaWpf_Escura_IdenticaAoCore()
+        => AssertWpfIgualAoCore("Palette.Dark.xaml", Paleta.Escura);
+
+    private static void AssertWpfIgualAoCore(string arquivoWpf, IReadOnlyDictionary<string, string> core)
+    {
+        var wpf = CarregarPaletaWpf(arquivoWpf);
+
+        // todo brush do Core precisa existir no XAML com o mesmo valor
+        foreach (var (chave, hex) in core)
+        {
+            Assert.True(wpf.ContainsKey(chave), $"brush ausente no XAML WPF ({arquivoWpf}): {chave}");
+            Assert.Equal(hex, wpf[chave]);
+        }
+
+        // e o XAML não pode ter brushes a mais (evita cores órfãs divergentes)
+        foreach (var chave in wpf.Keys)
+        {
+            Assert.True(core.ContainsKey(chave), $"brush extra no XAML WPF ({arquivoWpf}): {chave}");
+        }
     }
 }
