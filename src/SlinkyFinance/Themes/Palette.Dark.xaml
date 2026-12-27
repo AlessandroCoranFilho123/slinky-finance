@@ -36,6 +36,8 @@
     <!-- Semânticas (dinheiro e estado) -->
     <SolidColorBrush x:Key="BrushEntrada" Color="#4CC38A" />
     <SolidColorBrush x:Key="BrushSaida" Color="#F0707A" />
+    <!-- Fundo de hover dos controles de perigo (Excluir/Limpar): vermelho suave -->
+    <SolidColorBrush x:Key="BrushSaidaSuave" Color="#3B2328" />
     <SolidColorBrush x:Key="BrushAviso" Color="#E5A93D" />
     <SolidColorBrush x:Key="BrushErro" Color="#F0707A" />
 

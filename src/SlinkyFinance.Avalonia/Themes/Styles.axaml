@@ -185,10 +185,11 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <!-- Excluir: visual de campo com texto vermelho (TextBlock explícito). -->
+    <!-- Excluir/Limpar: acento de perigo — borda vermelha e hover em vermelho
+         suave (TextBlock explícito, como no WPF de referência). -->
     <Style Selector="Button.excluir">
         <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushSaida}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource BrushSaida}" />
         <Setter Property="Template">
@@ -211,7 +212,11 @@
     </Style>
 
     <Style Selector="Button.excluir:pointerover /template/ Border#fundo">
-        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+        <Setter Property="Background" Value="{DynamicResource BrushSaidaSuave}" />
+    </Style>
+
+    <Style Selector="Button.excluir:pressed /template/ Border#fundo">
+        <Setter Property="Opacity" Value="0.85" />
     </Style>
 
     <!-- Perigo: vermelho sólido, texto branco (TextBlock explícito). -->

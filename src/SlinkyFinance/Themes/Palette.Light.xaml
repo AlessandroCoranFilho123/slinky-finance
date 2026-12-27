@@ -22,11 +22,13 @@
     <SolidColorBrush x:Key="BrushBranco" Color="#FFFFFF" />
     <SolidColorBrush x:Key="BrushEntrada" Color="#15803D" />
     <SolidColorBrush x:Key="BrushSaida" Color="#D13438" />
+    <!-- Fundo de hover dos controles de perigo (Excluir/Limpar): vermelho suave -->
+    <SolidColorBrush x:Key="BrushSaidaSuave" Color="#FBE3E3" />
     <SolidColorBrush x:Key="BrushAviso" Color="#B45309" />
     <SolidColorBrush x:Key="BrushErro" Color="#D13438" />
     <SolidColorBrush x:Key="BrushFieldBg" Color="#FFFFFF" />
     <SolidColorBrush x:Key="BrushFieldBorder" Color="#C3CBDC" />
-    <SolidColorBrush x:Key="BrushHover" Color="#EEF2FA" />
+    <SolidColorBrush x:Key="BrushHover" Color="#E1E5EE" />
     <SolidColorBrush x:Key="BrushTrack" Color="#E9EDF5" />
 
     <!-- Navegação da barra lateral (D-18): no claro o item selecionado usa o

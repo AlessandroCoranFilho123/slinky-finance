@@ -47,7 +47,7 @@
 
                     <StackPanel Grid.Column="5" Margin="12,0,0,0" VerticalAlignment="Bottom" Spacing="4">
                         <TextBlock Text=" " Classes="rotulo-form" />
-                        <Button Content="Limpar" Classes="secundario" Click="LimparFiltros" />
+                        <Button Content="Limpar" Classes="excluir" Click="LimparFiltros" />
                     </StackPanel>
                 </Grid>
 
