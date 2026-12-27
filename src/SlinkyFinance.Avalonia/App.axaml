@@ -149,6 +149,44 @@
                 </Grid>
             </DataTemplate>
 
+            <!--
+                ControlTheme próprio para ComboBoxItem (substitui o do Fluent pela chave de tipo).
+                Sem os part-styles do ControlTheme Fluent — que pintam Foreground/Background por
+                estado e clareavam o texto da opção no tema escuro — o texto permanece em
+                BrushTextPrimary em todos os estados; só o background do option muda no hover e
+                na seleção (BrushHover / BrushAccentSoft).
+            -->
+            <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+                <Setter Property="FontFamily" Value="{DynamicResource FontePrincipal}" />
+                <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <!-- Border#fundo sem Background local: os part-styles de estado o pintam. -->
+                        <Border Name="fundo" CornerRadius="{DynamicResource RaioItem}" Padding="10,8">
+                            <ContentPresenter Name="conteudo"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#fundo">
+                    <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#fundo">
+                    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+                </Style>
+                <Style Selector="^:selected:pointerover /template/ Border#fundo">
+                    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+                </Style>
+            </ControlTheme>
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>
