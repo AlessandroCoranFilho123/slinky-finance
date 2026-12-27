@@ -1,4 +1,7 @@
-namespace SlinkyFinance.Tests;
+using System.IO;
+using Xunit;
+
+namespace SlinkyFinance.GuiTests;
 
 /// <summary>
 /// Integridade da persistência de preferências (AUD-007 / SF-007): o caminho do

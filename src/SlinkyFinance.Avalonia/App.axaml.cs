@@ -15,8 +15,6 @@ namespace SlinkyFinance.Avalonia;
 
 public partial class App : Application
 {
-    private const long LimiteLogBytes = 1_000_000;
-
     private Database? _banco;
     private InstanciaUnica? _instancia;
     private Window? _janelaPrincipal;
@@ -120,7 +118,7 @@ public partial class App : Application
     }
 
     /// <summary>Monta as ThemeDictionaries Light/Dark a partir de <see cref="Paleta"/>.</summary>
-    private void MontarTemas()
+    internal void MontarTemas()
     {
         static ResourceDictionary Montar(IReadOnlyDictionary<string, string> cores)
         {
@@ -161,7 +159,7 @@ public partial class App : Application
         {
             string pasta = Database.PastaDados;
             string log = Path.Combine(pasta, "erro.log");
-            RotacionarSeNecessario(log);
+            LogArquivo.RotacionarSeNecessario(log);
             File.AppendAllText(log, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {mensagem}\n");
         }
         catch
@@ -170,25 +168,4 @@ public partial class App : Application
         }
     }
 
-    /// <summary>Mantém o log de erros pequeno: acima de ~1MB arquiva e conserva 2 gerações.</summary>
-    internal static void RotacionarSeNecessario(string caminhoLog)
-    {
-        var info = new FileInfo(caminhoLog);
-        if (!info.Exists || info.Length < LimiteLogBytes)
-        {
-            return;
-        }
-
-        string pasta = info.DirectoryName!;
-        string baseNome = Path.GetFileNameWithoutExtension(caminhoLog);
-        string arquivado = Path.Combine(pasta, $"{baseNome}-{DateTime.Now:yyyyMMdd-HHmmss}.log");
-        File.Move(caminhoLog, arquivado);
-
-        foreach (string antigo in Directory.GetFiles(pasta, $"{baseNome}-*.log")
-                     .OrderByDescending(File.GetLastWriteTime)
-                     .Skip(2))
-        {
-            File.Delete(antigo);
-        }
-    }
 }

@@ -36,7 +36,7 @@ public partial class DialogoMensagem : Window
     // fechamento pela borda (sem botão) conta como cancelamento
     private DialogoResultado _resultado = DialogoResultado.Cancelar;
 
-    private DialogoMensagem(string titulo, string mensagem, DialogoBotoes botoes)
+    internal DialogoMensagem(string titulo, string mensagem, DialogoBotoes botoes)
     {
         InitializeComponent();
         Title = titulo;
@@ -96,6 +96,13 @@ public partial class DialogoMensagem : Window
         _resultado = resultado;
         _tcs.TrySetResult(resultado);
         Close(resultado);
+    }
+
+    protected override void OnClosed(System.EventArgs e)
+    {
+        // Fechar pela borda (sem botão) conta como cancelamento e libera o await de MostrarAsync.
+        _tcs.TrySetResult(_resultado);
+        base.OnClosed(e);
     }
 
     private void AoOk(object? sender, RoutedEventArgs e) => Fechar(DialogoResultado.Ok);

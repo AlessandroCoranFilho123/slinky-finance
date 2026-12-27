@@ -66,7 +66,7 @@ public class ManutencaoTests
         string log = Path.Combine(pasta, "erro.log");
         File.WriteAllText(log, new string('x', 1_100_000));
 
-        App.RotacionarSeNecessario(log);
+        LogArquivo.RotacionarSeNecessario(log);
 
         Assert.False(File.Exists(log));
         Assert.Single(Directory.GetFiles(pasta, "erro-*.log"));
@@ -79,7 +79,7 @@ public class ManutencaoTests
         string log = Path.Combine(pasta, "erro.log");
         File.WriteAllText(log, "linha");
 
-        App.RotacionarSeNecessario(log);
+        LogArquivo.RotacionarSeNecessario(log);
 
         Assert.True(File.Exists(log));
         Assert.Empty(Directory.GetFiles(pasta, "erro-*.log"));

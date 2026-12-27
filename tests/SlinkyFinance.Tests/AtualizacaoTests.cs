@@ -23,13 +23,22 @@ public class AtualizacaoTests : IDisposable
         try { Directory.Delete(_dirTemp, recursive: true); } catch (IOException) { }
     }
 
-    private static Process IniciarCmd(string args) =>
-        Process.Start(new ProcessStartInfo("cmd.exe", args) { UseShellExecute = false })!;
+    private static Process IniciarShell(string comando)
+    {
+        var inicio = OperatingSystem.IsWindows()
+            ? new ProcessStartInfo("cmd.exe", $"/c {comando}") { UseShellExecute = false }
+            : new ProcessStartInfo("/bin/sh", $"-c \"{comando}\"") { UseShellExecute = false };
+        return Process.Start(inicio)!;
+    }
+
+    private static Process IniciarEsperaLonga() => OperatingSystem.IsWindows()
+        ? IniciarShell("ping -n 30 127.0.0.1 >NUL")
+        : IniciarShell("sleep 30");
 
     [Fact]
     public async Task AguardarPartida_InstaladorFalhaImediatamente_RetornaFalha()
     {
-        using var processo = IniciarCmd("/c exit 3");
+        using var processo = IniciarShell("exit 3");
 
         var resultado = await AtualizacaoService.AguardarPartidaInstaladorAsync(
             processo, TimeSpan.FromSeconds(20));
@@ -41,7 +50,7 @@ public class AtualizacaoTests : IDisposable
     [Fact]
     public async Task AguardarPartida_InstaladorConcluiRapido_RetornaConcluido()
     {
-        using var processo = IniciarCmd("/c exit 0");
+        using var processo = IniciarShell("exit 0");
 
         var resultado = await AtualizacaoService.AguardarPartidaInstaladorAsync(
             processo, TimeSpan.FromSeconds(20));
@@ -54,7 +63,7 @@ public class AtualizacaoTests : IDisposable
     public async Task AguardarPartida_InstaladorDemorado_RetornaEmExecucao()
     {
         // ping de ~30s: continua vivo muito além da janela de espera de 1s
-        using var processo = IniciarCmd("/c ping -n 30 127.0.0.1 >NUL");
+        using var processo = IniciarEsperaLonga();
 
         var resultado = await AtualizacaoService.AguardarPartidaInstaladorAsync(
             processo, TimeSpan.FromSeconds(1));
@@ -68,7 +77,7 @@ public class AtualizacaoTests : IDisposable
     [Fact]
     public async Task AguardarPartida_Cancelado_LancaOperacaoCancelada()
     {
-        using var processo = IniciarCmd("/c ping -n 30 127.0.0.1 >NUL");
+        using var processo = IniciarEsperaLonga();
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>

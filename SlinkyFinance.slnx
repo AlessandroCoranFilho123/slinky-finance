@@ -7,5 +7,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/SlinkyFinance.Tests/SlinkyFinance.Tests.csproj" />
     <Project Path="tests/SlinkyFinance.GuiTests/SlinkyFinance.GuiTests.csproj" />
+    <Project Path="tests/SlinkyFinance.Avalonia.Tests/SlinkyFinance.Avalonia.Tests.csproj" />
   </Folder>
 </Solution>

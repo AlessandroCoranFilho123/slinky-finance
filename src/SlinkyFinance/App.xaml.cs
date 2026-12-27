@@ -14,7 +14,6 @@ public partial class App : Application
 {
     public static Servicos? Servicos { get; private set; }
 
-    private const long LimiteLogBytes = 1_000_000;
     private static Mutex? _instanciaUnica;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -126,34 +125,12 @@ public partial class App : Application
         {
             string pasta = Database.PastaDados;
             string log = Path.Combine(pasta, "erro.log");
-            RotacionarSeNecessario(log);
+            LogArquivo.RotacionarSeNecessario(log);
             File.AppendAllText(log, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {mensagem}\n");
         }
         catch
         {
             // diagnóstico best-effort
-        }
-    }
-
-    /// <summary>Mantém o log de erros pequeno: acima de ~1MB arquiva e conserva 2 gerações.</summary>
-    internal static void RotacionarSeNecessario(string caminhoLog)
-    {
-        var info = new FileInfo(caminhoLog);
-        if (!info.Exists || info.Length < LimiteLogBytes)
-        {
-            return;
-        }
-
-        string pasta = info.DirectoryName!;
-        string baseNome = Path.GetFileNameWithoutExtension(caminhoLog);
-        string arquivado = Path.Combine(pasta, $"{baseNome}-{DateTime.Now:yyyyMMdd-HHmmss}.log");
-        File.Move(caminhoLog, arquivado);
-
-        foreach (string antigo in Directory.GetFiles(pasta, $"{baseNome}-*.log")
-                     .OrderByDescending(File.GetLastWriteTime)
-                     .Skip(2))
-        {
-            File.Delete(antigo);
         }
     }
 

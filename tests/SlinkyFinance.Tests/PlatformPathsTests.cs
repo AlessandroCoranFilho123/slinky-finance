@@ -12,7 +12,24 @@ public sealed class PlatformPathsTests
             userProfile: @"C:\Users\alessandro",
             unixFallback: ".local/share");
 
-        Assert.Equal(@"C:\Users\alessandro\AppData\Roaming\SlinkyFinance", resultado);
+        Assert.Equal(
+            Path.Combine(@"C:\Users\alessandro\AppData\Roaming", "SlinkyFinance"),
+            resultado);
+    }
+
+    [Fact]
+    public void Windows_SemApplicationData_UsaPerfilAppDataRoaming()
+    {
+        string resultado = SlinkyFinance.PlatformPaths.ResolveDirectory(
+            isWindows: true,
+            applicationData: null,
+            xdgHome: null,
+            userProfile: @"C:\Users\alessandro",
+            unixFallback: ".local/share");
+
+        Assert.Equal(
+            Path.Combine(@"C:\Users\alessandro", "AppData", "Roaming", "SlinkyFinance"),
+            resultado);
     }
 
     [Fact]

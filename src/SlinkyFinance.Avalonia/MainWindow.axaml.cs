@@ -18,6 +18,7 @@ public partial class MainWindow : Window
         _botoesNav = [NavInicio, NavTransacoes, NavMetas, NavCartoes, NavAPagar, NavEmprestimos];
 
         TemaManager.TemaAlterado += AoMudarTema;
+        Closed += (_, _) => TemaManager.TemaAlterado -= AoMudarTema;
         AtualizarIconesNav();
         AtualizarIndicadorTema();
         MostrarTela("Início");

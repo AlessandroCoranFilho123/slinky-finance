@@ -31,8 +31,8 @@ public static class AtualizacaoService
         "https://api.github.com/repos/AlessandroCoranFilho123/slinky-finance/releases/latest";
 
     // caminho padrão do controle diário; os testes usam as sobrecargas com caminho explícito
-    // para não tocar a configuração real nem disputar o mesmo estático em paralelo
-    internal static string CaminhoControle { get; } =
+    // ou isolam este caminho para não tocar a configuração real nem disputar o estático
+    internal static string CaminhoControle { get; set; } =
         Path.Combine(Database.PastaConfig, "atualizacao.json");
 
     public static Version VersaoAtual => typeof(AtualizacaoService).Assembly.GetName().Version ?? new Version(0, 0, 0);
