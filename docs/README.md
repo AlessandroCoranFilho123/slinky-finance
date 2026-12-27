@@ -5,6 +5,8 @@
 ## Documentos atuais
 
 - [ARQUITETURA.md](ARQUITETURA.md) — decisões de arquitetura, camadas, banco, temas, testes e processo de publicação.
+- [MIGRACAO_AVALONIA.md](MIGRACAO_AVALONIA.md) — migração WPF → Avalonia/Core: fatias, decisões, testes headless, publicação e pendências Linux.
+- [PORTABILIDADE_LINUX.md](PORTABILIDADE_LINUX.md) — auditoria histórica de portabilidade Linux e atualização pós-migração Avalonia.
 - [REGRESSAO.md](REGRESSAO.md) — mapa "classe de bug → teste", requisitos das suítes e histórico de regressões.
 - [SECURITY.md](SECURITY.md) — modelo de segurança, superfície de ataque e próximos passos.
 - [auditoria/DECISOES_PRODUTO.md](auditoria/DECISOES_PRODUTO.md) — decisões de produto registradas (D-xx, U-xx).

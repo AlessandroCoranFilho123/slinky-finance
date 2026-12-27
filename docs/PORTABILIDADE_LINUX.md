@@ -1,5 +1,7 @@
 # Auditoria de portabilidade Linux
 
+> **Atualização pós-migração Avalonia (26/12/2026):** esta auditoria descreve o baseline histórico `5c13d0b` (somente WPF) e foi preservada como registro. O estado atual já tem `SlinkyFinance.Core` (`net10.0`), aplicação Avalonia `SlinkyFinance.Avalonia` com views/diálogos portados, caminhos XDG, instância única por lock/pipe, exportação via `StorageProvider`, publicação `linux-x64` com `libe_sqlite3.so`, testes headless Avalonia e job `ubuntu-latest` no CI. O que **ainda não está validado** é a execução gráfica em Linux real (X11/Wayland, fontes, DPI, clipboard, `StorageProvider`, `gsettings`, permissões XDG, carregamento em runtime da `libe_sqlite3.so`), o job Linux no GitHub (sem push até o momento), empacotamento Linux (`.desktop`, ícone, `.deb`/AppImage/Flatpak) e atualização automática Linux. Enquanto isso, o suporte Linux deve ser tratado como **em preparação**, não como release Linux validada. Detalhes em [MIGRACAO_AVALONIA.md](MIGRACAO_AVALONIA.md) e [ARQUITETURA.md](ARQUITETURA.md).
+
 ## Escopo e baseline
 
 - **Repositório:** Slinky Finance, `HEAD 5c13d0b`.

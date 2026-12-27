@@ -65,13 +65,13 @@ O Core manterá o namespace público `SlinkyFinance` e será a única fonte dos 
 4. Preservar `AssemblyName=SlinkyFinance` na aplicação Avalonia. O nome do executável será `SlinkyFinance` no Linux e `SlinkyFinance.exe` no Windows, conforme a convenção do projeto.
 5. Não alterar banco, schema, migrações, caminhos de produção ou comportamento funcional na extração estrutural.
 
-## Próximas fatias
+## Fatiamento
 
-1. Extrair Core e fazer WPF/testes referenciarem o Core.
-2. Criar shell Avalonia mínimo, compilável em Windows/Linux, com FluentTheme e identidade Slinky Finance.
-3. Implementar resolução de caminhos XDG no Core e cobrir Windows/Linux com testes.
-4. Migrar navegação e Dashboard, depois telas/diálogos por grupo funcional.
-5. Adicionar testes headless Avalonia, CI Windows/Linux e publicação `win-x64`/`linux-x64`.
+1. Extrair Core e fazer WPF/testes referenciarem o Core — concluída (Fatia 1).
+2. Criar shell Avalonia mínimo, compilável em Windows/Linux, com FluentTheme e identidade Slinky Finance — concluída (Fatia 2).
+3. Implementar resolução de caminhos XDG no Core e cobrir Windows/Linux com testes — concluída (Fatia 3).
+4. Migrar navegação e Dashboard, depois telas/diálogos por grupo funcional — concluída (Fatias 4 e 5).
+5. Adicionar testes headless Avalonia, CI Windows/Linux e publicação `win-x64`/`linux-x64` — concluída (Fatias 6–8); execução gráfica em Linux real permanece pendente de validação.
 
 Cada fatia deve deixar a solução compilável, ser testada proporcionalmente e ser commitada separadamente.
 
@@ -121,3 +121,90 @@ Concluída a resolução de locais de usuário no Core:
 - Linux usa `XDG_CONFIG_HOME` ou `~/.config/SlinkyFinance` para `settings.json` e controle de atualização.
 - `PlatformPathsTests` cobre XDG absoluto, fallback, rejeição de XDG relativo e caminho Windows.
 - Nenhum banco real do usuário é tocado pelos testes.
+
+## Fatia 5 — telas, diálogos e tokens
+
+Concluída a migração funcional das telas e diálogos para Avalonia:
+
+- **Views** (`src/SlinkyFinance.Avalonia/*View.axaml[.cs]`): `DashboardView`, `TransacoesView` (filtros combinados, busca FTS5, criação/edição/exclusão, transferência e carteiras, exportação CSV/TXT via `StorageProvider`), `MetasView` (aplicar/resgatar), `CartoesView` (acordos, parcelas, amortização), `APagarView` e `EmprestimosView`.
+- **Diálogos** (`src/SlinkyFinance.Avalonia/Dialogos/`): `TransacaoDialog`, `MetaDialog`, `TransferenciaDialog`, `CartaoDialog`, `CarteirasDialog`, `EmprestimoDialog` e `PagamentoPessoalDialog`, mantendo as sobrecargas sem parâmetros usadas pelos construtores XAML.
+- **`DialogoMensagem`**: o Avalonia 12.2.2 não tem `MessageBox`; confirmações e avisos usam um diálogo próprio com botões e retorno tipado (`Ok`, `Cancelar`, `Sim`, `Nao`). Fechar pela borda sem clicar em botão resolve como `Cancelar` e libera o `await`.
+- **Helpers**: `IViewAtualizavel`, `InteracaoAvalonia` (duplo clique), `MascaraValor` (máscara monetária pt-BR em `TextInput`/`LostFocus`), `Linhas` (linhas de apresentação), `Icones` (PNGs compartilhados com o WPF, tingidos em runtime via `WriteableBitmap.Lock()`/`Marshal.Copy`) e `TemaManager` Avalonia.
+- **Paleta e contraste**: `Paleta` no Core é a fonte única dos valores RGB; `App.MontarTemas` constrói as `ThemeDictionaries` Light/Dark a partir dela. `ContrasteTests` valida pares WCAG no Core e garante que o XAML WPF de referência continua idêntico à paleta.
+- **Tokens de design**: `Fonte*` e `Raio*` ficam em `App.axaml` com os mesmos nomes/valores do `Global.xaml` WPF e são consumidos por `DynamicResource` em views, templates e `Styles.axaml`. `ConsistenciaProjetoTests` passou a varrer `.xaml` e `.axaml` e aceita `{StaticResource FontePrincipal}` ou `{DynamicResource FontePrincipal}`.
+- **Bindings e XAML**: `<AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>` preserva o estilo de bindings por reflexão do WPF (itens de template com tipos de runtime); `AVLN3001` é suprimido com justificativa porque as views são instanciadas por injeção de `Servicos`, não pelo loader de runtime.
+- **DataPicker e exportação**: datas usam `Avalonia.Controls.DatePicker` (`SelectedDate.Value.DateTime`); CSV/TXT vêm dos exportadores do Core e são gravados pelo `StorageProvider`.
+
+## Fatia 6 — operação multiplataforma e robustez
+
+- **Composição única**: `ServicosFactory.Criar(Database)` no Core monta os serviços para WPF e Avalonia.
+- **Caminhos**: `PlatformPaths` usa `%APPDATA%\SlinkyFinance` no Windows e `XDG_DATA_HOME`/`XDG_CONFIG_HOME` (fallback `~/.local/share`, `~/.config`) no Linux. Banco, backups e logs ficam em `Database.PastaDados`; `settings.json` e `atualizacao.json` em `Database.PastaConfig`.
+- **Tema**: `TemaManager` Avalonia mantém o mesmo formato de `settings.json` do WPF (`tema`: `claro`/`escuro`/`sistema`). Detecção do sistema usa Registro no Windows e `gsettings` no Linux em melhor esforço, caindo para claro quando indisponível.
+- **Instância única**: `InstanciaUnica` usa lock file (`instancia.lock` com `FileShare.None`) na pasta de dados e named pipe derivado de hash SHA-256 do caminho (`\\.\pipe` no Windows, AF_UNIX no Linux); o IPC é melhor esforço e o lock é a garantia de instância única.
+- **Rotação de log**: `LogArquivo.RotacionarSeNecessario`/`LogArquivo.LimiteBytes` foram extraídos para o Core e usados pelos dois `App`; não há mais cópia da regra em cada interface.
+- **Robustez de ciclo de vida**: `DialogoMensagem.OnClosed` completa o resultado pendente (evita `await` preso quando a janela é fechada sem botão); `MainWindow` cancela a assinatura de `TemaManager.TemaAlterado` ao fechar.
+- **Atualização**: o Avalonia verifica atualização e abre a página de download; não baixa nem executa instalador `.exe`. Empacotamento e atualização automática Linux continuam pendentes.
+
+## Fatia 7 — testes portáteis e headless
+
+- `tests/SlinkyFinance.Tests` passou a ser `net10.0` puro, referenciando apenas o Core. `TemaManagerTests` (WPF) foi movido para `tests/SlinkyFinance.GuiTests`.
+- Novos testes: `SqliteFtsIntegrationTests` (banco temporário isolado com `journal_mode=wal`, `foreign_keys=1`, `user_version=1`, e sincronização FTS5 em INSERT/UPDATE/DELETE), caminho Windows sem `ApplicationData` em `PlatformPathsTests`, e helpers de processo em `AtualizacaoTests` que usam `cmd.exe` no Windows e `/bin/sh` no Linux.
+- `tests/SlinkyFinance.Avalonia.Tests` (`net10.0`, `Avalonia.Headless 12.2.2`) usa `HeadlessUnitTestSession` com isolamento `PerTest` e fecha todas as janelas/diálogos abertos. Cobre:
+  - recursos/tokens e as duas `ThemeDictionaries` derivadas de `Paleta`;
+  - construção e atualização das 6 views com banco temporário semeado (incluindo saldo do Dashboard);
+  - navegação do `MainWindow` por todas as telas e alternância de tema com `settings.json` isolado;
+  - construção de todos os diálogos;
+  - `DialogoMensagem` (botões, botões ocultos, título/mensagem e fechamento como cancelar);
+  - `TransacaoDialog` (validação de valor zero, salvamento de entrada com categoria/carteira/data padrão);
+  - `MetaDialog` (validação de nome vazio e salvamento de meta);
+  - `MascaraValor` e persistência/fallback de `TemaManager`.
+- **Contagens atuais (execução local Windows, Release):** `SlinkyFinance.Tests` **340 aprovados, 0 falhas**; `SlinkyFinance.Avalonia.Tests` **9 aprovados, 0 falhas**; `SlinkyFinance.GuiTests` tem **22 casos** (20 com `Category!=GuiExcluidoCI`). A última execução local da suíte GUI teve 19 aprovados e 1 falha conhecida de foco de primeiro plano em `AlinhamentoTests.BotoesDoDialogoEdicao_NaMesmaLinha` (ambiente de desktop, não defeito funcional; reexecutar com sessão desbloqueada).
+- **Pacotes usados:** Avalonia/Avalonia.Desktop/Avalonia.Themes.Fluent/Avalonia.Headless `12.2.2`; Microsoft.Data.Sqlite `10.0.0`; SQLitePCLRaw.bundle_e_sqlite3 `3.0.5`; Microsoft.NET.Test.Sdk `18.0.0`; xUnit `2.9.3`; xunit.runner.visualstudio `3.1.5`; FlaUI.UIA3 `5.0.0` (somente WPF/GuiTests).
+
+## Fatia 8 — publicação e CI
+
+Comandos validados localmente (Windows, SDK .NET 10):
+
+```bash
+# testes portáteis e headless
+dotnet test tests/SlinkyFinance.Tests -c Release
+dotnet test tests/SlinkyFinance.Avalonia.Tests -c Release
+
+# publicação da variante Avalonia (framework-dependent)
+dotnet publish src/SlinkyFinance.Avalonia -c Release -r win-x64 --self-contained false -o publish/win-x64
+dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false -o publish/linux-x64
+
+# suíte WPF/UIA continua específica do Windows
+dotnet test tests/SlinkyFinance.GuiTests -c Release --filter "Category!=GuiExcluidoCI"
+```
+
+- `publish/win-x64` contém `SlinkyFinance.exe`, `SlinkyFinance.dll`, `SlinkyFinance.Core.dll`, `SlinkyFinance.runtimeconfig.json`, dependências Avalonia/Skia e `e_sqlite3.dll`.
+- `publish/linux-x64` contém o host `SlinkyFinance`, `SlinkyFinance.dll`, `SlinkyFinance.Core.dll`, `SlinkyFinance.runtimeconfig.json` e **`libe_sqlite3.so`** (confirmado no artefato gerado).
+- **Smoke test do executável Windows publicado:** iniciado com `SLINKYFINANCE_DB_PATH` apontando para banco temporário, permaneceu ativo, abriu a janela com título `Slinky Finance`, criou o banco e encerrou com código 0 ao fechar a janela.
+- `.github/workflows/ci.yml` foi dividido em dois jobs:
+  - `windows-latest`: build da solução completa, testes Core, testes headless Avalonia, testes GUI/UIA com filtro `Category!=GuiExcluidoCI`, publicação `win-x64` e verificação de `SlinkyFinance.exe`;
+  - `ubuntu-latest`: build do projeto Avalonia, testes Core e headless Avalonia, publicação `linux-x64` e verificação de `libe_sqlite3.so`.
+- **Atenção:** o workflow foi atualizado e commitado localmente, mas ainda não foi executado no GitHub (sem push). Portanto, não há evidência de CI Linux verde até a primeira execução remota.
+
+## Decisões de migração registradas
+
+| ID | Decisão |
+|---|---|
+| D-Av1 | Usar Avalonia `12.2.2` e TFM `net10.0` para Core e aplicação multiplataforma. |
+| D-Av2 | Core concentra Models, Data, Services, regras, paleta, caminhos, exportadores e rotação de log; nenhuma API WPF/Win32 no Core. |
+| D-Av3 | Paleta única no Core (`Paleta`), com `ThemeDictionaries` Light/Dark montadas em código no Avalonia e validadas contra o XAML WPF por teste. |
+| D-Av4 | Tokens de design com os mesmos nomes/valores do WPF em `App.axaml`, consumidos por `DynamicResource`; sem literais em `.axaml`. |
+| D-Av5 | Manter bindings por reflexão no Avalonia (`AvaloniaUseCompiledBindingsByDefault=false`) e suprimir `AVLN3001` com justificativa. |
+| D-Av6 | Views exigem injeção explícita de `Servicos`; diálogos mantêm sobrecargas sem parâmetros para XAML; mensagens usam `DialogoMensagem` próprio. |
+| D-Av7 | Persistência e estado por plataforma: `%APPDATA%` no Windows, XDG no Linux; detecção de tema via Registro (`gsettings` no Linux em melhor esforço); lock file + pipe para instância única. |
+| D-Av8 | Exportação via `StorageProvider`; verificação de atualização no Avalonia apenas avisa e abre a página de download (sem executar instalador). |
+| D-Av9 | Testes de UI Avalonia via `Avalonia.Headless` com banco/configuração temporários e fechamento explícito de janelas; suíte WPF/UIA mantida no Windows como referência. |
+
+## Limitações e pendências
+
+- **Linux gráfico real não validado:** não houve execução em desktop Linux, X11/Wayland, nem verificação de fontes, DPI, clipboard, `StorageProvider`, `gsettings`, IPC/lock, permissões XDG ou carregamento em runtime da `libe_sqlite3.so`. A existência da biblioteca no publish e os testes headless não substituem essa validação.
+- **CI Linux ainda não executado:** o job `ubuntu-latest` existe no repositório, mas só será comprovado após push/execução no GitHub. Mesmo quando passar, o runner headless não cobre desktop Linux real.
+- **Empacotamento Linux e atualização automática:** faltam pacote (ex.: `.deb`/AppImage/Flatpak), `.desktop`, ícone Linux, script de release Linux e política de atualização própria; o Avalonia não instala atualizações como o WPF.
+- **Paridade visual não medida por pixel no Avalonia:** os testes headless verificam estrutura, recursos, temas e fluxos; a conferência visual pixel a pixel continua sendo feita pela suíte WPF de referência. O projeto WPF permanece intacto como referência até essa validação.
+- **Smoke do executável Windows:** cobre abertura, janela, criação do banco temporário e fechamento; não substitui a suíte UIA WPF nem teste manual completo de todas as telas Avalonia em desktop.
+- **Flake de foco na suíte GUI WPF:** `AlinhamentoTests.BotoesDoDialogoEdicao_NaMesmaLinha` depende de a janela estar em primeiro plano; em execução local com outra janela ativa pode falhar por ambiente.

@@ -8,11 +8,12 @@ porque o teste correspondente foi removido, enfraquecido ou ignorado.
 Executar as suítes:
 
 ```bash
-dotnet test tests/SlinkyFinance.Tests        # 309 testes unitários (~35 s)
-dotnet test tests/SlinkyFinance.GuiTests     # 15 testes GUI (sessão interativa, ~3 min; 13 rodam no CI)
+dotnet test tests/SlinkyFinance.Tests           # 340 testes do Core (net10.0, ~35 s)
+dotnet test tests/SlinkyFinance.Avalonia.Tests  # 9 testes headless da UI Avalonia (net10.0, ~1 s)
+dotnet test tests/SlinkyFinance.GuiTests        # 22 casos GUI WPF (sessão interativa; 20 no CI)
 ```
 
-Requisitos da suíte GUI: Windows com sessão interativa (o runner do CI atende),
+Requisitos da suíte GUI WPF: Windows com sessão interativa (o runner do CI atende),
 `.NET 10`; o aplicativo é lançado com banco isolado em `%TEMP%` (`SLINKYFINANCE_DB_PATH`),
 exceto `DataTransacoesTests` (ver limitação WAL abaixo). Os testes que injetam
 entrada crua (mouse/teclas via SendInput: ESC de fechar diálogo, duplo clique na
@@ -23,12 +24,16 @@ modal). A navegação entre telas usa UIA (`UiA.Invocar`), que não depende de f
 nem de injeção. Testes que exigem input cru/pixels falham em sessão
 bloqueada/sem foco — é limitação do ambiente, não regressão do app.
 
-Distribuição da suíte GUI (15 testes): `AcessibilidadeTests` 2, `AlinhamentoTests` 2,
-`CapturaTests` 3, `CorrompidoTests` 1, `DataTransacoesTests` 1, `GuiTests` 6. No CI
-(`--filter "Category!=GuiExcluidoCI"`) rodam 13; `Navegacao_AlcancarTodasAsVisoes`
+Distribuição da suíte GUI (22 casos): `AcessibilidadeTests` 2, `AlinhamentoTests` 2,
+`CapturaTests` 3, `CorrompidoTests` 1, `DataTransacoesTests` 1, `GuiTests` 6,
+`TemaManagerTests` 7 (5 métodos; theory com 3 casos). No CI
+(`--filter "Category!=GuiExcluidoCI"`) rodam 20; `Navegacao_AlcancarTodasAsVisoes`
 (`GuiTests`) e `DataTransacoesTests` (2ª conexão invisível por WAL) são excluídos.
-Todos passam com desktop livre (13/13 em 2026-12-12, após tornar a navegação UIA e o `Foco.Exigir` uma checagem pura sem efeitos sobre o foco — ver D-28); numa sessão bloqueada/ocupada,
-falham os que dependem de input cru ou de pixels.
+Os testes de GUI WPF que dependem de input cru/pixels passam com desktop livre
+(13/13 em 2026-12-12, após tornar a navegação UIA e o `Foco.Exigir` uma checagem
+pura sem efeitos sobre o foco — ver D-28); numa sessão bloqueada/ocupada, falham
+os que dependem de input cru ou de pixels. A suíte headless Avalonia não depende de
+desktop e roda também no job Linux do CI.
 
 ---
 

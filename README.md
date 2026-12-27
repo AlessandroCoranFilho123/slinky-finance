@@ -1,8 +1,8 @@
 # Slinky Finance
 
-Slinky Finance é um aplicativo desktop **para Windows** de controle financeiro pessoal: transações, carteiras, metas, compras parceladas no cartão e empréstimos — com busca textual, filtros, exportação e tema claro/escuro.
+Slinky Finance é um aplicativo desktop de controle financeiro pessoal para Windows e Linux (em preparação): transações, carteiras, metas, compras parceladas no cartão e empréstimos — com busca textual, filtros, exportação e tema claro/escuro.
 
-A versão 3.x é uma **reescrita completa em C# / WPF (.NET 10)**. A versão anterior era JavaFX e foi substituída por um aplicativo nativo mais leve: sem JVM, inicialização praticamente instantânea e distribuição em um único executável.
+A versão 3.x é uma **reescrita completa em C# / .NET 10**: a UI WPF é a referência Windows e a UI Avalonia é a variante multiplataforma (Windows/Linux) em migração. A versão anterior era JavaFX e foi substituída por um aplicativo nativo mais leve: sem JVM, inicialização praticamente instantânea e distribuição em um único executável. O estado da migração e as limitações Linux estão em [docs/MIGRACAO_AVALONIA.md](docs/MIGRACAO_AVALONIA.md).
 
 ## Funcionalidades
 
@@ -20,9 +20,9 @@ A versão 3.x é uma **reescrita completa em C# / WPF (.NET 10)**. A versão ant
 
 ## Instalação
 
-Disponível somente para Windows 10/11.
+**Windows 10/11:** baixe o instalador `SlinkyFinance-Setup-<versão>.exe` (atalhos e desinstalador) na [página de releases](https://github.com/AlessandroCoranFilho123/slinky-finance/releases/latest). A partir da 3.4.0 o aplicativo também se atualiza sozinho (verificação diária). Testado no Windows 10; Windows 11 suportado pelo runtime, mas sem teste próprio.
 
-Baixe o instalador `SlinkyFinance-Setup-<versão>.exe` (atalhos e desinstalador) na [página de releases](https://github.com/AlessandroCoranFilho123/slinky-finance/releases/latest). A partir da 3.4.0 o aplicativo também se atualiza sozinho (verificação diária). Testado no Windows 10; Windows 11 suportado pelo runtime, mas sem teste próprio.
+**Linux:** ainda não há pacote Linux publicado (`.deb`/AppImage/Flatpak, `.desktop` e ícone pendentes) nem validação de execução em desktop Linux real. O código-fonte já compila e publica para `linux-x64` (ver Desenvolvimento), incluindo `libe_sqlite3.so`; o empacotamento e a validação gráfica em Linux estão pendentes.
 
 <p align="center">
   <a href="https://github.com/AlessandroCoranFilho123/slinky-finance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AlessandroCoranFilho123/slinky-finance/ci.yml?label=CI&style=for-the-badge" alt="CI"></a>
@@ -37,75 +37,100 @@ Baixe o instalador `SlinkyFinance-Setup-<versão>.exe` (atalhos e desinstalador)
 Os dados ficam em banco SQLite local:
 
 ```text
-%APPDATA%\SlinkyFinance\financas.db
+Windows: %APPDATA%\SlinkyFinance\financas.db
+Linux:   $XDG_DATA_HOME/SlinkyFinance/financas.db
+         (ou ~/.local/share/SlinkyFinance/financas.db)
 ```
 
-Na primeira execução após o rebrand, o aplicativo copia automaticamente a pasta de dados da versão anterior para a nova; a pasta antiga é preservada como salvaguarda.
+No Windows, na primeira execução após o rebrand, o aplicativo copia automaticamente a pasta de dados da versão anterior para a nova; a pasta antiga é preservada como salvaguarda.
 
 O schema é o mesmo da versão JavaFX: **quem já usava a versão 2.x mantém transações, metas, carteiras, compras no cartão e empréstimos sem migração manual**. O aplicativo aplica automaticamente as migrations incrementais em bancos antigos.
 
-Preferências de tema ficam em `%APPDATA%\SlinkyFinance\settings.json`.
+Preferências de tema (`settings.json`) ficam em `%APPDATA%\SlinkyFinance` no Windows e em `$XDG_CONFIG_HOME/SlinkyFinance` (ou `~/.config/SlinkyFinance`) no Linux; para desenvolvimento, use `SLINKYFINANCE_DB_PATH` para apontar o banco.
 
 ## Segurança
 
-O banco é um arquivo local protegido pelas permissões do seu perfil do Windows. A camada de banco usa `PRAGMA foreign_keys`, WAL, `secure_delete` e consultas parametrizadas. Detalhes e próximos passos em [docs/SECURITY.md](docs/SECURITY.md).
+O banco é um arquivo local protegido pelas permissões do usuário no sistema operacional. A camada de banco usa `PRAGMA foreign_keys`, WAL, `secure_delete` e consultas parametrizadas. Detalhes e próximos passos em [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Desenvolvimento
 
-Requisitos: [.NET SDK 10 ou superior](https://dotnet.microsoft.com/download) (o projeto foi desenvolvido com o SDK 11 RC, alvo `net10.0-windows`).
+Requisitos: [.NET SDK 10 ou superior](https://dotnet.microsoft.com/download) (alvo `net10.0` no Core e no Avalonia; `net10.0-windows` no WPF e nos testes GUI).
 
 ```bash
-# restaurar e rodar
+# rodar a UI WPF de referência (Windows)
 dotnet run --project src/SlinkyFinance
 
-# testes (309 unitários + 15 de interface; o mapa "classe de bug → teste" está em docs/REGRESSAO.md)
-dotnet test tests/SlinkyFinance.Tests
-dotnet test tests/SlinkyFinance.GuiTests
+# rodar a UI Avalonia (Windows/Linux)
+dotnet run --project src/SlinkyFinance.Avalonia
 
-# publicar executável único autocontido (win-x64)
+# testes: 340 Core + 9 headless Avalonia + 22 casos GUI WPF (20 no filtro do CI)
+# mapa "classe de bug → teste" em docs/REGRESSAO.md
+dotnet test tests/SlinkyFinance.Tests -c Release
+dotnet test tests/SlinkyFinance.Avalonia.Tests -c Release
+dotnet test tests/SlinkyFinance.GuiTests -c Release
+
+# publicar a variante Avalonia (framework-dependent)
+dotnet publish src/SlinkyFinance.Avalonia -c Release -r win-x64 --self-contained false -o publish/win-x64
+dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false -o publish/linux-x64
+
+# publicar executável único autocontido WPF (win-x64)
 dotnet publish src/SlinkyFinance -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:PublishReadyToRun=true \
   -p:IncludeNativeLibrariesForSelfExtract=true -o dist
 ```
 
+O `publish/linux-x64` inclui `libe_sqlite3.so`; o `publish/win-x64` inclui `SlinkyFinance.exe` e `e_sqlite3.dll`. O CI (`.github/workflows/ci.yml`) tem jobs `windows-latest` e `ubuntu-latest`; o job Linux ainda não foi executado no GitHub até a primeira publicação.
+
 Para publicar uma versão completa (bump, testes, push e release no GitHub com
 o instalador e os hashes — o app se auto-atualiza a partir da release), use
-`powershell -File setup/Publicar.ps1 -Versao X.Y.Z`; detalhes em
-`docs/ARQUITETURA.md` (Publicação).
+`powershell -File setup/Publicar.ps1 -Versao X.Y.Z` (fluxo WPF/Inno Setup); detalhes em
+`docs/ARQUITETURA.md` (Publicação). Empacotamento e atualização automática Linux estão pendentes.
 
 Para apontar o aplicativo para outro banco durante o desenvolvimento:
 
 ```bash
 SLINKYFINANCE_DB_PATH=C:\caminho\para\teste.db dotnet run --project src/SlinkyFinance
+SLINKYFINANCE_DB_PATH=/tmp/teste.db dotnet run --project src/SlinkyFinance.Avalonia
 ```
 
 ## Estrutura
 
 ```
-src/SlinkyFinance/            aplicativo WPF
+src/SlinkyFinance.Core/       núcleo compartilhado (net10.0)
 ├── Data/                    acesso ao SQLite (Database + repositórios)
 ├── Models/                  registros de domínio e enums
 ├── Services/                regras de negócio, parsing monetário e exportadores
-├── Themes/                  paletas clara/escura, estilos e templates
+├── Paleta.cs                paleta única (RGB + contraste)
+├── PlatformPaths.cs         %APPDATA% / XDG
+└── LogArquivo.cs            rotação de log
+src/SlinkyFinance/            UI WPF de referência (net10.0-windows)
+├── Themes/                  paletas, estilos e templates WPF
 ├── Views/                   janela principal, visões e diálogos
 └── Assets/                  ícones
-tests/SlinkyFinance.Tests/    testes de negócio, dados e exportação
-docs/                        arquitetura e segurança
+src/SlinkyFinance.Avalonia/   UI Avalonia multiplataforma (net10.0)
+├── Themes/Styles.axaml      estilos sobre FluentTheme
+├── Dialogos/                diálogos (inclui DialogoMensagem)
+└── *View.axaml[.cs]         telas e helpers
+tests/SlinkyFinance.Tests/           Core (negócio, dados, exportação, caminhos)
+tests/SlinkyFinance.Avalonia.Tests/  UI Avalonia headless
+tests/SlinkyFinance.GuiTests/        UI WPF via UIA/FlaUI (Windows)
+docs/                                arquitetura, migração e segurança
 ```
 
 ## Tecnologias
 
-- C# 14 / .NET 10 (WPF)
+- C# 14 / .NET 10
+- WPF (referência Windows) e Avalonia 12.2.2 (multiplataforma)
 - SQLite via Microsoft.Data.Sqlite (FTS5 para busca textual)
-- xUnit para testes
+- xUnit + Avalonia.Headless + FlaUI (testes)
 
 ## Status do projeto
 
-Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcionalidades da 2.x, com correções de bugs de parsing monetário, atomicidade transacional nas operações compostas e interface redesenhada (temas claro/escuro, calendário para datas). Incorpora a triagem integral de uma auditoria externa estática (37 achados - `docs/auditoria/TRIAGEM_EXTERNA.md`), rodadas de auditoria internas (ver `docs/auditoria/`) e a reconciliação de 11/12/2026 (`docs/auditoria-2026-12/`), que fechou as correções pendentes (integridade transação↔origem, FKs no banco, atualização por instalador segura). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para as decisões de design.
+Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcionalidades da 2.x, com correções de bugs de parsing monetário, atomicidade transacional nas operações compostas e interface redesenhada (temas claro/escuro, calendário para datas). Incorpora a triagem integral de uma auditoria externa estática (37 achados - `docs/auditoria/TRIAGEM_EXTERNA.md`), rodadas de auditoria internas (ver `docs/auditoria/`) e a reconciliação de 11/12/2026 (`docs/auditoria-2026-12/`), que fechou as correções pendentes (integridade transação↔origem, FKs no banco, atualização por instalador segura). A migração para Avalonia está registrada em [docs/MIGRACAO_AVALONIA.md](docs/MIGRACAO_AVALONIA.md); **a execução gráfica em Linux real ainda não foi validada** e o Linux não deve ser anunciado como suporte completo até essa validação. Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para as decisões de design e [docs/PORTABILIDADE_LINUX.md](docs/PORTABILIDADE_LINUX.md) para a auditoria histórica e pendências.
 
 ## Backup automático
 
-A cada dia de uso o aplicativo gera um snapshot do banco em `%APPDATA%\SlinkyFinance\backups` (retenção de 7 cópias), usando a API de backup online do SQLite. Para restaurar: feche o aplicativo e copie um snapshot de volta para `%APPDATA%\SlinkyFinance\financas.db`.
+A cada dia de uso o aplicativo gera um snapshot do banco em `PastaDados/backups` (`%APPDATA%\SlinkyFinance\backups` no Windows; `$XDG_DATA_HOME/SlinkyFinance/backups` ou `~/.local/share/SlinkyFinance/backups` no Linux; retenção de 7 cópias), usando a API de backup online do SQLite. Para restaurar: feche o aplicativo e copie um snapshot de volta para `PastaDados/financas.db`.
 
 ## Capturas de tela
 

@@ -1,24 +1,27 @@
 # Arquitetura do Slinky Finance
 
-Este documento descreve a implementação real da versão 3.0 (C# / WPF).
+Este documento descreve a implementação real: o núcleo compartilhado em `src/SlinkyFinance.Core` (`net10.0`), a UI WPF de referência para Windows (`src/SlinkyFinance`, `net10.0-windows`) e a UI Avalonia multiplataforma (`src/SlinkyFinance.Avalonia`, `net10.0`). A migração está registrada em [MIGRACAO_AVALONIA.md](MIGRACAO_AVALONIA.md).
 
 ## Visão geral
 
-O aplicativo segue uma separação em três camadas, sem frameworks de DI ou abstrações extras — o tamanho do projeto não justifica mais do que isso:
+O aplicativo segue uma separação em camadas, sem frameworks de DI ou abstrações extras — o tamanho do projeto não justifica mais do que isso:
 
 ```
-Views (WPF)  →  Services (regras de negócio)  →  Data (SQLite)
+Views (WPF de referência)   Views (Avalonia)
+          \                       /
+   Services (regras de negócio) → Data (SQLite)
 ```
 
+- **Core** (`src/SlinkyFinance.Core`) — Models, Data, Services, `Paleta`, `PlatformPaths`, `LogArquivo` e `ServicosFactory`, sem dependência de WPF/Win32.
 - **Data** — `Database` mantém uma única conexão SQLite de longa duração (com pragmas de integridade aplicados na abertura) e realiza bootstrap/migrations do schema. Repositórios (`TransacaoRepository`, `CarteiraRepository`, `MetaRepository`, `CartaoCreditoRepository`, `EmprestimoRepository`) encapsulam SQL parametrizado e mapeamento para registros de domínio.
 - **Services** — regras de negócio: validações de saldo, limites de meta, transferências, parcelas e exportação. Recebem repositórios por construtor.
-- **Views** — janela principal (shell com navegação lateral), visões (`UserControl`) e diálogos (`Window`). Os itens de lista usam modelos de exibição pré-formatados (`Views/Linhas.cs`) com templates XAML compartilhados (`Themes/Templates.xaml`), evitando conversores.
+- **Views** — a UI WPF mantém janela principal, views (`UserControl`) e diálogos (`Window`) com linhas pré-formatadas (`Views/Linhas.cs`) e templates XAML compartilhados (`Themes/Templates.xaml`). A UI Avalonia reproduz a mesma estrutura em `.axaml`, com views/diálogos injetando `Servicos` e `DialogoMensagem` próprio no lugar de `MessageBox`.
 
-A composição acontece em `App.OnStartup` (classe `Servicos`), que também resolve o caminho do banco.
+A composição acontece em `ServicosFactory.Criar(Database)`, usado pelos dois aplicativos; cada `App` resolve o caminho do banco e o ciclo de vida da conexão.
 
 ## Banco de dados
 
-Arquivo: `%APPDATA%\SlinkyFinance\financas.db` (override para desenvolvimento via variável `SLINKYFINANCE_DB_PATH`).
+Arquivo no Windows: `%APPDATA%\SlinkyFinance\financas.db`; no Linux: `$XDG_DATA_HOME/SlinkyFinance/financas.db` (ou `~/.local/share/SlinkyFinance/financas.db`). Override para desenvolvimento via variável `SLINKYFINANCE_DB_PATH`.
 
 O schema é mantido **compatível com a versão JavaFX 2.x** (mesmos nomes de tabelas, colunas, IDs de carteiras padrão e formato ISO `yyyy-MM-dd` para datas, centavos inteiros para valores), então bancos existentes funcionam sem migração manual. `Database.Initialize()`:
 
@@ -55,8 +58,9 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 - Paletas em `Themes/Palette.Light.xaml` e `Palette.Dark.xaml`; `TemaManager` troca o dicionário de recursos em tempo de execução e persiste a escolha em `settings.json` (padrão: seguir o sistema, via registro do Windows). A paleta escura foi renovada na rodada 12 (D-21): grafite neutro (#111214/#16171A/#1B1C20), accent #3B6FD4; a clara não mudou de cor (só ganhou a chave `BrushBranco`). Elevação continua por degraus de cor — nenhum `Effect` em contêiner (D-20).
 - **Tokens de design (D-21)** em `Themes/Global.xaml`: raios `RaioCard`=8, `RaioControle`=6, `RaioItem`=6, `RaioMinimo`=3; fontes `FonteLegenda`=11 … `FonteHero`=34 (e `FonteTitulo`=20) e `FontePrincipal` = "Segoe UI Variable Display, Segoe UI" (única ocorrência da pilha de fontes). Nenhum `.xaml` tem `CornerRadius`/`FontSize`/`FontFamily` literal — garantido por `ConsistenciaProjetoTests.XamlSemLiteraisDeDesign`. Os valores do tema claro acompanham automaticamente (tokens são compartilhados); só as cores são por paleta.
 - `Themes/Global.xaml` concentra estilos (botões, campos, ComboBox, calendário, listas, barra de progresso, scrollbar fina); os componentes usam `DynamicResource`, então a troca de tema é instantânea.
-- Barra de título acompanha o modo escuro do Windows via `DwmSetWindowAttribute` (`Views/JanelaNativa.cs`), com fallback silencioso.
-- Ícones reaproveitam os PNGs da versão JavaFX (empacotados como recursos). Os ícones de categoria/linha são **tingidos por tema** em runtime (`Icones.CorIconeCategoria()` → `BrushAccentTexto` do tema ativo, preservando o alpha — mesmo mecanismo de `CorIconeNav`, D-18): os PNGs roxos originais destoavam da paleta neutra.
+- Barra de título acompanha o modo escuro do Windows via `DwmSetWindowAttribute` (`Views/JanelaNativa.cs`), com fallback silencioso (específico da UI WPF).
+- **Avalonia** (`src/SlinkyFinance.Avalonia`): `Paleta` no Core é a fonte única das cores; `App.MontarTemas()` monta as `ThemeDictionaries` Light/Dark a partir dela. Os tokens `Fonte*`/`Raio*` ficam em `App.axaml` com os mesmos nomes/valores do WPF e são consumidos por `DynamicResource`; `FluentTheme` é a base e `Themes/Styles.axaml` aplica os estilos. A persistência usa o mesmo `settings.json` (`tema`: `claro`/`escuro`/`sistema`), no Windows em `%APPDATA%\SlinkyFinance` e no Linux em `$XDG_CONFIG_HOME/SlinkyFinance` (ou `~/.config/SlinkyFinance`). A detecção do sistema usa Registro no Windows e `gsettings` no Linux em melhor esforço (fallback claro). A UI não usa `MessageBox` (inexistente no Avalonia 12): confirmações/avisos passam por `DialogoMensagem`. Contraste WCAG é validado por `ContrasteTests` sobre a paleta do Core e por identidade com o XAML WPF.
+- Ícones reaproveitam os PNGs da versão JavaFX (empacotados como recursos). Os ícones de categoria/linha são **tingidos por tema** em runtime (`Icones.CorIconeCategoria()` → `BrushAccentTexto` do tema ativo, preservando o alpha — mesmo mecanismo de `CorIconeNav`, D-18): os PNGs roxos originais destoavam da paleta neutra. No Avalonia o mesmo PNG compartilhado é tingido via `WriteableBitmap.Lock()`/`Marshal.Copy`.
 
 ### Convenções e pegadinhas de template (protegidas por teste)
 
@@ -75,11 +79,11 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 
 ## Configuração do usuário (`settings.json`) — convenção (SF-050)
 
-`%APPDATA%\SlinkyFinance\settings.json` é **tolerante a campos desconhecidos e a campos ausentes**: propriedades novas são ignoradas por versões antigas e propriedades removidas não causam erro em versões novas (o parser nunca rejeita o arquivo; usa defaults). Não há `schemaVersion` próprio — o arquivo é pequeno demais para justificar um segundo esquema além das tolerâncias acima (decisão D-26 em DECISOES_PRODUTO). Quem escreve o settings é só o `TemaManager` (chave `tema`); leituras desconhecidas passam direto.
+`%APPDATA%\SlinkyFinance\settings.json` (Windows) ou `$XDG_CONFIG_HOME/SlinkyFinance/settings.json` / `~/.config/SlinkyFinance/settings.json` (Linux) é **tolerante a campos desconhecidos e a campos ausentes**: propriedades novas são ignoradas por versões antigas e propriedades removidas não causam erro em versões novas (o parser nunca rejeita o arquivo; usa defaults). Não há `schemaVersion` próprio — o arquivo é pequeno demais para justificar um segundo esquema além das tolerâncias acima (decisão D-26 em DECISOES_PRODUTO). Quem escreve o settings é só o `TemaManager` (chave `tema`); leituras desconhecidas passam direto. As duas UIs compartilham o mesmo formato de arquivo; a persistência de tema do Avalonia é coberta pela suíte headless.
 
 ## Testes
 
-`tests/SlinkyFinance.Tests` cobre com banco SQLite real em pasta temporária (`TestApp`):
+`tests/SlinkyFinance.Tests` (`net10.0`, apenas Core) cobre com banco SQLite real em pasta temporária (`TestApp`):
 
 - parsing e formatação monetária;
 - validações e fluxos do `TransacaoService` (incluindo rollback de atualização, clamp de meta e reversão na exclusão);
@@ -87,23 +91,50 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 - bootstrap, migration de banco legado, FTS5 (prefixo, acento, purge automático) e filtro combinado;
 - **integridade referencial e invariantes de vínculo** (`IntegridadeVinculoTests`): exclusão de movimentação vinculada recusada pela UI, estorno pelo fluxo de origem, estorno de parcelas (1 pagamento = 1 parcela, LIFO), GUIDs com letras em transferências;
 - **migração v0→v1** (`MigrationTests`): schema novo nasce com FKs, cópia pré-migração, reparo de órfãos, `foreign_key_check` gateando o commit, `user_version`;
-- **atualização automática** (`AtualizacaoTests`): partida do instalador (falha/sucesso/em execução/cancelamento), limpeza de instaladores antigos, hash SHA-256, marcação diária;
+- **SQLite/FTS5 isolado** (`SqliteFtsIntegrationTests`): pragmas do banco temporário e sincronização FTS5 em INSERT/UPDATE/DELETE;
+- **caminhos** (`PlatformPathsTests`): `%APPDATA%` no Windows, XDG absoluto/fallback e rejeição de XDG relativo no Linux;
+- **atualização automática** (`AtualizacaoTests`): partida do instalador (falha/sucesso/em execução/cancelamento), limpeza de instaladores antigos, hash SHA-256, marcação diária; helpers de shell usam `cmd.exe` no Windows e `/bin/sh` no Linux;
 - regras de cartão, empréstimos e metas;
 - formatos dos exportadores CSV/TXT.
 
-`tests/SlinkyFinance.GuiTests` exercita a interface real via UIA/FlaUI (app com banco isolado em `%TEMP%`):
+`tests/SlinkyFinance.Avalonia.Tests` (`net10.0`, `Avalonia.Headless 12.2.2`) valida a UI Avalonia sem janela real, com banco/configuração temporários:
+
+- tokens de design e `ThemeDictionaries` Light/Dark derivadas de `Paleta`;
+- construção/atualização das 6 views com dados semeados;
+- navegação do `MainWindow` e alternância de tema;
+- construção dos diálogos; `DialogoMensagem` (botões e fechamento); `TransacaoDialog` e `MetaDialog` (validação e salvamento);
+- `MascaraValor` e persistência/fallback de `TemaManager`.
+
+`tests/SlinkyFinance.GuiTests` (`net10.0-windows`) exercita a interface WPF real via UIA/FlaUI (app com banco isolado em `%TEMP%`):
 
 - `GuiTests` — navegação, criação de transação pela UI, diálogos, teclado, persistência;
 - `DataTransacoesTests` — seletores de data da tela de transações (o filtro por datas é coberto em unitários; **excluído do CI**: semear o banco por segunda conexão SQLite não é visível para a conexão WAL já aberta pelo app — limitação de ambiente documentada em SF-058);
 - `AlinhamentoTests` - alturas/alinhamento dos campos do filtro e da linha de botões do diálogo de edição;
 - `CapturaTests` - captura todas as telas/diálogos e o calendário nos dois temas em `%TEMP%\slinkyfinance-capturas` (defina `SLINKYFINANCE_CAPTURAS_DIR` para gravar em `docs/auditoria/imagens`) e **asserta cores por pixel** (cartão do popup, dia de hoje, campo de data) para prevenir regressão de contraste;
-- `AcessibilidadeTests` - varredura de árvore UIA.
+- `AcessibilidadeTests` - varredura de árvore UIA;
+- `TemaManagerTests` - persistência/fallback do `TemaManager` WPF (movido para cá quando a suíte Core virou `net10.0`).
 
-Contagens atuais: **309 testes unitários** + **15 GUI** (13 no CI; `Navegacao_AlcancarTodasAsVisoes` e `DataTransacoesTests` excluídos via trait `GuiExcluidoCI`). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest, exceto os sensíveis a ambiente - ver `ci.yml`). Dois tipos de teste GUI dependem de entrada crua do SO (clique/teclas via SendInput) ou de pixels renderizados; esses **só passam com o app em primeiro plano e a sessão desbloqueada** — fora disso falham por ambiente, não por defeito do app (ver `docs/REGRESSAO.md` § Requisitos da suíte GUI; o helper `Foco.Exigir` impede cliques na janela errada). A navegação entre telas usa UIA sem input cru (`UiA.Invocar`).
+Contagens atuais (Release local Windows): **340 Core** (`SlinkyFinance.Tests`) + **9 headless Avalonia** (`SlinkyFinance.Avalonia.Tests`) + **22 casos GUI WPF** (20 no filtro `Category!=GuiExcluidoCI`; `Navegacao_AlcancarTodasAsVisoes` e `DataTransacoesTests` excluídos via trait `GuiExcluidoCI`). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest, exceto os sensíveis a ambiente - ver `ci.yml`). Dois tipos de teste GUI dependem de entrada crua do SO (clique/teclas via SendInput) ou de pixels renderizados; esses **só passam com o app em primeiro plano e a sessão desbloqueada** — fora disso falham por ambiente, não por defeito do app (ver `docs/REGRESSAO.md` § Requisitos da suíte GUI; o helper `Foco.Exigir` impede cliques na janela errada). A navegação entre telas usa UIA sem input cru (`UiA.Invocar`). Na última execução local, `AlinhamentoTests.BotoesDoDialogoEdicao_NaMesmaLinha` falhou por foco de primeiro plano (flake de ambiente); reexecutar com o desktop livre.
 
 O mapa completo **classe de bug → teste que a prende → reprodução manual** está em [docs/REGRESSAO.md](REGRESSAO.md) — toda classe de bug nova deve ser registrada lá com sua guarda.
 
 ## Publicação
+
+### Variante Avalonia (Windows e Linux)
+
+Comandos validados localmente (framework-dependent, `--self-contained false`):
+
+```bash
+dotnet publish src/SlinkyFinance.Avalonia -c Release -r win-x64 --self-contained false -o publish/win-x64
+dotnet publish src/SlinkyFinance.Avalonia -c Release -r linux-x64 --self-contained false -o publish/linux-x64
+```
+
+- `publish/win-x64`: `SlinkyFinance.exe`, `SlinkyFinance.dll`, `SlinkyFinance.Core.dll`, runtimeconfig/deps, dependências Avalonia/Skia e `e_sqlite3.dll`.
+- `publish/linux-x64`: host `SlinkyFinance`, `SlinkyFinance.dll`, `SlinkyFinance.Core.dll`, runtimeconfig/deps, dependências Avalonia/Skia e `libe_sqlite3.so`.
+- O workflow `.github/workflows/ci.yml` tem jobs `windows` e `linux` que compilam, rodam as suítes portáveis (Core + headless Avalonia) e publicam/verificam os artefatos correspondentes. O job Linux ainda não foi executado no GitHub enquanto não houver push; empacotamento Linux (`.deb`/AppImage/Flatpak, `.desktop`, ícone) e atualização automática Linux permanecem pendentes.
+- No Avalonia a verificação de atualização apenas avisa e abre a página de download; não há instalação automática como no WPF.
+
+### Variante WPF (referência Windows)
 
 `dotnet publish src/SlinkyFinance -c Release -o dist` produz um único `SlinkyFinance.exe` autocontido (`win-x64`, ReadyToRun, bibliotecas nativas embutidas — extraídas para `%TEMP%\.net` na primeira execução).
 
