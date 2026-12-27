@@ -469,6 +469,24 @@
         <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
     </Style>
 
+    <!--
+        O texto da opção NÃO deve mudar de cor nos estados (o ControlTheme Fluent pinta o
+        ContentPresenter com ComboBoxItemForegroundPointerOver/Selected — no escuro fica mais
+        claro). Part-styles de app (prioridade maior que o tema) fixam o Foreground em
+        BrushTextPrimary; só o background do option muda no hover/seleção.
+    -->
+    <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#conteudo">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+
+    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#conteudo">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+
+    <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#conteudo">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+
     <!-- ===== Listas ===== -->
     <Style Selector="ListBox">
         <Setter Property="Background" Value="Transparent" />
