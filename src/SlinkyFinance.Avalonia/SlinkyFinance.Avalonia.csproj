@@ -15,6 +15,7 @@
     <Description>Slinky Finance</Description>
     <Copyright>Copyright (c) 2026 Alessandro Coran Filho</Copyright>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationIcon>..\SlinkyFinance\Assets\icons\logo.ico</ApplicationIcon>
     <!--
         Bindings por reflexão (como no WPF): a UI usa DataTemplates cujos itens têm tipo
         definido em tempo de execução (Linhas de lista) e contextos dinâmicos, que o
