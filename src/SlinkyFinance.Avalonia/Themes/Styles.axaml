@@ -276,6 +276,7 @@
         <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="0,10" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
@@ -376,6 +377,7 @@
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="MaxDropDownHeight" Value="320" />
     </Style>
 

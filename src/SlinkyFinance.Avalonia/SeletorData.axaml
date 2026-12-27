@@ -11,6 +11,7 @@
     <Grid>
         <Button x:Name="BotaoData"
                 Classes="secundario"
+                HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Left"
                 Padding="10,8"
                 Click="AbrirCalendario"
