@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlinkyFinance.Avalonia.CalendarioCompacto">
+
+    <!--
+        Calendário mensal compacto (substitui o Calendar Fluent no popup do SeletorData).
+        Cabeçalho com setas CENTRALIZADAS no espaço do botão (o problema do Fluent era o glifo
+        à esquerda), grade de dias 7 colunas com estados pintados pela paleta do tema.
+    -->
+    <StackPanel Spacing="6" MinWidth="252">
+
+        <!-- Cabeçalho: mês anterior | mês/ano | próximo mês -->
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,2">
+            <Button x:Name="BotaoAnterior" Classes="cal-nav" Grid.Column="0"
+                    Click="MesAnterior" AutomationProperties.Name="Mês anterior">
+                <Path Data="M 8 1 L 3 7 L 8 13"
+                      Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.6" />
+            </Button>
+            <TextBlock x:Name="TxtMes" Grid.Column="1" Classes="cal-mes"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Button x:Name="BotaoProximo" Classes="cal-nav" Grid.Column="2"
+                    Click="ProximoMes" AutomationProperties.Name="Próximo mês">
+                <Path Data="M 4 1 L 9 7 L 4 13"
+                      Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.6" />
+            </Button>
+        </Grid>
+
+        <!-- Dias da semana (semana começando no domingo) -->
+        <UniformGrid Columns="7" Margin="0,0,0,2">
+            <TextBlock Classes="cal-dow" Text="D" HorizontalAlignment="Center" />
+            <TextBlock Classes="cal-dow" Text="S" HorizontalAlignment="Center" />
+            <TextBlock Classes="cal-dow" Text="T" HorizontalAlignment="Center" />
+            <TextBlock Classes="cal-dow" Text="Q" HorizontalAlignment="Center" />
+            <TextBlock Classes="cal-dow" Text="Q" HorizontalAlignment="Center" />
+            <TextBlock Classes="cal-dow" Text="S" HorizontalAlignment="Center" />
+            <TextBlock Classes="cal-dow" Text="S" HorizontalAlignment="Center" />
+        </UniformGrid>
+
+        <!-- Grade de dias (preenchida no code-behind) -->
+        <UniformGrid x:Name="DiasGrid" Columns="7" />
+    </StackPanel>
+</UserControl>

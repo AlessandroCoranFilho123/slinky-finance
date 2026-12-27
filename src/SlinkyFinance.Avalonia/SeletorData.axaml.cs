@@ -8,7 +8,7 @@ namespace SlinkyFinance.Avalonia;
 
 /// <summary>
 /// Seletor de data por calendário (equivalente ao <c>Views/SeletorData</c> WPF): um botão que
-/// exibe a data selecionada e abre um calendário em popup ao clicar (sem digitação de texto).
+/// exibe a data selecionada e abre um calendário compacto em popup ao clicar (sem digitação).
 /// </summary>
 public partial class SeletorData : UserControl
 {
@@ -26,23 +26,14 @@ public partial class SeletorData : UserControl
     /// os filtros, por exemplo).</summary>
     public event EventHandler? DataAlterada;
 
-    // Evita que a sincronização programática do calendário (ao abrir o popup) seja tratada
-    // como clique do usuário — os eventos de propriedade do Avalonia são síncronos.
-    private bool _sincronizando;
-
     public SeletorData()
     {
         InitializeComponent();
 
-        // Lambda: o compilador infere o tipo do argumento de SelectedDatesChanged.
-        Calendario.SelectedDatesChanged += (_, _) =>
+        // DataEscolhida só dispara em clique do usuário (DefinirSelecionada é programático).
+        Calendario.DataEscolhida += (_, data) =>
         {
-            if (_sincronizando)
-            {
-                return;
-            }
-
-            DataSelecionada = Calendario.SelectedDate;
+            DataSelecionada = data;
             PopupCalendario.IsOpen = false;
             AtualizarTexto();
             DataAlterada?.Invoke(this, EventArgs.Empty);
@@ -53,10 +44,8 @@ public partial class SeletorData : UserControl
 
     private void AbrirCalendario(object? sender, RoutedEventArgs e)
     {
-        _sincronizando = true;
-        Calendario.DisplayDate = DataSelecionada ?? DateTime.Today;
-        Calendario.SelectedDate = DataSelecionada;
-        _sincronizando = false;
+        // Sincroniza o calendário com a data atual (navega para o mês dela) e abre o popup.
+        Calendario.DefinirSelecionada(DataSelecionada);
         PopupCalendario.IsOpen = true;
     }
 

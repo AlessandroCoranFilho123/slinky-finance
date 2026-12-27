@@ -413,10 +413,16 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="fundo" Background="Transparent" CornerRadius="{DynamicResource RaioItem}" Padding="10,8">
+                <!-- Border#fundo SEM Background local: os estilos de estado (hover/selected)
+                     precisam conseguir defini-lo. O ContentPresenter leva Background/Foreground
+                     LOCAIS para bloquear os estilos de parte do ControlTheme Fluent (que senão
+                     pintam o item com as cores do tema Fluent por cima do nosso design). -->
+                <Border Name="fundo" CornerRadius="{DynamicResource RaioItem}" Padding="10,8">
                     <ContentPresenter Name="conteudo"
                                       Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Background="Transparent"
+                                      Foreground="{TemplateBinding Foreground}"
                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="Center" />
                 </Border>
@@ -429,6 +435,11 @@
     </Style>
 
     <Style Selector="ComboBoxItem:selected /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+    </Style>
+
+    <!-- Hover com item já selecionado: mantém o accent suave (evita clamp com o Fluent). -->
+    <Style Selector="ComboBoxItem:selected:pointerover /template/ Border#fundo">
         <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
     </Style>
 
@@ -448,10 +459,15 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="fundo" Background="Transparent" CornerRadius="{DynamicResource RaioItem}" Padding="10,6">
+                <!-- Mesma correção do ComboBoxItem: Border#fundo sem Background local (para os
+                     estados pintarem) e ContentPresenter com Background/Foreground locais (para
+                     bloquear as cores do ControlTheme Fluent por baixo do nosso design). -->
+                <Border Name="fundo" CornerRadius="{DynamicResource RaioItem}" Padding="10,6">
                     <ContentPresenter Name="conteudo"
                                       Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Background="Transparent"
+                                      Foreground="{TemplateBinding Foreground}"
                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="Center" />
                 </Border>
@@ -461,6 +477,10 @@
 
     <Style Selector="ListBoxItem:pointerover /template/ Border#fundo">
         <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+    </Style>
+
+    <Style Selector="ListBoxItem:selected:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
     </Style>
 
     <Style Selector="ListBoxItem:selected /template/ Border#fundo">
@@ -494,6 +514,99 @@
         <Setter Property="FontFamily" Value="{DynamicResource FontePrincipal}" />
         <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
         <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- ===== Calendário compacto (CalendarioCompacto no popup do SeletorData) ===== -->
+    <!-- Setas de navegação: botão de tamanho fixo com conteúdo CENTRALIZADO. O bug do Calendar
+         Fluent era o glifo renderizado à esquerda dentro do botão (visível no hover). -->
+    <Style Selector="Button.cal-nav">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="Button.cal-nav:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+    </Style>
+
+    <Style Selector="TextBlock.cal-mes">
+        <Setter Property="FontSize" Value="{DynamicResource FonteMedia}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+
+    <Style Selector="TextBlock.cal-dow">
+        <Setter Property="FontSize" Value="{DynamicResource FonteLegenda}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+
+    <!-- Célula de dia: quadrado arredondado 32px. Template próprio com TextBlock explícito
+         (o Foreground por estado senão seria vencido pelo estilo implícito de TextBlock).
+         Border#fundo SEM Background no template: os estados pintam via part-style. -->
+    <Style Selector="Button.cal-dia">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontePequena}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo" CornerRadius="{TemplateBinding CornerRadius}">
+                    <TextBlock Name="texto" Text="{TemplateBinding Content}"
+                               Foreground="{TemplateBinding Foreground}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.cal-dia:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+    </Style>
+
+    <Style Selector="Button.cal-dia-fora">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        <Setter Property="Opacity" Value="0.55" />
+    </Style>
+
+    <Style Selector="Button.cal-dia-hoje">
+        <Setter Property="Foreground" Value="{DynamicResource BrushAccentTexto}" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style Selector="Button.cal-dia-hoje /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+    </Style>
+
+    <Style Selector="Button.cal-dia-selecionada">
+        <Setter Property="Foreground" Value="{DynamicResource BrushBranco}" />
+    </Style>
+
+    <Style Selector="Button.cal-dia-selecionada /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
+    </Style>
+
+    <!-- Selecionado mantém o accent no hover (especificidade >= cal-dia:pointerover). -->
+    <Style Selector="Button.cal-dia-selecionada:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
     </Style>
 
 </Styles>
