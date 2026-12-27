@@ -8,8 +8,9 @@
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         WindowDecorations="None"
-        Background="{DynamicResource BrushBg}">
+        Background="Transparent">
 
+    <Border Background="{DynamicResource BrushBg}" BorderBrush="{DynamicResource BrushCardBorder}" BorderThickness="1" CornerRadius="{DynamicResource RaioCard}">
     <StackPanel Margin="24">
 
         <Grid ColumnDefinitions="Auto,*">
@@ -46,7 +47,7 @@
             <StackPanel Spacing="4">
                 <TextBlock Text="Pagar próxima parcela" Classes="titulo-secao" />
                 <TextBlock Classes="texto-secundario" TextWrapping="Wrap"
-                           Text="Para amortizar (ex.: quitar a última parcela adiantada com desconto), digite o valor que será pago agora — pode ser menor que a parcela cheia." />
+                           Text="Para amortizar (ex.: quitar a última parcela adiantada com desconto), digite o valor que será pago agora - pode ser menor que a parcela cheia." />
                 <Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
                     <TextBox x:Name="CampoValorPagamento" VerticalAlignment="Center"
                              TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
@@ -58,7 +59,7 @@
 
         <TextBlock x:Name="TxtAvisoLegado" Classes="texto-secundario" Margin="2,10,0,0" IsVisible="False"
                    TextWrapping="Wrap"
-                   Text="Compra de versão anterior: o valor total já foi lançado na carteira. Para registrar quitações, use o campo 'Parcelas já pagas' — não há lançamentos por parcela." />
+                   Text="Compra de versão anterior: o valor total já foi lançado na carteira. Para registrar quitações, use o campo 'Parcelas já pagas' - não há lançamentos por parcela." />
 
         <TextBlock x:Name="TxtNota" Classes="texto-secundario" Margin="2,10,0,0" TextWrapping="Wrap"
                    Text="Ao salvar, sai da carteira apenas a entrada. O valor financiado fica em 'Total em aberto' e sai da carteira quando você paga cada parcela." />
@@ -77,4 +78,5 @@
         </Grid>
 
     </StackPanel>
+    </Border>
 </Window>

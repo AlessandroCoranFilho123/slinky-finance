@@ -67,7 +67,7 @@ public partial class MetaDialog : Window
         TxtAtual.Text = Formatacao.Moeda(_emEdicao.AtualCentavos);
         TxtRestante.Text = alvo > _emEdicao.AtualCentavos
             ? Formatacao.Moeda(alvo - _emEdicao.AtualCentavos)
-            : "—";
+            : "-";
         TxtProgresso.Text = alvo > 0
             ? $"{Math.Min(100, Math.Round(_emEdicao.AtualCentavos * 100.0 / alvo))}%"
             : "0%";

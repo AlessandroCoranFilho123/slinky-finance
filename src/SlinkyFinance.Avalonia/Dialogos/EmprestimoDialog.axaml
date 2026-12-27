@@ -8,8 +8,9 @@
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         WindowDecorations="None"
-        Background="{DynamicResource BrushBg}">
+        Background="Transparent">
 
+    <Border Background="{DynamicResource BrushBg}" BorderBrush="{DynamicResource BrushCardBorder}" BorderThickness="1" CornerRadius="{DynamicResource RaioCard}">
     <StackPanel Margin="24">
 
         <Grid ColumnDefinitions="Auto,*">
@@ -49,7 +50,7 @@
                    Text="Emprestei gera uma saída; Pedi emprestado gera uma entrada na carteira escolhida." />
         <TextBlock x:Name="TxtAjudaAnotacao" Classes="texto-secundario" Margin="2,10,0,0" TextWrapping="Wrap"
                    IsVisible="False"
-                   Text="Somente anotação: o empréstimo fica registrado para controle e lembrete, sem gerar saída ou entrada na carteira. Use quando o dinheiro já saiu por outra transação — ex.: a divisão de uma compra já lançada." />
+                   Text="Somente anotação: o empréstimo fica registrado para controle e lembrete, sem gerar saída ou entrada na carteira. Use quando o dinheiro já saiu por outra transação - ex.: a divisão de uma compra já lançada." />
 
         <TextBlock x:Name="TxtErro" Classes="texto-erro" Margin="2,14,0,0"
                    IsVisible="False" TextWrapping="Wrap" />
@@ -65,4 +66,5 @@
         </Grid>
 
     </StackPanel>
+    </Border>
 </Window>

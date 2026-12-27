@@ -7,8 +7,9 @@
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         WindowDecorations="None"
-        Background="{DynamicResource BrushBg}">
+        Background="Transparent">
 
+    <Border Background="{DynamicResource BrushBg}" BorderBrush="{DynamicResource BrushCardBorder}" BorderThickness="1" CornerRadius="{DynamicResource RaioCard}">
     <StackPanel Margin="24">
 
         <Grid ColumnDefinitions="Auto,*">
@@ -58,4 +59,5 @@
         </Grid>
 
     </StackPanel>
+    </Border>
 </Window>
