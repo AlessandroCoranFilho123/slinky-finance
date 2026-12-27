@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SlinkyFinance.Avalonia"
              x:Class="SlinkyFinance.Avalonia.TransacoesView">
 
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
@@ -34,14 +35,14 @@
 
                     <StackPanel Grid.Column="3" Margin="12,0,0,0" Spacing="4">
                         <TextBlock Text="De" Classes="rotulo-form" />
-                        <DatePicker x:Name="DataInicio" SelectedDateChanged="AoMudarData"
-                                    AutomationProperties.Name="Data inicial do filtro" />
+                        <local:SeletorData x:Name="DataInicio" DataAlterada="AoMudarData"
+                                           AutomationProperties.Name="Data inicial do filtro" />
                     </StackPanel>
 
                     <StackPanel Grid.Column="4" Margin="12,0,0,0" Spacing="4">
                         <TextBlock Text="Até" Classes="rotulo-form" />
-                        <DatePicker x:Name="DataFim" SelectedDateChanged="AoMudarData"
-                                    AutomationProperties.Name="Data final do filtro" />
+                        <local:SeletorData x:Name="DataFim" DataAlterada="AoMudarData"
+                                           AutomationProperties.Name="Data final do filtro" />
                     </StackPanel>
 
                     <StackPanel Grid.Column="5" Margin="12,0,0,0" VerticalAlignment="Bottom" Spacing="4">

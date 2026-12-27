@@ -2,11 +2,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-        Design system Avalonia — replica a aparência do Global.xaml WPF sobre o FluentTheme.
-        Os brushes vêm da paleta do Core (SlinkyFinance.Paleta), montada programaticamente em
-        App.axaml.cs. Fontes e raios seguem os mesmos valores da referência WPF:
-        legenda 11 / pequena 12 / normal 13 / media 14 / secao 15 / destaque 16 /
-        tituloJanela 17 / grande 18 / titulo 20 / hero 34; raios 8 (card) / 6 (controle) / 3 (mínimo).
+        Design system Avalonia — réplica fiel do Global.xaml WPF sobre o FluentTheme.
+
+        O FluentTheme traz ControlThemes (templates + estilos de estado) que conflitam com o
+        design do Slinky (hover/pressed com cores do tema Fluent, scale no press, raio 3,
+        MinHeight 32 etc.). Por isso os controles centrais (Button e variantes, ToggleButton
+        alternar, ListBoxItem) recebem ControlTemplate próprio espelhando o WPF; os estilos de
+        estado usam seletores de app sobre as partes do template (Border#fundo), que vencem os
+        estilos do ControlTheme. TextBox/ComboBox mantêm o template Fluent (partes obrigatórias
+        do controle) mas com appearance sobrescrita por setters + estilos de parte.
+
+        Brushes vêm da paleta do Core (SlinkyFinance.Paleta), montada em App.axaml.cs.
+        Tokens de fonte/raio: legenda 11 / pequena 12 / normal 13 / media 14 / secao 15 /
+        destaque 16 / tituloJanela 17 / grande 18 / titulo 20 / hero 34; raios 8/6/6/3.
     -->
 
     <!-- ===== Tipografia base ===== -->
@@ -57,7 +65,7 @@
         <Setter Property="Padding" Value="20" />
     </Style>
 
-    <!-- Chip de ícone (lista de transações/compras) -->
+    <!-- Chip de ícone (lista de transações/compras): fundo accent suave + ícone accent -->
     <Style Selector="Border.chip-icone">
         <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
         <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
@@ -65,7 +73,11 @@
     </Style>
 
     <!-- ===== Botões ===== -->
-    <!-- Base: plano, transparente, hover suave, raio 6 (como o Button implícito do WPF) -->
+    <!--
+        Template base (espelha o Button implícito do WPF): Border#fundo com background/borda/
+        raio/padding do controle + ContentPresenter centralizado. Os estados (hover/pressed/
+        disabled) são estilos de app sobre Border#fundo, que vencem os do ControlTheme Fluent.
+    -->
     <Style Selector="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
@@ -73,36 +85,141 @@
         <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
         <Setter Property="Padding" Value="14,8" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Name="conteudo"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
     </Style>
 
+    <Style Selector="Button:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+    </Style>
+
+    <Style Selector="Button:pressed /template/ Border#fundo">
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- Primário: accent sólido, texto claro. TextBlock explícito (o estilo implícito de
+         TextBlock fixa Foreground e venceria a herança — mesmo SF-025 do WPF). -->
     <Style Selector="Button.primario">
         <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
         <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <TextBlock Name="texto"
+                               Text="{TemplateBinding Content}"
+                               Foreground="{TemplateBinding Foreground}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
     </Style>
 
+    <Style Selector="Button.primario:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentHover}" />
+    </Style>
+
+    <Style Selector="Button.primario:pressed /template/ Border#fundo">
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+
+    <!-- Secundário: campo (fundo + borda), hover suave. Conteúdo primitivo → ContentPresenter. -->
     <Style Selector="Button.secundario">
         <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
+    <!-- Excluir: visual de campo com texto vermelho (TextBlock explícito). -->
     <Style Selector="Button.excluir">
         <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource BrushSaida}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <TextBlock Name="texto"
+                               Text="{TemplateBinding Content}"
+                               Foreground="{TemplateBinding Foreground}"
+                               FontSize="{TemplateBinding FontSize}"
+                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                               VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
     </Style>
 
+    <Style Selector="Button.excluir:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+    </Style>
+
+    <!-- Perigo: vermelho sólido, texto branco (TextBlock explícito). -->
     <Style Selector="Button.perigo">
         <Setter Property="Background" Value="{DynamicResource BrushSaida}" />
         <Setter Property="Foreground" Value="{DynamicResource BrushBranco}" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <TextBlock Name="texto"
+                               Text="{TemplateBinding Content}"
+                               Foreground="{TemplateBinding Foreground}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
     </Style>
 
+    <Style Selector="Button.perigo:pointerover /template/ Border#fundo">
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+
+    <Style Selector="Button.perigo:pressed /template/ Border#fundo">
+        <Setter Property="Opacity" Value="0.7" />
+    </Style>
+
+    <!-- Link: texto accent, sem fundo. -->
     <Style Selector="Button.link">
         <Setter Property="Foreground" Value="{DynamicResource BrushAccentTexto}" />
         <Setter Property="FontSize" Value="{DynamicResource FontePequena}" />
@@ -110,7 +227,7 @@
         <Setter Property="Padding" Value="4,2" />
     </Style>
 
-    <!-- Navegação da barra lateral: item empilhado (ícone acima do texto) -->
+    <!-- Navegação da barra lateral: item empilhado (ícone acima do texto), transparente. -->
     <Style Selector="Button.nav-button">
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -122,9 +239,8 @@
         <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
     </Style>
 
-    <Style Selector="Button.nav-button:pointerover">
+    <Style Selector="Button.nav-button:pointerover /template/ Border#fundo">
         <Setter Property="Background" Value="{DynamicResource BrushHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
     </Style>
 
     <Style Selector="Button.nav-button.selected">
@@ -132,7 +248,11 @@
         <Setter Property="Foreground" Value="{DynamicResource BrushNavSelecionadoTexto}" />
     </Style>
 
-    <!-- Botão de tema (rodapé da sidebar) -->
+    <Style Selector="Button.nav-button.selected:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushNavSelecionado}" />
+    </Style>
+
+    <!-- Botão de tema (rodapé da sidebar): visual de campo. -->
     <Style Selector="Button.theme-button">
         <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
@@ -141,9 +261,15 @@
         <Setter Property="Padding" Value="6,9" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
+    </Style>
+
+    <Style Selector="Button.theme-button:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
     </Style>
 
     <!-- ===== Alternadores Entrada/Saída e Emprestei/Pedi ===== -->
+    <!-- Template próprio (TextBlock explícito: o Foreground muda com o estado marcado). -->
     <Style Selector="ToggleButton.alternar">
         <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
         <Setter Property="FontFamily" Value="{DynamicResource FontePrincipal}" />
@@ -156,6 +282,29 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <TextBlock Name="texto"
+                               Text="{TemplateBinding Content}"
+                               Foreground="{TemplateBinding Foreground}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="ToggleButton.alternar:not(:checked):pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
     </Style>
 
     <Style Selector="ToggleButton.alternar:checked">
@@ -179,9 +328,15 @@
     </Style>
 
     <!-- ===== Campos de texto ===== -->
+    <!--
+        Mantém o template Fluent (partes obrigatórias: PART_BorderElement/PART_TextPresenter),
+        com appearance do design: fundo/borda do campo, raio 6, padding 10,8. Os estados
+        hover/focus são sobrescritos por estilos de app sobre Border#PART_BorderElement.
+    -->
     <Style Selector="TextBox">
         <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
         <Setter Property="CaretBrush" Value="{DynamicResource BrushTextPrimary}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource BrushAccent}" />
@@ -189,17 +344,87 @@
         <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+
+    <Style Selector="TextBox:disabled">
+        <Setter Property="Opacity" Value="0.5" />
     </Style>
 
     <!-- ===== ComboBox ===== -->
+    <!-- Mantém o template Fluent (PART_Popup/PART_ItemsPresenter obrigatórios); appearance do
+         design: campo + dropdown em card. Itens do dropdown com hover/selected do design. -->
     <Style Selector="ComboBox">
         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
         <Setter Property="FontFamily" Value="{DynamicResource FontePrincipal}" />
         <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
         <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
         <Setter Property="Padding" Value="10,8" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="MaxDropDownHeight" Value="320" />
+    </Style>
+
+    <Style Selector="ComboBox:pointerover /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+
+    <Style Selector="ComboBox:focus-visible /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+
+    <!-- Dropdown em card (BrushCard + borda + raio 8), como no WPF. -->
+    <Style Selector="ComboBox /template/ Border#PopupBorder">
+        <Setter Property="Background" Value="{DynamicResource BrushCard}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushCardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RaioCard}" />
+        <Setter Property="Padding" Value="5" />
+    </Style>
+
+    <Style Selector="ComboBox /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+
+    <!-- Itens do dropdown: hover suave, selected accent suave (como ComboBoxItem do WPF). -->
+    <Style Selector="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontePrincipal}" />
+        <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo" Background="Transparent" CornerRadius="{DynamicResource RaioItem}" Padding="10,8">
+                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="ComboBoxItem:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+    </Style>
+
+    <Style Selector="ComboBoxItem:selected /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
     </Style>
 
     <!-- ===== Listas ===== -->
@@ -210,20 +435,40 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
+    <!-- Item de lista transparente com hover/selected do design (sem os visuais do Fluent). -->
     <Style Selector="ListBoxItem">
         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="Padding" Value="10,6" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RaioItem}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="fundo" Background="Transparent" CornerRadius="{DynamicResource RaioItem}" Padding="10,6">
+                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="ListBoxItem:pointerover /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushHover}" />
+    </Style>
+
+    <Style Selector="ListBoxItem:selected /template/ Border#fundo">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
     </Style>
 
     <!-- ===== Barra de progresso (metas) ===== -->
+    <!-- Template Fluent já usa TemplateBinding para Foreground/Background/CornerRadius;
+         os setters abaixo bastam (track BrushTrack, indicator BrushAccent, raio 3, altura 8). -->
     <Style Selector="ProgressBar">
         <Setter Property="Height" Value="8" />
         <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
         <Setter Property="Background" Value="{DynamicResource BrushTrack}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="{DynamicResource RaioMinimo}" />
+        <Setter Property="MinHeight" Value="8" />
     </Style>
 
     <!-- ===== CheckBox ===== -->
@@ -233,16 +478,14 @@
         <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
     </Style>
 
-    <!-- ===== DatePicker (equivalente ao SeletorData) ===== -->
-    <Style Selector="DatePicker">
+    <!-- ===== Calendário (SeletorData) ===== -->
+    <!-- O Calendar Fluent acompanha o RequestedThemeVariant; aqui apenas garantimos tipografia
+         e cor de texto coerentes com a paleta. Os dias de hoje/selecionados usam o accent. -->
+    <Style Selector="Calendar">
         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
         <Setter Property="FontFamily" Value="{DynamicResource FontePrincipal}" />
         <Setter Property="FontSize" Value="{DynamicResource FonteNormal}" />
-        <Setter Property="Background" Value="{DynamicResource BrushFieldBg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFieldBorder}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RaioControle}" />
-        <Setter Property="Padding" Value="10,8" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
     </Style>
 
 </Styles>

@@ -44,7 +44,7 @@ public partial class TransacoesView : UserControl, IViewAtualizavel
 
     private void AoMudarBusca(object? sender, TextChangedEventArgs e) => AplicarFiltros();
 
-    private void AoMudarData(object? sender, DatePickerSelectedValueChangedEventArgs e) => AplicarFiltros();
+    private void AoMudarData(object? sender, EventArgs e) => AplicarFiltros();
 
     private TipoTransacao? TipoSelecionado => (ComboTipo.SelectedItem as string) switch
     {
@@ -66,8 +66,8 @@ public partial class TransacoesView : UserControl, IViewAtualizavel
             CampoBusca.Text ?? "",
             TipoSelecionado,
             CategoriaSelecionada,
-            DataInicio.SelectedDate is null ? null : DateOnly.FromDateTime(DataInicio.SelectedDate.Value.DateTime),
-            DataFim.SelectedDate is null ? null : DateOnly.FromDateTime(DataFim.SelectedDate.Value.DateTime));
+            DataInicio.DataSelecionada is null ? null : DateOnly.FromDateTime(DataInicio.DataSelecionada.Value),
+            DataFim.DataSelecionada is null ? null : DateOnly.FromDateTime(DataFim.DataSelecionada.Value));
 
         _resultado = _servicos.Transacoes.ListarPorFiltro(filtro);
 
@@ -91,8 +91,8 @@ public partial class TransacoesView : UserControl, IViewAtualizavel
         CampoBusca.Text = "";
         ComboTipo.SelectedIndex = 0;
         ComboCategoria.SelectedIndex = 0;
-        DataInicio.SelectedDate = null;
-        DataFim.SelectedDate = null;
+        DataInicio.DataSelecionada = null;
+        DataFim.DataSelecionada = null;
         AplicarFiltros();
     }
 

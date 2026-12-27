@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:SlinkyFinance.Avalonia"
         x:Class="SlinkyFinance.Avalonia.Dialogos.TransacaoDialog"
         Title="Nova transação"
         Width="520"
@@ -31,7 +32,7 @@
         <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarValorAoSair" />
 
         <TextBlock Text="Data" Classes="rotulo-form" Margin="0,14,0,4" />
-        <DatePicker x:Name="CampoData" AutomationProperties.Name="Data da transação" />
+        <v:SeletorData x:Name="CampoData" AutomationProperties.Name="Data da transação" />
 
         <TextBlock Text="Categoria" Classes="rotulo-form" Margin="0,14,0,4" />
         <ComboBox x:Name="ComboCategoria" SelectionChanged="AoMudarCategoria" />

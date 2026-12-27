@@ -28,7 +28,7 @@ public partial class TransferenciaDialog : Window
             .FirstOrDefault(c => c.Id == Database.CarteiraBancoId);
         ComboDestino.SelectedItem = ((List<Carteira>)ComboDestino.ItemsSource)
             .FirstOrDefault(c => c.Id == Database.CarteiraDinheiroFisicoId);
-        CampoData.SelectedDate = DateTime.Today;
+        CampoData.DataSelecionada = DateTime.Today;
     }
 
     private void ValidarDigitoValor(object? sender, TextInputEventArgs e) => MascaraValor.ValidarDigito(sender, e);
@@ -54,7 +54,7 @@ public partial class TransferenciaDialog : Window
                 return;
             }
 
-            if (CampoData.SelectedDate is null)
+            if (CampoData.DataSelecionada is null)
             {
                 MostrarErro("Selecione uma data");
                 return;
@@ -64,7 +64,7 @@ public partial class TransferenciaDialog : Window
                 origem.Id,
                 destino.Id,
                 ValorMonetario.ParseCentavos(CampoValor.Text ?? ""),
-                DateOnly.FromDateTime(CampoData.SelectedDate.Value.DateTime),
+                DateOnly.FromDateTime(CampoData.DataSelecionada.Value),
                 CampoComentario.Text ?? "");
 
             Close(true);

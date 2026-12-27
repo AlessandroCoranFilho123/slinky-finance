@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:SlinkyFinance.Avalonia"
         x:Class="SlinkyFinance.Avalonia.Dialogos.EmprestimoDialog"
         Title="Novo empréstimo"
         Width="480"
@@ -33,7 +34,7 @@
         <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
 
         <TextBlock Text="Previsão de retorno" Classes="rotulo-form" Margin="0,14,0,4" />
-        <DatePicker x:Name="CampoData" AutomationProperties.Name="Data do empréstimo" />
+        <v:SeletorData x:Name="CampoData" AutomationProperties.Name="Data do empréstimo" />
 
         <!-- D-30: empréstimo como anotação pura, sem segunda movimentação na carteira -->
         <CheckBox x:Name="CheckSomenteAnotacao"

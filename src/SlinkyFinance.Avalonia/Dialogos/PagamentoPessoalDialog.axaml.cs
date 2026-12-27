@@ -38,7 +38,7 @@ public partial class PagamentoPessoalDialog : Window
 
         if (pagamento is null)
         {
-            CampoVencimento.SelectedDate = DateTime.Today.AddMonths(1);
+            CampoVencimento.DataSelecionada = DateTime.Today.AddMonths(1);
             CheckAtivo.IsChecked = true;
             CheckRegistrar.IsChecked = true;
             return;
@@ -48,7 +48,7 @@ public partial class PagamentoPessoalDialog : Window
         Title = "Detalhes do compromisso";
         CampoNome.Text = pagamento.Nome;
         CampoValor.Text = (pagamento.ValorCentavos / 100m).ToString("N2", Formatacao.CulturaBr);
-        CampoVencimento.SelectedDate = pagamento.ProximoVencimento.ToDateTime(TimeOnly.MinValue);
+        CampoVencimento.DataSelecionada = pagamento.ProximoVencimento.ToDateTime(TimeOnly.MinValue);
         CampoComentario.Text = pagamento.Comentario;
         CheckAtivo.IsChecked = pagamento.Ativo;
         BotaoSalvar.Content = "Atualizar";
@@ -70,7 +70,7 @@ public partial class PagamentoPessoalDialog : Window
         MostrarErro(null);
         try
         {
-            if (CampoVencimento.SelectedDate is null)
+            if (CampoVencimento.DataSelecionada is null)
             {
                 MostrarErro("Selecione a data do próximo vencimento");
                 return;
@@ -80,7 +80,7 @@ public partial class PagamentoPessoalDialog : Window
                 _emEdicao?.Id,
                 CampoNome.Text ?? "",
                 ValorMonetario.ParseCentavos(CampoValor.Text ?? ""),
-                DateOnly.FromDateTime(CampoVencimento.SelectedDate.Value.DateTime),
+                DateOnly.FromDateTime(CampoVencimento.DataSelecionada.Value),
                 CheckAtivo.IsChecked == true,
                 CampoComentario.Text ?? "");
 

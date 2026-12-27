@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:SlinkyFinance.Avalonia"
         x:Class="SlinkyFinance.Avalonia.Dialogos.PagamentoPessoalDialog"
         Title="Novo compromisso (A pagar)"
         Width="480"
@@ -26,7 +27,7 @@
         <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
 
         <TextBlock Text="Próximo vencimento" Classes="rotulo-form" Margin="0,14,0,4" />
-        <DatePicker x:Name="CampoVencimento" AutomationProperties.Name="Próximo vencimento" />
+        <v:SeletorData x:Name="CampoVencimento" AutomationProperties.Name="Próximo vencimento" />
 
         <TextBlock Text="Comentário (opcional)" Classes="rotulo-form" Margin="0,14,0,4" />
         <TextBox x:Name="CampoComentario" />

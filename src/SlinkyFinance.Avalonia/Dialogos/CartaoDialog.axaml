@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:SlinkyFinance.Avalonia"
         x:Class="SlinkyFinance.Avalonia.Dialogos.CartaoDialog"
         Title="Nova compra no cartão"
         Width="480"
@@ -35,7 +36,7 @@
         <TextBox x:Name="CampoPagas" />
 
         <TextBlock Text="Vencimento da próxima parcela" Classes="rotulo-form" Margin="0,14,0,4" />
-        <DatePicker x:Name="CampoVencimento" AutomationProperties.Name="Vencimento da próxima parcela" />
+        <v:SeletorData x:Name="CampoVencimento" AutomationProperties.Name="Vencimento da próxima parcela" />
 
         <TextBlock Text="Carteira" Classes="rotulo-form" Margin="0,14,0,4" />
         <ComboBox x:Name="ComboCarteira" ItemTemplate="{StaticResource TemplateNome}" />

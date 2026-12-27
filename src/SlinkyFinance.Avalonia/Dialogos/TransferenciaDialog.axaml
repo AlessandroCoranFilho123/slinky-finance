@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:SlinkyFinance.Avalonia"
         x:Class="SlinkyFinance.Avalonia.Dialogos.TransferenciaDialog"
         Title="Transferir entre carteiras"
         Width="500"
@@ -34,7 +35,7 @@
         <TextBox x:Name="CampoValor" TextInput="ValidarDigitoValor" LostFocus="FormatarAoSair" />
 
         <TextBlock Text="Data" Classes="rotulo-form" Margin="0,14,0,4" />
-        <DatePicker x:Name="CampoData" AutomationProperties.Name="Data da transferência" />
+        <v:SeletorData x:Name="CampoData" AutomationProperties.Name="Data da transferência" />
 
         <TextBlock Text="Comentário" Classes="rotulo-form" Margin="0,14,0,4" />
         <TextBox x:Name="CampoComentario" Height="58" TextWrapping="Wrap" VerticalContentAlignment="Top" />
