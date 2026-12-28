@@ -1,7 +1,7 @@
 {
   "name": "Slinky Finance",
   "short_name": "Slinky Finance",
-  "description": "Finanças pessoais para Windows e Linux (em preparação) com dados 100% locais.",
+  "description": "Finanças pessoais para Windows e Linux com dados 100% locais.",
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
