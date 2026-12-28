@@ -26,20 +26,26 @@ git pull --ff-only origin main | Write-Host
 
 Passo "Bump de versão para $Versao"
 $csproj = "$raiz\src\SlinkyFinance\SlinkyFinance.csproj"
+$csprojAvalonia = "$raiz\src\SlinkyFinance.Avalonia\SlinkyFinance.Avalonia.csproj"
 $iss = "$raiz\setup\SlinkyFinance.iss"
-(Get-Content $csproj -Raw) -replace '<Version>[^<]+</Version>', "<Version>$Versao</Version>" |
-    Set-Content $csproj -NoNewline
-(Get-Content $iss -Raw) -replace '#define VersaoApp "[^"]+"', "#define VersaoApp `"$Versao`"" |
-    Set-Content $iss -NoNewline
+function Definir-Versao($caminho) {
+    $conteudo = [System.IO.File]::ReadAllText($caminho)
+    $novo = $conteudo -replace '<Version>[^<]+</Version>', "<Version>$Versao</Version>"
+    [System.IO.File]::WriteAllText($caminho, $novo, (New-Object System.Text.UTF8Encoding($false)))
+}
+Definir-Versao $csproj
+Definir-Versao $csprojAvalonia
+$issTexto = [System.IO.File]::ReadAllText($iss) -replace '#define VersaoApp "[^"]+"', "#define VersaoApp `"$Versao`""
+[System.IO.File]::WriteAllText($iss, $issTexto, (New-Object System.Text.UTF8Encoding($false)))
 $manifest = "$raiz\src\SlinkyFinance\app.manifest"
 # apenas o assemblyIdentity: o -replace troca TODAS as ocorrências e o
 # manifest tem version="1.0" na declaração XML e no manifestVersion — trocar
 # esses quebra o manifest e o exe não inicia (bug da 3.4.5)
 $versaoManifest = '${1}' + $Versao + '.0${2}'
-(Get-Content $manifest -Raw) -replace '(<assemblyIdentity[^>]*version=")[0-9.]+(")', $versaoManifest |
-    Set-Content $manifest -NoNewline
-git add $csproj $iss $manifest
-if (git status --porcelain -- $csproj $iss $manifest) {
+$manifestTexto = [System.IO.File]::ReadAllText($manifest) -replace '(<assemblyIdentity[^>]*version=")[0-9.]+(")', $versaoManifest
+[System.IO.File]::WriteAllText($manifest, $manifestTexto, (New-Object System.Text.UTF8Encoding($false)))
+git add $csproj $csprojAvalonia $iss $manifest
+if (git status --porcelain -- $csproj $csprojAvalonia $iss $manifest) {
     git commit -m "Bump version to $Versao"
 } else {
     Write-Host "versão já está em $Versao (nada a commitar)"
