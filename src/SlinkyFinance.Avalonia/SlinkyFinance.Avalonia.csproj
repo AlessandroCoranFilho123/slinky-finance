@@ -10,7 +10,7 @@
     <RootNamespace>SlinkyFinance.Avalonia</RootNamespace>
     <!-- Convenção Slinky: executável final SlinkyFinance (Linux) / SlinkyFinance.exe (Windows) -->
     <AssemblyName>SlinkyFinance</AssemblyName>
-    <Version>3.8.0</Version>
+    <Version>3.8.1</Version>
     <Authors>Alessandro Coran Filho</Authors>
     <AssemblyTitle>Slinky Finance</AssemblyTitle>
     <Product>Slinky Finance</Product>

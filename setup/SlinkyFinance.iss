@@ -2,7 +2,7 @@
 ; Requisito: Inno Setup 6 (ISCC). Build: ISCC setup\SlinkyFinance.iss (a partir da raiz)
 
 #define NomeApp "Slinky Finance"
-#define VersaoApp "3.8.0"
+#define VersaoApp "3.8.1"
 
 [Setup]
 ; ATENÇÃO: AppId NÃO é um GUID válido e NÃO é um erro — é um identificador
