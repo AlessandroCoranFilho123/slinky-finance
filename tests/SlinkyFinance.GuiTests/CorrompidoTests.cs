@@ -28,7 +28,7 @@ public class CorrompidoTests
         File.WriteAllBytes(caminhoBanco, new byte[] { 0xDE, 0xAD, 0xBE, 0xEF, 0x00, 0x01 });
 
         // Capturas vão para %TEMP% por padrão (não sujam o repositório). Para gerar as
-        // imagens de docs/auditoria/imagens, defina SLINKYFINANCE_CAPTURAS_DIR.
+        // imagens de docs/imagens, defina SLINKYFINANCE_CAPTURAS_DIR.
         var pastaCapturas = Environment.GetEnvironmentVariable("SLINKYFINANCE_CAPTURAS_DIR")
             ?? Path.Combine(Path.GetTempPath(), "slinkyfinance-capturas");
         Directory.CreateDirectory(pastaCapturas);

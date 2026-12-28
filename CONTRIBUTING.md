@@ -36,8 +36,8 @@ dotnet test tests/SlinkyFinance.GuiTests --filter "Category!=GuiExcluidoCI"
   `src/SlinkyFinance.Avalonia/App.axaml` (Avalonia) (D-21): não introduza
   `CornerRadius`/`FontSize`/`FontFamily` literais em `.xaml`/`.axaml`.
 - Ligação à UI Avalonia: `AvaloniaUseCompiledBindingsByDefault=false` e `AVLN3001`
-  suprimido — decisão registrada em `docs/MIGRACAO_AVALONIA.md`.
-- Toda correção de bug deve vir com um teste que a cubra (o mapa está em `docs/REGRESSAO.md`).
+  suprimido — decisão D-Av5 registrada em `docs/DECISOES_PRODUTO.MD`.
+- Toda correção de bug deve vir com um teste que a cubra (o mapa está em `docs/REGRESSAO.MD`).
 - Arquivos de código são UTF-8 estrito.
 
 ## Commits
@@ -48,7 +48,7 @@ dotnet test tests/SlinkyFinance.GuiTests --filter "Category!=GuiExcluidoCI"
 ## Publicação
 
 O fluxo completo WPF (bump de versão, testes, instalador, release e verificação) está em
-`setup/Publicar.ps1` e documentado em `docs/ARQUITETURA.md`. A variante Avalonia publica
+`setup/Publicar.ps1` e documentado em `docs/ARQUITETURA.MD`. A variante Avalonia publica
 com `dotnet publish src/SlinkyFinance.Avalonia -c Release -r win-x64 --self-contained false`
 e `-r linux-x64`; o empacotamento e a atualização automática Linux ainda estão pendentes
-(ver `docs/MIGRACAO_AVALONIA.md`).
+(ver `docs/PENDENCIAS.MD`).

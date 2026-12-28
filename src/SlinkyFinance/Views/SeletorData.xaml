@@ -18,7 +18,7 @@
                StaysOpen="False"
                PopupAnimation="Fade">
             <!-- Sem DropShadowEffect: Effect num contêiner com texto desliga o
-                 ClearType e deixa o conteúdo embaçado (docs/REGRESSAO.md §12) -->
+                 ClearType e deixa o conteúdo embaçado (docs/REGRESSAO.MD §12) -->
             <Border Background="{DynamicResource BrushCard}"
                     BorderBrush="{DynamicResource BrushCardBorder}"
                     BorderThickness="1"

@@ -42,7 +42,7 @@ public class CapturaTests : IDisposable
         Directory.CreateDirectory(_dirTemp);
         _caminhoBanco = Path.Combine(_dirTemp, "captura.db");
         // Capturas vão para %TEMP% por padrão (não sujam o repositório). Para gerar as
-        // imagens de docs/auditoria/imagens, defina SLINKYFINANCE_CAPTURAS_DIR com o caminho alvo.
+        // imagens de docs/imagens, defina SLINKYFINANCE_CAPTURAS_DIR com o caminho alvo.
         _pastaCapturas = Environment.GetEnvironmentVariable("SLINKYFINANCE_CAPTURAS_DIR")
             ?? Path.Combine(Path.GetTempPath(), "slinkyfinance-capturas");
         Directory.CreateDirectory(_pastaCapturas);

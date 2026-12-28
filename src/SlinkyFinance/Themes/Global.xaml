@@ -58,7 +58,7 @@
     <!-- SEM DropShadowEffect: Effect num contêiner rasteriza todo o subtree e
          desliga o ClearType — o texto dentro do cartão ficava embaçado (efeito
          de "borrão" visível sobretudo no tema escuro). A separação do cartão
-         sobre o fundo vem do fundo + borda. Ver docs/REGRESSAO.md §12. -->
+         sobre o fundo vem do fundo + borda. Ver docs/REGRESSAO.MD §12. -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource BrushCard}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BrushCardBorder}" />

@@ -7,7 +7,7 @@ namespace SlinkyFinance.Tests;
 
 /// <summary>
 /// Testes da auditoria externa estática (SF-001…SF-037), conforme
-/// 14_TEST_PLAN_FOR_GLM.md e decisões em DECISOES_PRODUTO.md.
+/// 14_TEST_PLAN_FOR_GLM.MD e decisões em DECISOES_PRODUTO.MD.
 /// </summary>
 public class AuditoriaExternaTests : IDisposable
 {

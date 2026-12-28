@@ -63,7 +63,7 @@ public class ConsistenciaProjetoTests
     public void Fontes_SaoUtf8Estrito(string caminhoRelativo)
     {
         // Um único byte inválido derruba o arquivo inteiro para o codepage
-        // ANSI no compilador (ver ARQUITETURA.md > Codificação de fontes).
+        // ANSI no compilador (ver ARQUITETURA.MD > Codificação de fontes).
         var estrito = new UTF8Encoding(false, throwOnInvalidBytes: true);
         var bytes = File.ReadAllBytes(Path.Combine(Raiz, caminhoRelativo));
         var excecao = Record.Exception(() => estrito.GetString(bytes));
@@ -99,7 +99,7 @@ public class ConsistenciaProjetoTests
     [Fact]
     public void XamlSemEffectEmConteiner()
     {
-        // Ver docs/REGRESSAO.md §12. Um Effect em qualquer contêiner que
+        // Ver docs/REGRESSAO.MD §12. Um Effect em qualquer contêiner que
         // contenha texto desliga o ClearType e deixa a UI embaçada.
         var raiz = EncontrarRaiz();
         var ofensores = new List<string>();

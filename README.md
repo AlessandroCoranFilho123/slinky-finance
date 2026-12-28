@@ -2,7 +2,7 @@
 
 Slinky Finance é um aplicativo desktop de controle financeiro pessoal para Windows e Linux (em preparação): transações, carteiras, metas, compras parceladas no cartão e empréstimos — com busca textual, filtros, exportação e tema claro/escuro.
 
-A versão 3.x é uma **reescrita completa em C# / .NET 10**: a UI WPF é a referência Windows e a UI Avalonia é a variante multiplataforma (Windows/Linux) em migração. A versão anterior era JavaFX e foi substituída por um aplicativo nativo mais leve: sem JVM, inicialização praticamente instantânea e distribuição em um único executável. O estado da migração e as limitações Linux estão em [docs/MIGRACAO_AVALONIA.md](docs/MIGRACAO_AVALONIA.md).
+A versão 3.x é uma **reescrita completa em C# / .NET 10**: a UI WPF é a referência Windows e a UI Avalonia é a variante multiplataforma (Windows/Linux, com o Linux em preparação). A versão anterior era JavaFX e foi substituída por um aplicativo nativo mais leve: sem JVM, inicialização praticamente instantânea e distribuição em um único executável. O estado atual está em [docs/ARQUITETURA.MD](docs/ARQUITETURA.MD); as pendências ativas, incluindo a validação em Linux, estão em [docs/PENDENCIAS.MD](docs/PENDENCIAS.MD); o histórico da migração está em [docs/auditorias/MIGRACAO_AVALONIA.MD](docs/auditorias/MIGRACAO_AVALONIA.MD).
 
 ## Funcionalidades
 
@@ -50,7 +50,7 @@ Preferências de tema (`settings.json`) ficam em `%APPDATA%\SlinkyFinance` no Wi
 
 ## Segurança
 
-O banco é um arquivo local protegido pelas permissões do usuário no sistema operacional. A camada de banco usa `PRAGMA foreign_keys`, WAL, `secure_delete` e consultas parametrizadas. Detalhes e próximos passos em [docs/SECURITY.md](docs/SECURITY.md).
+O banco é um arquivo local protegido pelas permissões do usuário no sistema operacional. A camada de banco usa `PRAGMA foreign_keys`, WAL, `secure_delete` e consultas parametrizadas. Detalhes em [docs/SECURITY.MD](docs/SECURITY.MD); pendências de segurança em [docs/PENDENCIAS.MD](docs/PENDENCIAS.MD).
 
 ## Desenvolvimento
 
@@ -63,8 +63,8 @@ dotnet run --project src/SlinkyFinance
 # rodar a UI Avalonia (Windows/Linux)
 dotnet run --project src/SlinkyFinance.Avalonia
 
-# testes: 340 Core + 9 headless Avalonia + 22 casos GUI WPF (20 no filtro do CI)
-# mapa "classe de bug → teste" em docs/REGRESSAO.md
+# testes: 342 Core + 11 headless Avalonia + 22 casos GUI WPF (20 no filtro do CI)
+# mapa "classe de bug → teste" em docs/REGRESSAO.MD
 dotnet test tests/SlinkyFinance.Tests -c Release
 dotnet test tests/SlinkyFinance.Avalonia.Tests -c Release
 dotnet test tests/SlinkyFinance.GuiTests -c Release
@@ -84,7 +84,7 @@ O `publish/linux-x64` inclui `libe_sqlite3.so`; o `publish/win-x64` inclui `Slin
 Para publicar uma versão completa (bump, testes, push e release no GitHub com
 o instalador e os hashes — o app se auto-atualiza a partir da release), use
 `powershell -File setup/Publicar.ps1 -Versao X.Y.Z` (fluxo WPF/Inno Setup); detalhes em
-`docs/ARQUITETURA.md` (Publicação). Empacotamento e atualização automática Linux estão pendentes.
+`docs/ARQUITETURA.MD` (Publicação). Empacotamento e atualização automática Linux estão pendentes.
 
 Para apontar o aplicativo para outro banco durante o desenvolvimento:
 
@@ -114,7 +114,7 @@ src/SlinkyFinance.Avalonia/   UI Avalonia multiplataforma (net10.0)
 tests/SlinkyFinance.Tests/           Core (negócio, dados, exportação, caminhos)
 tests/SlinkyFinance.Avalonia.Tests/  UI Avalonia headless
 tests/SlinkyFinance.GuiTests/        UI WPF via UIA/FlaUI (Windows)
-docs/                                arquitetura, migração e segurança
+docs/                                arquitetura, decisões, pendências, segurança e histórico de auditorias
 ```
 
 ## Tecnologias
@@ -126,7 +126,7 @@ docs/                                arquitetura, migração e segurança
 
 ## Status do projeto
 
-Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcionalidades da 2.x, com correções de bugs de parsing monetário, atomicidade transacional nas operações compostas e interface redesenhada (temas claro/escuro, calendário para datas). Incorpora a triagem integral de uma auditoria externa estática (37 achados - `docs/auditoria/TRIAGEM_EXTERNA.md`), rodadas de auditoria internas (ver `docs/auditoria/`) e a reconciliação de 11/12/2026 (`docs/auditoria-2026-12/`), que fechou as correções pendentes (integridade transação↔origem, FKs no banco, atualização por instalador segura). A migração para Avalonia está registrada em [docs/MIGRACAO_AVALONIA.md](docs/MIGRACAO_AVALONIA.md); **a execução gráfica em Linux real ainda não foi validada** e o Linux não deve ser anunciado como suporte completo até essa validação. Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para as decisões de design e [docs/PORTABILIDADE_LINUX.md](docs/PORTABILIDADE_LINUX.md) para a auditoria histórica e pendências.
+Projeto acadêmico em evolução. A versão 3.x cobre o mesmo conjunto de funcionalidades da 2.x, com correções de bugs de parsing monetário, atomicidade transacional nas operações compostas e interface redesenhada (temas claro/escuro, calendário para datas). Incorpora a triagem integral de uma auditoria externa estática (37 achados - `docs/auditorias/AUDITORIA_INTERNA/TRIAGEM_EXTERNA.MD`), rodadas de auditoria internas (ver `docs/auditorias/AUDITORIA_INTERNA/`) e a reconciliação de 11/12/2026 (`docs/auditorias/AUDITORIA_2026_12/`), que fechou as correções pendentes (integridade transação↔origem, FKs no banco, atualização por instalador segura). A migração para Avalonia está registrada em [docs/auditorias/MIGRACAO_AVALONIA.MD](docs/auditorias/MIGRACAO_AVALONIA.MD); **a execução gráfica em Linux real ainda não foi validada** e o Linux não deve ser anunciado como suporte completo até essa validação. Veja [docs/ARQUITETURA.MD](docs/ARQUITETURA.MD) para a arquitetura atual, [docs/PENDENCIAS.MD](docs/PENDENCIAS.MD) para as pendências ativas e [docs/auditorias/PORTABILIDADE_LINUX.MD](docs/auditorias/PORTABILIDADE_LINUX.MD) para a auditoria histórica.
 
 ## Backup automático
 
@@ -134,13 +134,13 @@ A cada dia de uso o aplicativo gera um snapshot do banco em `PastaDados/backups`
 
 ## Capturas de tela
 
-Capturas atuais geradas pela suíte `CapturaTests` (temas escuro e claro; conjunto completo em `docs/auditoria/imagens/`):
+Capturas atuais geradas pela suíte `CapturaTests` (temas escuro e claro; conjunto completo em `docs/imagens/`):
 
 <p align="center">
-  <img src="docs/auditoria/imagens/01-dashboard-escuro.png" width="820" alt="Início">
-  <img src="docs/auditoria/imagens/02-transacoes-escuro.png" width="820" alt="Transações">
+  <img src="docs/imagens/01-dashboard-escuro.png" width="820" alt="Início">
+  <img src="docs/imagens/02-transacoes-escuro.png" width="820" alt="Transações">
 </p>
 <p align="center">
-  <img src="docs/auditoria/imagens/06-dialogo-nova-transacao-escuro.png" width="420" alt="Nova transação">
-  <img src="docs/auditoria/imagens/08-dialogo-nova-meta-escuro.png" width="420" alt="Nova meta">
+  <img src="docs/imagens/06-dialogo-nova-transacao-escuro.png" width="420" alt="Nova transação">
+  <img src="docs/imagens/08-dialogo-nova-meta-escuro.png" width="420" alt="Nova meta">
 </p>

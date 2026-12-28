@@ -6,7 +6,7 @@
          Elevação = degraus de luminosidade (Bg < Sidebar < Card), nunca sombra
          (D-20). Sem gradiente. Todos os pares texto/fundo ≥ 4,5:1 e controles
          ≥ 3:1 (ContrasteTests).
-         Fonte da paleta: docs/auditoria/DECISOES_PRODUTO.md (D-21) — mesma
+         Fonte da paleta: docs/DECISOES_PRODUTO.MD (D-21) — mesma
          paleta do mockup "Slinky Finance — UI escura" aprovado pelo usuário. -->
     <Color x:Key="ColorAccent">#3B6FD4</Color>
 

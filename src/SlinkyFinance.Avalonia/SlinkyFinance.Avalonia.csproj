@@ -22,7 +22,7 @@
         Bindings por reflexão (como no WPF): a UI usa DataTemplates cujos itens têm tipo
         definido em tempo de execução (Linhas de lista) e contextos dinâmicos, que o
         compiled binding do Avalonia 12 (ligado por padrão) não resolve em compilação.
-        Decisão documentada em docs/MIGRACAO_AVALONIA.md.
+        Decisão documentada em docs/auditorias/MIGRACAO_AVALONIA.MD.
     -->
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <!--
@@ -30,7 +30,7 @@
         para esta arquitetura. A UI usa XAML compilado (InitializeComponent) e constrói
         views/diálogos por injeção de dependência ( construtor com Servicos), nunca pelo
         loader de XAML em runtime (que exigiria construtor público sem parâmetros).
-        Suprimir evita avisos sem esconder problema real. Ver docs/MIGRACAO_AVALONIA.md.
+        Suprimir evita avisos sem esconder problema real. Ver docs/auditorias/MIGRACAO_AVALONIA.MD.
     -->
     <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
