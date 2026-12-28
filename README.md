@@ -63,7 +63,7 @@ dotnet run --project src/SlinkyFinance
 # rodar a UI Avalonia (Windows/Linux)
 dotnet run --project src/SlinkyFinance.Avalonia
 
-# testes: 342 Core + 11 headless Avalonia + 22 casos GUI WPF (20 no filtro do CI)
+# testes: 343 Core + 11 headless Avalonia + 22 casos GUI WPF (20 no filtro do CI)
 # mapa "classe de bug → teste" em docs/REGRESSAO.MD
 dotnet test tests/SlinkyFinance.Tests -c Release
 dotnet test tests/SlinkyFinance.Avalonia.Tests -c Release

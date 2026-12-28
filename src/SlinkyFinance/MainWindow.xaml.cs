@@ -49,7 +49,10 @@ public partial class MainWindow : Window
     /// publicado, oferece baixar e atualizar automaticamente.</summary>
     private async void VerificarAtualizacaoSeNecessario()
     {
-        if (!Services.AtualizacaoService.DeveVerificarHoje())
+        // banco isolado por variável de ambiente = execução de teste/automação:
+        // não abre rede nem mostra diálogo modal que desabilitaria a janela.
+        if (Environment.GetEnvironmentVariable("SLINKYFINANCE_DB_PATH") is not null
+            || !Services.AtualizacaoService.DeveVerificarHoje())
         {
             return;
         }

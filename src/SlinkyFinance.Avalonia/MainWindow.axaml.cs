@@ -113,7 +113,10 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (!AtualizacaoService.DeveVerificarHoje())
+            // banco isolado por variável de ambiente = execução de teste/automação:
+            // não abre rede nem mostra diálogo de atualização.
+            if (Environment.GetEnvironmentVariable("SLINKYFINANCE_DB_PATH") is not null
+                || !AtualizacaoService.DeveVerificarHoje())
             {
                 return;
             }

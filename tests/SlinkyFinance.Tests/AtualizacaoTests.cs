@@ -149,6 +149,15 @@ public class AtualizacaoTests : IDisposable
     }
 
     [Fact]
+    public void VersaoAtual_VemDoExecutavel_NaoDaBibliotecaCore()
+    {
+        var entrada = System.Reflection.Assembly.GetEntryAssembly();
+        Assert.NotNull(entrada);
+        Assert.Equal(entrada!.GetName().Version, AtualizacaoService.VersaoAtual);
+        Assert.NotEqual(typeof(AtualizacaoService).Assembly.GetName().Version, AtualizacaoService.VersaoAtual);
+    }
+
+    [Fact]
     public void VerificacaoDiaria_ControleEmDisco_RespeitaMarcacao()
     {
         string controle = Path.Combine(_dirTemp, "atualizacao.json");

@@ -35,7 +35,14 @@ public static class AtualizacaoService
     internal static string CaminhoControle { get; set; } =
         Path.Combine(Database.PastaConfig, "atualizacao.json");
 
-    public static Version VersaoAtual => typeof(AtualizacaoService).Assembly.GetName().Version ?? new Version(0, 0, 0);
+    /// <summary>
+    /// Versão do aplicativo em execução (assembly de entrada), não a da biblioteca
+    /// Core — que não recebe o Version do csproj do app e ficaria em 1.0.0.0,
+    /// fazendo a checagem diária "encontrar" a própria release instalada.
+    /// </summary>
+    public static Version VersaoAtual =>
+        (Assembly.GetEntryAssembly() ?? typeof(AtualizacaoService).Assembly).GetName().Version
+        ?? new Version(0, 0, 0);
 
     public static bool EhMaisNova(string tag, Version atual)
     {

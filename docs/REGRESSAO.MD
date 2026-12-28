@@ -8,7 +8,7 @@ porque o teste correspondente foi removido, enfraquecido ou ignorado.
 Executar as suítes:
 
 ```bash
-dotnet test tests/SlinkyFinance.Tests           # 342 testes do Core (net10.0, ~35 s)
+dotnet test tests/SlinkyFinance.Tests           # 343 testes do Core (net10.0, ~35 s)
 dotnet test tests/SlinkyFinance.Avalonia.Tests  # 11 testes headless da UI Avalonia (net10.0, ~1 s)
 dotnet test tests/SlinkyFinance.GuiTests        # 22 casos GUI WPF (sessão interativa; 20 no CI)
 ```
@@ -369,6 +369,24 @@ desktop e roda também no job Linux do CI.
   `AguardarPartidaInstaladorAsync`, limpeza da pasta de staging,
   `VerificarIntegridade` (SHA-256), `ExtrairHashSetup`, marcação diária.
 
+## 20. Checagem de atualização comparava com a versão da biblioteca Core (1.0.0.0)
+
+- **Sintoma**: o app na versão atual oferecia atualizar para a própria release
+  ("atual: 1.0.0"); no CI, com `atualizacao.json` ausente no runner limpo, o
+  diálogo modal de atualização desabilitava a janela principal e a navegação
+  UIA falhava com `ElementNotEnabledException` (`0x80040200`).
+- **Causa raiz**: `AtualizacaoService.VersaoAtual` lia o assembly de
+  `SlinkyFinance.Core` (sem `<Version>` no csproj, ficava em `1.0.0.0`) em vez
+  do assembly do executável (que recebe a versão do app, ex.: `3.8.0.0`).
+- **Guardas**: `AtualizacaoTests.VersaoAtual_VemDoExecutavel_NaoDaBibliotecaCore`;
+  a checagem diária é ignorada quando `SLINKYFINANCE_DB_PATH` está definido
+  (execução isolada de teste/automação) nos dois frontends; `UiA.Invocar`
+  aguarda o controle ficar habilitado e repete em `ELEMENTNOTENABLED`.
+- **Reprodução manual**: apagar `%APPDATA%\SlinkyFinance\atualizacao.json` e
+  abrir o app na versão mais recente — antes aparecia o diálogo de atualização
+  apontando "atual: 1.0.0"; agora só há checagem (marca o arquivo) e nenhuma
+  oferta de atualização quando a release é a mesma.
+
 ---
 
 ## Exclusões do CI (e por quê)
@@ -376,7 +394,7 @@ desktop e roda também no job Linux do CI.
 | Exclusão (ci.yml) | Motivo |
 |---|---|
 | `--filter "Category!=GuiExcluidoCI"` | filtro por trait `GuiExcluidoCI` nos 2 testes sensíveis ao ambiente: `Navegacao_AlcancarTodasAsVisoes` (foco/runner) e `DataTransacoesTests.SeletoresDeData_Existem_E_CalendarioAbre` (seed via 2ª conexão invisível por WAL). (SF-058) |
-| `CapturaTests` (3 testes) | roda no CI; capturas + assertions de pixel; flake ocasional de navegação no runner — se falhar, reexecutar antes de investigar |
+| `CapturaTests` (3 testes) | roda no CI; capturas + assertions de pixel; navegação via UIA com retry, processo encerrado/aguardado entre testes e app de teste sem checagem de atualização (ver § 20) |
 
 ## Como adicionar uma nova guarda
 
