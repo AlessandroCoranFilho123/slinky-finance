@@ -41,26 +41,45 @@ public class CorrompidoTests
         psi.EnvironmentVariables["SLINKYFINANCE_DB_PATH"] = caminhoBanco;
         using var processo = Process.Start(psi)!;
         using var automacao = new UIA3Automation();
-
-        var caixa = Retry.WhileNull(() => Application.Attach(processo)
-                .GetAllTopLevelWindows(automacao)
-                .FirstOrDefault(w => w.Properties.Name.ValueOrDefault == "Slinky Finance"),
-            TimeSpan.FromSeconds(20), ignoreException: true).Result
-            ?? throw new InvalidOperationException("mensagem de erro não apareceu");
-
-        // o diálogo deve ser o de FALHA DE INICIALIZAÇÃO, não o de instância única
-        var textos = string.Join(" ", caixa
-            .FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text))
-            .Select(t => t.Name));
-        Assert.Contains("Falha ao iniciar", textos);
-
-        using (var bitmap = caixa.Capture())
+        try
         {
-            bitmap.Save(Path.Combine(pastaCapturas, "20-erro-banco-corrompido.png"), ImageFormat.Png);
-        }
+            var caixa = Retry.WhileNull(() => Application.Attach(processo)
+                    .GetAllTopLevelWindows(automacao)
+                    .FirstOrDefault(w => w.Properties.Name.ValueOrDefault == "Slinky Finance"),
+                TimeSpan.FromSeconds(20), ignoreException: true).Result
+                ?? throw new InvalidOperationException("mensagem de erro não apareceu");
 
-        caixa.FindFirstDescendant(cf => cf.ByName("OK"))!.AsButton().Invoke();
-        Assert.True(processo.WaitForExit(10_000), "processo deve encerrar após o usuário fechar a mensagem (SF-009)");
+            // o diálogo deve ser o de FALHA DE INICIALIZAÇÃO, não o de instância única
+            var textos = string.Join(" ", caixa
+                .FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text))
+                .Select(t => t.Name));
+            Assert.Contains("Falha ao iniciar", textos);
+
+            using (var bitmap = caixa.Capture())
+            {
+                bitmap.Save(Path.Combine(pastaCapturas, "20-erro-banco-corrompido.png"), ImageFormat.Png);
+            }
+
+            caixa.FindFirstDescendant(cf => cf.ByName("OK"))!.AsButton().Invoke();
+            Assert.True(processo.WaitForExit(10_000), "processo deve encerrar após o usuário fechar a mensagem (SF-009)");
+        }
+        finally
+        {
+            // nunca deixa o processo do cenário de corrupção segurando o mutex
+            // de instância única para os testes seguintes
+            try
+            {
+                if (!processo.HasExited)
+                {
+                    processo.Kill(entireProcessTree: true);
+                    processo.WaitForExit(5000);
+                }
+            }
+            catch
+            {
+                // encerramento best-effort
+            }
+        }
 
         try
         {

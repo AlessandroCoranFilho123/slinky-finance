@@ -91,7 +91,13 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
         {
             try
             {
-                Processo.Kill(entireProcessTree: true);
+                if (!Processo.HasExited)
+                {
+                    Processo.Kill(entireProcessTree: true);
+                    // aguarda o handle/mutex de instância única ser liberado antes
+                    // do próximo teste lançar outro processo do app
+                    Processo.WaitForExit(5000);
+                }
             }
             catch
             {

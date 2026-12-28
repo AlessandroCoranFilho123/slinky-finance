@@ -67,6 +67,7 @@ public class CapturaTests : IDisposable
                 .FirstOrDefault(w => w.Properties.Name.ValueOrDefault == "Slinky Finance"),
             TimeSpan.FromSeconds(30), ignoreException: true).Result
             ?? throw new InvalidOperationException("janela principal não apareceu");
+        _janela.WaitUntilClickable(TimeSpan.FromSeconds(10));
         _janela.SetForeground();
         Thread.Sleep(800);
     }
@@ -367,15 +368,24 @@ public class CapturaTests : IDisposable
             ?? throw new InvalidOperationException("nenhuma transação na lista para editar");
 
         // duplo clique abre a edição (MouseDoubleClick da lista) — exige a
-        // janela em primeiro plano; caso contrário não injeta entrada
-        Foco.Exigir(_processo, "duplo clique na lista");
-        var retangulo = primeiraLinha.BoundingRectangle;
-        FlaUI.Core.Input.Mouse.MoveTo((int)(retangulo.X + retangulo.Width / 2), (int)(retangulo.Y + retangulo.Height / 2));
-        FlaUI.Core.Input.Mouse.DoubleClick(FlaUI.Core.Input.MouseButton.Left);
+        // janela em primeiro plano; caso contrário não injeta entrada.
+        // Repete algumas vezes: outro app/foco transitório pode roubar o clique.
+        Window? dialogo = null;
+        for (int tentativa = 1; tentativa <= 3 && dialogo is null; tentativa++)
+        {
+            Foco.Exigir(_processo, "duplo clique na lista");
+            var retangulo = primeiraLinha.BoundingRectangle;
+            FlaUI.Core.Input.Mouse.MoveTo((int)(retangulo.X + retangulo.Width / 2), (int)(retangulo.Y + retangulo.Height / 2));
+            FlaUI.Core.Input.Mouse.DoubleClick(FlaUI.Core.Input.MouseButton.Left);
 
-        var dialogo = Retry.WhileNull(() => _janela.ModalWindows.FirstOrDefault(),
-            TimeSpan.FromSeconds(5), ignoreException: true).Result
-            ?? throw new InvalidOperationException("diálogo de edição não abriu");
+            dialogo = Retry.WhileNull(() => _janela.ModalWindows.FirstOrDefault(),
+                TimeSpan.FromSeconds(3), ignoreException: true).Result;
+        }
+
+        if (dialogo is null)
+        {
+            throw new InvalidOperationException("diálogo de edição não abriu");
+        }
         Thread.Sleep(400);
         CapturarJanela(dialogo, $"12-dialogo-editar-transacao-{sufixo}");
         VerificarCoresBotoesEdicao(dialogo, sufixo);
@@ -580,7 +590,12 @@ public class CapturaTests : IDisposable
     {
         try
         {
-            _processo.Kill(entireProcessTree: true);
+            if (!_processo.HasExited)
+            {
+                _processo.Kill(entireProcessTree: true);
+                // libera o mutex de instância única antes do próximo teste
+                _processo.WaitForExit(5000);
+            }
         }
         catch
         {
