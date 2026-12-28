@@ -4,6 +4,18 @@ O histórico completo, com notas de cada versão e os hashes dos instaladores, e
 [Releases](https://github.com/AlessandroCoranFilho123/slinky-finance/releases).
 Este arquivo resume as mudanças mais recentes.
 
+## [3.8.1] - 2026-12-27
+
+### Corrigido
+
+- Checagem diária de atualização passa a comparar com a versão do executável (não a da biblioteca Core, que ficava em 1.0.0.0 e oferecia "atualizar" para a própria release); em execução de teste/automação com banco isolado (`SLINKYFINANCE_DB_PATH`) a checagem não abre rede nem diálogo.
+- Suíte GUI WPF: ativação UIA aguarda o controle ficar habilitado (`ELEMENTNOTENABLED`), processos do app são encerrados e aguardados entre testes e o duplo clique do diálogo de edição tenta novamente.
+- Site: título com `-` no lugar do travessão e informações atualizadas para Windows e Linux (em preparação).
+
+### Alterado
+
+- Teste novo no Core (343 testes) e contagens atualizadas em README, docs e site.
+
 ## [3.8.0] - 2026-12-27
 
 ### Adicionado

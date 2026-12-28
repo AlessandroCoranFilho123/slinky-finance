@@ -157,6 +157,7 @@ Write-Host "asset enviado: $($asset.name) ($($asset.size) bytes)"
 
 Passo "Verificação ponta a ponta"
 $latest = curl.exe -s --max-time 30 `
+    -H "Authorization: token $token" -H "Accept: application/vnd.github+json" `
     "https://api.github.com/repos/AlessandroCoranFilho123/slinky-finance/releases/latest" | ConvertFrom-Json
 if ($latest.tag_name -ne $Versao) { throw "releases/latest aponta para $($latest.tag_name), não $Versao" }
 if (-not ($latest.assets | Where-Object { $_.name -eq "SlinkyFinance-Setup-$Versao.exe" })) {
