@@ -13,6 +13,7 @@ namespace SlinkyFinance.Tests;
 /// instalador concluído, em execução e com falha; e a checagem diária/staging
 /// não pode deixar lixo acumulado.
 /// </summary>
+[Collection("ConfiguracaoAmbiente")]
 public class AtualizacaoTests : IDisposable
 {
     private readonly string _dirTemp = Path.Combine(Path.GetTempPath(), "slinky-atualizacao-test-" + Guid.NewGuid().ToString("N"));
@@ -86,6 +87,43 @@ public class AtualizacaoTests : IDisposable
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             AtualizacaoService.AguardarPartidaInstaladorAsync(processo, TimeSpan.FromMinutes(5), cts.Token));
+
+        processo.Kill(entireProcessTree: true);
+    }
+
+    [Fact]
+    public async Task AguardarPartida_JanelaZeroProcessoJaEncerradoComSucesso_RetornaConcluido()
+    {
+        using var processo = IniciarShell("exit 0");
+        processo.WaitForExit();
+
+        var resultado = await AtualizacaoService.AguardarPartidaInstaladorAsync(processo, TimeSpan.Zero);
+
+        Assert.Equal(AtualizacaoService.ResultadoPartidaInstalador.Concluido, resultado.Resultado);
+        Assert.Equal(0, resultado.CodigoSaida);
+    }
+
+    [Fact]
+    public async Task AguardarPartida_JanelaZeroProcessoJaEncerradoComErro_RetornaFalha()
+    {
+        using var processo = IniciarShell("exit 7");
+        processo.WaitForExit();
+
+        var resultado = await AtualizacaoService.AguardarPartidaInstaladorAsync(processo, TimeSpan.Zero);
+
+        Assert.Equal(AtualizacaoService.ResultadoPartidaInstalador.Falha, resultado.Resultado);
+        Assert.Equal(7, resultado.CodigoSaida);
+    }
+
+    [Fact]
+    public async Task AguardarPartida_JanelaZeroProcessoVivo_RetornaEmExecucao()
+    {
+        using var processo = IniciarEsperaLonga();
+
+        var resultado = await AtualizacaoService.AguardarPartidaInstaladorAsync(processo, TimeSpan.Zero);
+
+        Assert.Equal(AtualizacaoService.ResultadoPartidaInstalador.EmExecucao, resultado.Resultado);
+        Assert.Null(resultado.CodigoSaida);
 
         processo.Kill(entireProcessTree: true);
     }
@@ -178,6 +216,24 @@ public class AtualizacaoTests : IDisposable
 
         // simula controle de ontem
         File.WriteAllText(controle, """{"ultimaVerificacao":"2000-01-01"}""");
+        Assert.True(AtualizacaoService.DeveVerificarHoje(controle));
+    }
+
+    [Fact]
+    public void VerificacaoDiaria_ControleComJsonInvalido_RetornaTrue()
+    {
+        string controle = Path.Combine(_dirTemp, "controle-invalido.json");
+        File.WriteAllText(controle, "{ isso nao e json");
+
+        Assert.True(AtualizacaoService.DeveVerificarHoje(controle));
+    }
+
+    [Fact]
+    public void VerificacaoDiaria_ControleSemCampoUltimaVerificacao_RetornaTrue()
+    {
+        string controle = Path.Combine(_dirTemp, "controle-sem-campo.json");
+        File.WriteAllText(controle, "{}");
+
         Assert.True(AtualizacaoService.DeveVerificarHoje(controle));
     }
 
@@ -392,6 +448,32 @@ public class AtualizacaoTests : IDisposable
         Assert.Equal(
             Path.Combine(Database.PastaConfig, "atualizacao.json"),
             AtualizacaoService.CaminhoControle);
+    }
+
+    [Fact]
+    public void MarcarVerificadoHoje_CaminhoComPaiArquivo_NaoLanca()
+    {
+        string arquivo = Path.Combine(_dirTemp, "pai-que-e-arquivo");
+        File.WriteAllText(arquivo, "nao e pasta");
+        string controle = Path.Combine(arquivo, "atualizacao.json");
+
+        Assert.Null(Record.Exception(() => AtualizacaoService.MarcarVerificadoHoje(controle)));
+    }
+
+    [Fact]
+    public void PastaAtualizacao_FicaEmTempComNomeFixo()
+    {
+        Assert.Equal(
+            Path.Combine(Path.GetTempPath(), "SlinkyFinance-Update"),
+            AtualizacaoService.PastaAtualizacao);
+    }
+
+    [Fact]
+    public void IniciarInstalador_ArquivoInexistente_RetornaNull()
+    {
+        string caminho = Path.Combine(_dirTemp, "Setup-Inexistente.exe");
+
+        Assert.Null(AtualizacaoService.IniciarInstalador(caminho));
     }
 
     [Fact]

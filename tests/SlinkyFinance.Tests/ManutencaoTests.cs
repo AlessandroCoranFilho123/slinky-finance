@@ -220,6 +220,30 @@ public class ManutencaoTests
         Assert.Equal(2, Directory.GetFiles(pasta, "erro-*.log").Length);
     }
 
+    [Fact]
+    public void BackupDiario_NaoMantemArquivosAbertosAposConcluir()
+    {
+        string dir = NovoDir();
+        string origem = Path.Combine(dir, "origem.db");
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={origem};Pooling=false"))
+        {
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "CREATE TABLE t (id INTEGER PRIMARY KEY); INSERT INTO t DEFAULT VALUES;";
+            cmd.ExecuteNonQuery();
+        }
+        string pasta = Path.Combine(dir, "backups");
+
+        string? copia = new BackupService(origem, pasta).ExecutarBackupDiario();
+
+        Assert.NotNull(copia);
+        Assert.True(File.Exists(copia));
+        File.Delete(copia!);
+        Assert.False(File.Exists(copia));
+        File.Delete(origem);
+        Assert.False(File.Exists(origem));
+    }
+
     private static string NovoDir()
     {
         string dir = Path.Combine(Path.GetTempPath(), "slinky-manutencao-" + Guid.NewGuid().ToString("N"));

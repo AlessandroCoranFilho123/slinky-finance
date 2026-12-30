@@ -160,6 +160,50 @@ public class RecursosNovosTests : IDisposable
     }
 
     [Fact]
+    public void F2_EditarCompra_SemAlterarEntrada_PreservaPagamentoEMovimentacao()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 1000_00);
+        _app.Cartao.Salvar(null, "Acordo", 1000_00, 10, 0, Hoje, Database.CarteiraBancoId, valorEntradaCentavos: 100_00);
+        var compra = _app.Cartao.ListarTodas().Single();
+        var pagamentoAntes = Assert.Single(_app.Cartao.ListarPagamentos(compra.Id));
+        var movimentacaoAntes = Assert.Single(_app.TransacaoRepo.ListarTodas());
+
+        _app.Cartao.Salvar(compra.Id, "Acordo renomeado", 1000_00, 10, 0, Hoje,
+            Database.CarteiraBancoId, valorEntradaCentavos: 100_00);
+
+        var pagamentoDepois = Assert.Single(_app.Cartao.ListarPagamentos(compra.Id));
+        var movimentacaoDepois = Assert.Single(_app.TransacaoRepo.ListarTodas());
+        Assert.Equal(pagamentoAntes.Id, pagamentoDepois.Id);
+        Assert.Equal(movimentacaoAntes.Id, movimentacaoDepois.Id);
+        Assert.Equal(900_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+    }
+
+    [Fact]
+    public void F2_EditarCompra_AlterandoEntrada_PreservaDataDeCompetencia()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 1000_00);
+        _app.Cartao.Salvar(null, "Acordo", 1000_00, 10, 0, Hoje, Database.CarteiraBancoId, valorEntradaCentavos: 100_00);
+        var compra = _app.Cartao.ListarTodas().Single();
+        var dataAntiga = new DateOnly(2025, 3, 15);
+        using (var cmd = _app.Db.Connection.CreateCommand())
+        {
+            cmd.CommandText = "UPDATE cartao_pagamento SET data = $data WHERE compra_id = $compra";
+            cmd.Parameters.AddWithValue("$data", dataAntiga);
+            cmd.Parameters.AddWithValue("$compra", compra.Id.ToString());
+            cmd.ExecuteNonQuery();
+        }
+
+        _app.Cartao.Salvar(compra.Id, compra.Nome, compra.ValorTotalCentavos, compra.Parcelas, 0,
+            compra.Vencimento, Database.CarteiraBancoId, valorEntradaCentavos: 150_00);
+
+        var novoPagamento = Assert.Single(_app.Cartao.ListarPagamentos(compra.Id));
+        Assert.Equal(dataAntiga, novoPagamento.Data);
+        var novaMovimentacao = Assert.Single(_app.TransacaoRepo.ListarTodas());
+        Assert.Equal(dataAntiga, novaMovimentacao.Data);
+        Assert.Equal(150_00, novaMovimentacao.ValorCentavos);
+    }
+
+    [Fact]
     public void F2_EditarCompra_PreservaDataDaMovimentacao()
     {
         // registro LEGADO (criado antes da 3.x, D-10): movimentação do total vinculada

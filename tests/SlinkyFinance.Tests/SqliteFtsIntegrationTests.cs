@@ -58,6 +58,25 @@ public class SqliteFtsIntegrationTests
         Assert.Empty(app.TransacaoRepo.ListarTodas());
     }
 
+    [Fact]
+    public void Fts5_AposExcluirTransacao_IndiceNaoRetemTermoExcluido()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 100_00);
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.Compras, 10_00, null,
+            "playstation primario", new DateOnly(2026, 11, 10));
+        var transacao = app.TransacaoRepo.ListarTodas().Single();
+        Assert.Single(Buscar(app, "playstation"));
+
+        app.Transacoes.ExcluirTransacao(transacao.Id);
+
+        Assert.Equal("0", Scalar(app.Db,
+            "SELECT COUNT(*) FROM transacao_fts WHERE transacao_fts MATCH 'playstation'"));
+        using var cmd = app.Db.Connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO transacao_fts(transacao_fts, rank) VALUES ('integrity-check', 1)";
+        Assert.Null(Record.Exception(() => cmd.ExecuteNonQuery()));
+    }
+
     private static List<Transacao> Buscar(TestApp app, string termo) =>
         app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro(termo, null, null, null, null));
 

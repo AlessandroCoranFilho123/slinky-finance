@@ -62,6 +62,25 @@ public class ExporterTests
     }
 
     [Fact]
+    public void Csv_Exportar_EscreveUmUnicoBomAntesDoCabecalho()
+    {
+        string destino = Path.Combine(Path.GetTempPath(), "slinky-test-" + Guid.NewGuid().ToString("N") + ".csv");
+        try
+        {
+            TransacaoCsvExporter.Exportar(destino, Amostra());
+            byte[] bytes = File.ReadAllBytes(destino);
+
+            Assert.Equal(
+                new byte[] { 0xEF, 0xBB, 0xBF, (byte)'D', (byte)'a', (byte)'t', (byte)'a', (byte)';' },
+                bytes.Take(8).ToArray());
+        }
+        finally
+        {
+            File.Delete(destino);
+        }
+    }
+
+    [Fact]
     public void Txt_IncluiResumoEDetalhes()
     {
         string conteudo = TransacaoTxtExporter.Formatar(Amostra());

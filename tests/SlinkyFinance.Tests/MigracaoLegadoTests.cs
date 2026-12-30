@@ -218,6 +218,36 @@ public class MigracaoLegadoTests : IDisposable
     }
 
     [Fact]
+    public void Migracao_EmprestimoOrfaoSemOutrosReparos_LogaContagemDoReparo()
+    {
+        string caminho = Caminho("orfao-emprestimo.db");
+        Executar(caminho, """
+            CREATE TABLE emprestimo (
+                id TEXT PRIMARY KEY, tipo TEXT NOT NULL, nome TEXT NOT NULL,
+                valor_centavos INTEGER NOT NULL, data_pagamento TEXT NOT NULL,
+                carteira_id TEXT DEFAULT '00000000-0000-0000-0000-000000000001', transacao_id TEXT
+            );
+            INSERT INTO emprestimo (id, tipo, nome, valor_centavos, data_pagamento, transacao_id)
+            VALUES ('eeeeeeee-0000-0000-0000-000000000001', 'Emprestei', 'Ana', 15000, '2026-12-01',
+                    'dddddddd-1111-2222-3333-444444444444');
+            """);
+        var logs = new List<string>();
+
+        using (var db = new Database(caminho))
+        {
+            db.Log = logs.Add;
+            db.Initialize();
+        }
+
+        string reparo = Assert.Single(logs, l => l.Contains("desvinculados", StringComparison.Ordinal));
+        Assert.Equal(
+            "migração v1: 0 compra(s) e 1 empréstimo(s) desvinculados de movimentações inexistentes; " +
+            "0 pagamento(s) de parcela órfão(s) removido(s) (parcelas_pagas ajustado).",
+            reparo);
+        Assert.Equal("", Escalar(caminho, "SELECT COALESCE(transacao_id, '') FROM emprestimo"));
+    }
+
+    [Fact]
     public void Migracao_SemOrfaos_CriaBackupSemLogDeReparo()
     {
         string caminho = Caminho("limpo.db");

@@ -207,6 +207,36 @@ public class TransacaoServiceTests : IDisposable
     }
 
     [Fact]
+    public void ExcluirTransacao_CategoriaNulaNaLinhaLegada_UsaCategoriaDoArgumentoParaReverterMeta()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        var meta = CriarMeta("Viagem", 1000_00, atual: 0);
+        _app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.AdicionarMeta, 200_00, meta, "", Hoje);
+        var transacao = _app.TransacaoRepo.ListarTodas().Single();
+        ExecutarSql($"UPDATE transacao SET categoria = NULL WHERE id = '{transacao.Id}'");
+
+        _app.Transacoes.ExcluirTransacao(transacao.Id, Categoria.AdicionarMeta);
+
+        Assert.Empty(_app.TransacaoRepo.ListarTodas());
+        Assert.Equal(0, _app.MetaRepo.BuscarPorId(meta.Id)!.AtualCentavos);
+    }
+
+    [Fact]
+    public void ExcluirTransacao_CategoriaGravadaPrevaleceSobreArgumento()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        var meta = CriarMeta("Viagem", 1000_00, atual: 0);
+        _app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.AdicionarMeta, 200_00, meta, "", Hoje);
+        var transacao = _app.TransacaoRepo.ListarTodas().Single();
+        ExecutarSql($"UPDATE transacao SET categoria = 'Salario' WHERE id = '{transacao.Id}'");
+
+        _app.Transacoes.ExcluirTransacao(transacao.Id, Categoria.AdicionarMeta);
+
+        Assert.Empty(_app.TransacaoRepo.ListarTodas());
+        Assert.Equal(200_00, _app.MetaRepo.BuscarPorId(meta.Id)!.AtualCentavos);
+    }
+
+    [Fact]
     public void ReceitasEDespesasDoMes_ConsideramSoOMesAtual()
     {
         _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 1000_00);
@@ -230,6 +260,13 @@ public class TransacaoServiceTests : IDisposable
         var meta = new Meta(Guid.NewGuid(), nome, alvo, atual);
         _app.MetaRepo.Inserir(meta);
         return meta;
+    }
+
+    private void ExecutarSql(string sql)
+    {
+        using var cmd = _app.Db.Connection.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
     }
 
     public void Dispose() => _app.Dispose();
