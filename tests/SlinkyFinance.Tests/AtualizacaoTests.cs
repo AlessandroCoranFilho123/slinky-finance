@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using SlinkyFinance.Data;
 using SlinkyFinance.Services;
 
 namespace SlinkyFinance.Tests;
@@ -383,6 +384,52 @@ public class AtualizacaoTests : IDisposable
                 http, pasta, "https://exemplo/setup.exe", "3.9.0", cts.Token));
 
         Assert.False(File.Exists(Path.Combine(pasta, "SlinkyFinance-Setup-3.9.0.exe")));
+    }
+
+    [Fact]
+    public void CaminhoControle_Padrao_FicaNaPastaDeConfiguracao()
+    {
+        Assert.Equal(
+            Path.Combine(Database.PastaConfig, "atualizacao.json"),
+            AtualizacaoService.CaminhoControle);
+    }
+
+    [Fact]
+    public async Task VerificarNovaVersao_MultiplosSetups_UsaPrimeiroAsset()
+    {
+        const string json = """
+            {
+              "tag_name": "v9.9.9",
+              "html_url": "https://exemplo/release",
+              "assets": [
+                { "name": "SlinkyFinance-Setup-9.9.9.exe", "browser_download_url": "https://exemplo/primeiro.exe" },
+                { "name": "SlinkyFinance-Setup-9.9.9-extra.exe", "browser_download_url": "https://exemplo/segundo.exe" }
+              ]
+            }
+            """;
+        using var http = ClienteJson(HttpStatusCode.OK, json);
+
+        var info = await AtualizacaoService.VerificarNovaVersaoAsync(
+            http, "https://api.exemplo/latest", new Version(3, 6, 0));
+
+        Assert.NotNull(info);
+        Assert.Equal("https://exemplo/primeiro.exe", info!.UrlInstalador);
+    }
+
+    [Fact]
+    public async Task AguardarPartida_ProcessoJaEncerradoComTokenCancelado_LancaCancelamento()
+    {
+        using var processo = IniciarShell("exit 0");
+        while (!processo.HasExited)
+        {
+            await Task.Delay(10);
+        }
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            AtualizacaoService.AguardarPartidaInstaladorAsync(processo, TimeSpan.FromSeconds(20), cts.Token));
     }
 
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> responder) : HttpMessageHandler

@@ -358,10 +358,16 @@ conhecido, não como equivalente provado.
   report `StrykerOutput/2026-12-30.01-08-35`.
 - `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
 
-### Rodada 5 (em andamento)
+### Rodada 5 (concluída)
 
-- Início: 2026-12-30.
-- Nota oficial: pendente (chamar `auditor-testes` ao final).
+- Início/fim: 2026-12-30. Commits `3429d81` (testes) e `df2caed` (triagem de timeouts no estado).
+- **Nota oficial: 9,0 / 10** (90/100; sem aumento vs Rodada 4 — primeira rodada sem ganho).
+- O auditor confirmou Core 486/486, integridade 0 violação de teste e Stryker 87,19% recontado.
+- Pendências do auditor:
+  1. Triar um a um os 19 timeouts reais (incluindo os 6 de `Paleta.cs` L18/L57-63) e corrigir o conjunto de timeouts no estado.
+  2. Fechar/triar um a um os 117 sobreviventes restantes (foco em `Database.cs` com suíte de migração legada e `AtualizacaoService`/repositórios).
+  3. Auto-update Avalonia no Linux (fluxo "abrir página") continua bloqueado por decisão de produto.
+  4. Confirmar a suíte GUI completa (22/22) no `windows-latest` exige push autorizado.
 
 #### Teste novo e correções (resposta ao achado da Rodada 4)
 

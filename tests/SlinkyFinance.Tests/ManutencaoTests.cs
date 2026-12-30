@@ -170,6 +170,56 @@ public class ManutencaoTests
         Assert.Single(Directory.GetFiles(pasta, "erro-*.log"));
     }
 
+    [Fact]
+    public void BackupDiario_PodaIgnoraArquivosForaDoPadrao()
+    {
+        using var app = new TestApp();
+        string pasta = NovoDir();
+        for (int i = 1; i <= 8; i++)
+        {
+            string antigo = Path.Combine(pasta, $"financas-2026-10-{i:00}.db");
+            File.WriteAllText(antigo, "lixo");
+            File.SetLastWriteTime(antigo, DateTime.Now.AddDays(-i));
+        }
+
+        string outro = Path.Combine(pasta, "notas.txt");
+        File.WriteAllText(outro, "manter");
+        File.SetLastWriteTime(outro, new DateTime(2020, 1, 1));
+
+        var backup = new BackupService(app.Db.CaminhoBanco, pasta, manter: 7);
+        backup.ExecutarBackupDiario();
+
+        Assert.True(File.Exists(outro));
+        Assert.Equal(7, Directory.GetFiles(pasta, "financas-*.db").Length);
+    }
+
+    [Fact]
+    public void RotacaoDeLog_PodaIgnoraArquivosForaDoPadrao()
+    {
+        string pasta = NovoDir();
+        string log = Path.Combine(pasta, "erro.log");
+        string antigo1 = Path.Combine(pasta, "erro-20200101-000000.log");
+        string antigo2 = Path.Combine(pasta, "erro-20210101-000000.log");
+        string antigo3 = Path.Combine(pasta, "erro-20220101-000000.log");
+        File.WriteAllText(antigo1, "geracao 1");
+        File.WriteAllText(antigo2, "geracao 2");
+        File.WriteAllText(antigo3, "geracao 3");
+        File.SetLastWriteTime(antigo1, new DateTime(2020, 1, 1));
+        File.SetLastWriteTime(antigo2, new DateTime(2021, 1, 1));
+        File.SetLastWriteTime(antigo3, new DateTime(2022, 1, 1));
+
+        string outro = Path.Combine(pasta, "notas.txt");
+        File.WriteAllText(outro, "manter");
+        File.SetLastWriteTime(outro, new DateTime(2019, 1, 1));
+
+        File.WriteAllText(log, new string('x', (int)LogArquivo.LimiteBytes));
+
+        LogArquivo.RotacionarSeNecessario(log);
+
+        Assert.True(File.Exists(outro));
+        Assert.Equal(2, Directory.GetFiles(pasta, "erro-*.log").Length);
+    }
+
     private static string NovoDir()
     {
         string dir = Path.Combine(Path.GetTempPath(), "slinky-manutencao-" + Guid.NewGuid().ToString("N"));
