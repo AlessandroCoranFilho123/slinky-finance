@@ -74,7 +74,9 @@ public class AlinhamentoTests : IClassFixture<GuiTests.AppFixture>, IDisposable
         // ativação via UIA (não injeta entrada do SO): funciona mesmo com outra
         // janela em primeiro plano; SendInput clicaria na janela errada
         UiA.Invocar(botao);
-        Thread.Sleep(700);
+        var marcador = navId == "NavTransacoes" ? "Todas as transações" : "Transações recentes";
+        Retry.WhileNull(() => _fx.Janela.FindFirstDescendant(cf => cf.ByName(marcador)),
+            TimeSpan.FromSeconds(5), ignoreException: true);
     }
 
     /// <summary>Cria uma transação pela própria UI (o banco do fixture nasce
@@ -102,7 +104,7 @@ public class AlinhamentoTests : IClassFixture<GuiTests.AppFixture>, IDisposable
         dialogo.FindFirstDescendant(cf => cf.ByAutomationId("BotaoSalvar"))!
             .AsButton().Invoke();
 
-        Retry.WhileTrue(() => _fx.DialogoAtivo() is not null, TimeSpan.FromSeconds(5));
+        Assert.True(_fx.AguardarFecharDialogo(), "diálogo de nova transação não fechou ao salvar");
     }
 
     private FlaUI.Core.AutomationElements.Window AbrirDialogoEdicao()
@@ -114,8 +116,9 @@ public class AlinhamentoTests : IClassFixture<GuiTests.AppFixture>, IDisposable
             TimeSpan.FromSeconds(5), ignoreException: true).Result
             ?? throw new InvalidOperationException("nenhuma transação na lista para editar");
 
-        // duplo clique real abre a edição (MouseDoubleClick da lista) — exige a
+        // duplo clique real abre a edição (MouseDoubleClick da lista) - exige a
         // janela em primeiro plano; caso contrário não injeta entrada
+        _fx.Janela.SetForeground();
         Foco.Exigir(_fx.Processo, "duplo clique na lista");
         var retangulo = primeiraLinha.BoundingRectangle;
         FlaUI.Core.Input.Mouse.MoveTo((int)(retangulo.X + retangulo.Width / 2), (int)(retangulo.Y + retangulo.Height / 2));

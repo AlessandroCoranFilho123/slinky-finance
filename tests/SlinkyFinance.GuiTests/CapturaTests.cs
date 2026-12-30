@@ -29,7 +29,6 @@ public class CapturaTests : IDisposable
     private readonly string _caminhoBanco;
     private readonly string _pastaCapturas;
     private readonly string _caminhoConfig;
-    private readonly string _configOriginal;
     private readonly Process _processo;
     private readonly UIA3Automation _automation;
     private readonly Window _janela;
@@ -39,17 +38,17 @@ public class CapturaTests : IDisposable
     {
         _saida = saida;
         _dirTemp = Path.Combine(Path.GetTempPath(), "slinky-captura-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_dirTemp);
+        string pastaDados = Path.Combine(_dirTemp, "data");
+        string pastaConfig = Path.Combine(_dirTemp, "config");
+        Directory.CreateDirectory(pastaDados);
+        Directory.CreateDirectory(pastaConfig);
         _caminhoBanco = Path.Combine(_dirTemp, "captura.db");
         // Capturas vão para %TEMP% por padrão (não sujam o repositório). Para gerar as
         // imagens de docs/imagens, defina SLINKYFINANCE_CAPTURAS_DIR com o caminho alvo.
         _pastaCapturas = Environment.GetEnvironmentVariable("SLINKYFINANCE_CAPTURAS_DIR")
             ?? Path.Combine(Path.GetTempPath(), "slinkyfinance-capturas");
         Directory.CreateDirectory(_pastaCapturas);
-        _caminhoConfig = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "SlinkyFinance", "settings.json");
-        _configOriginal = File.Exists(_caminhoConfig) ? File.ReadAllText(_caminhoConfig) : "";
+        _caminhoConfig = Path.Combine(pastaConfig, "settings.json");
 
         PopularBancoDeExemplo(_caminhoBanco);
 
@@ -59,6 +58,8 @@ public class CapturaTests : IDisposable
             UseShellExecute = false
         };
         psi.EnvironmentVariables["SLINKYFINANCE_DB_PATH"] = _caminhoBanco;
+        psi.EnvironmentVariables["SLINKYFINANCE_DATA_DIR"] = pastaDados;
+        psi.EnvironmentVariables["SLINKYFINANCE_CONFIG_DIR"] = pastaConfig;
         _processo = Process.Start(psi)!;
         _automation = new UIA3Automation();
 
@@ -69,7 +70,6 @@ public class CapturaTests : IDisposable
             ?? throw new InvalidOperationException("janela principal não apareceu");
         _janela.WaitUntilClickable(TimeSpan.FromSeconds(10));
         _janela.SetForeground();
-        Thread.Sleep(800);
     }
 
     [Fact]
@@ -80,9 +80,6 @@ public class CapturaTests : IDisposable
 
         AplicarTema("claro");
         CapturarTodasAsTelas("claro");
-
-        // restaura a preferência original do usuário
-        File.WriteAllText(_caminhoConfig, _configOriginal);
     }
 
     [Fact]
@@ -95,8 +92,6 @@ public class CapturaTests : IDisposable
         AplicarTema("claro");
         CapturarDialogos("claro");
         CapturarDialogoEdicao("claro");
-
-        File.WriteAllText(_caminhoConfig, _configOriginal);
     }
 
     [Fact]
@@ -107,9 +102,6 @@ public class CapturaTests : IDisposable
 
         AplicarTema("claro");
         CapturarCalendario("claro");
-
-        // restaura a preferência original do usuário
-        File.WriteAllText(_caminhoConfig, _configOriginal);
     }
 
     // ── apoio ─────────────────────────────────────────────────────────────
@@ -126,36 +118,56 @@ public class CapturaTests : IDisposable
         var corHoje = escuro ? System.Drawing.Color.FromArgb(0x1F, 0x2A, 0x40) : System.Drawing.Color.FromArgb(0xE6, 0xEB, 0xFF);
         var corCampo = escuro ? System.Drawing.Color.FromArgb(0x17, 0x18, 0x1C) : System.Drawing.Color.FromArgb(0xFF, 0xFF, 0xFF);
 
-        // Capture() do popup devolve a região da janela principal: capturar a
-        // própria janela garante uma única referência de coordenadas
-        using var captura = _janela.Capture();
         var retJanela = _janela.BoundingRectangle;
 
         // margem interna do cartão do popup (padding entre a borda e a grade)
         var calendario = popup.FindFirstDescendant(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Calendar))
             ?? throw new InvalidOperationException("calendário não encontrado no popup");
         var retCalendario = calendario.BoundingRectangle;
-        Assert.Equal(corCard, PixelDoBitmap(captura, retJanela,
-            retCalendario.Left - 4, retCalendario.Top + retCalendario.Height / 2));
 
         // célula do dia de hoje: fundo BrushAccentSoft (amostra fora do número).
-        // O peer do CalendarDayButton expõe a data completa ("sábado, 15 de
-        // novembro de 2026"), então o casamento é por fragmento da data.
+        // O casamento é pela data completa (dia + mês + ano): a grade mostra os
+        // dias do mês anterior/seguinte e casar só por dia/ano pega a célula errada.
         var hoje = DateTime.Today;
-        var celulaHoje = popup.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Button))
-            .FirstOrDefault(b => (b.Properties.Name.ValueOrDefault ?? "")
-                .Contains($" {hoje.Day} de ") && (b.Properties.Name.ValueOrDefault ?? "").Contains($"{hoje.Year}"))
-            ?? throw new InvalidOperationException($"célula do dia {hoje.Day} não encontrada no calendário");
+        var celulaHoje = Calendario.CelulaDoDia(popup, hoje)
+            ?? throw new InvalidOperationException($"célula do dia {hoje:dd/MM/yyyy} não encontrada no calendário");
         var retHoje = celulaHoje.BoundingRectangle;
-        Assert.Equal(corHoje, PixelDoBitmap(captura, retJanela,
-            retHoje.Left + retHoje.Width * 0.12, retHoje.Top + retHoje.Height / 2));
 
         // campo de data na janela principal: fundo BrushFieldBg (lado direito, sem texto)
         var botaoCampo = seletor.FindFirstDescendant(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Button))
             ?? throw new InvalidOperationException("botão de data não encontrado");
         var retCampo = botaoCampo.BoundingRectangle;
+
+        // Capture() do popup devolve a região da janela principal: capturar a
+        // própria janela garante uma única referência de coordenadas
+        using var captura = CapturarQuando(_janela, bmp =>
+            PixelDoBitmap(bmp, retJanela, retCalendario.Left - 4, retCalendario.Top + retCalendario.Height / 2) == corCard
+            && PixelDoBitmap(bmp, retJanela, retHoje.Left + retHoje.Width * 0.12, retHoje.Top + retHoje.Height / 2) == corHoje
+            && PixelDoBitmap(bmp, retJanela, retCampo.Right - 12, retCampo.Top + retCampo.Height / 2) == corCampo);
+
+        Assert.Equal(corCard, PixelDoBitmap(captura, retJanela,
+            retCalendario.Left - 4, retCalendario.Top + retCalendario.Height / 2));
+        Assert.Equal(corHoje, PixelDoBitmap(captura, retJanela,
+            retHoje.Left + retHoje.Width * 0.12, retHoje.Top + retHoje.Height / 2));
         Assert.Equal(corCampo, PixelDoBitmap(captura, retJanela,
             retCampo.Right - 12, retCampo.Top + retCampo.Height / 2));
+    }
+
+    /// <summary>Repete a captura enquanto a condição visual ainda não apareceu
+    /// (pintura assíncrona após troca de tema/diálogo), sem sleep fixo.</summary>
+    private static System.Drawing.Bitmap CapturarQuando(Window janela, Func<System.Drawing.Bitmap, bool> condicao)
+    {
+        System.Drawing.Bitmap? ultima = null;
+        Retry.WhileTrue(
+            () =>
+            {
+                ultima?.Dispose();
+                ultima = janela.Capture();
+                return !condicao(ultima);
+            },
+            TimeSpan.FromSeconds(5),
+            ignoreException: true);
+        return ultima!;
     }
 
     /// <summary>Amostra um pixel de tela na captura da janela, convertendo
@@ -221,19 +233,23 @@ public class CapturaTests : IDisposable
         var corSelecionado = escuro ? Cor(0x4C, 0xC3, 0x8A) : Cor(0x15, 0x80, 0x3D);
         var corNaoSelecionado = escuro ? Cor(0xA3, 0xA7, 0xB0) : Cor(0x5D, 0x68, 0x80);
 
-        using var captura = dialogo.Capture();
         var retJanela = dialogo.BoundingRectangle;
 
         var entrada = dialogo.FindFirstDescendant(cf => cf.ByName("Entrada"))
             ?? throw new InvalidOperationException("toggle 'Entrada' não encontrado");
         var interiorEntrada = Reduzir(entrada.BoundingRectangle, 0.3);
-        Assert.True(RegiaoContemCor(captura, retJanela, interiorEntrada, corSelecionado, 12),
-            $"texto do toggle selecionado ('Entrada') não está na cor do estado ({corSelecionado}) — " +
-            "regressão de template (SF-025 estendido)");
 
         var saida = dialogo.FindFirstDescendant(cf => cf.ByName("Saída"))
             ?? throw new InvalidOperationException("toggle 'Saída' não encontrado");
         var interiorSaida = Reduzir(saida.BoundingRectangle, 0.3);
+
+        using var captura = CapturarQuando(dialogo, bmp =>
+            RegiaoContemCor(bmp, retJanela, interiorEntrada, corSelecionado, 12)
+            && RegiaoContemCor(bmp, retJanela, interiorSaida, corNaoSelecionado, 12));
+
+        Assert.True(RegiaoContemCor(captura, retJanela, interiorEntrada, corSelecionado, 12),
+            $"texto do toggle selecionado ('Entrada') não está na cor do estado ({corSelecionado}) - " +
+            "regressão de template (SF-025 estendido)");
         Assert.False(RegiaoContemCor(captura, retJanela, interiorSaida, corSelecionado, 12),
             "toggle não selecionado herdou a cor de um estado alheio (verde)");
         Assert.True(RegiaoContemCor(captura, retJanela, interiorSaida, corNaoSelecionado, 12),
@@ -249,22 +265,26 @@ public class CapturaTests : IDisposable
         var corExcluir = escuro ? Cor(0xF0, 0x70, 0x7A) : Cor(0xD1, 0x34, 0x38);
         var corPrimario = escuro ? Cor(0xFF, 0xFF, 0xFF) : Cor(0xFF, 0xFF, 0xFF);
 
-        using var captura = dialogo.Capture();
         var retJanela = dialogo.BoundingRectangle;
 
         var excluir = dialogo.FindFirstDescendant(cf => cf.ByAutomationId("BotaoExcluir"))
             ?? throw new InvalidOperationException("botão Excluir não encontrado");
         var interiorExcluir = Reduzir(excluir.BoundingRectangle, 0.3);
-        Assert.True(RegiaoContemCor(captura, retJanela, interiorExcluir, corExcluir, 12),
-            "texto do botão Excluir não está vermelho — regressão SF-025 estendido");
 
         var salvar = Retry.WhileNull(() => dialogo.FindFirstDescendant(cf => cf.ByName("Atualizar"))
                 ?? dialogo.FindFirstDescendant(cf => cf.ByName("Salvar")),
             TimeSpan.FromSeconds(5), ignoreException: true).Result
             ?? throw new InvalidOperationException("botão Salvar/Atualizar não encontrado");
         var interiorSalvar = Reduzir(salvar.BoundingRectangle, 0.3);
+
+        using var captura = CapturarQuando(dialogo, bmp =>
+            RegiaoContemCor(bmp, retJanela, interiorExcluir, corExcluir, 12)
+            && RegiaoContemCor(bmp, retJanela, interiorSalvar, corPrimario, 12));
+
+        Assert.True(RegiaoContemCor(captura, retJanela, interiorExcluir, corExcluir, 12),
+            "texto do botão Excluir não está vermelho - regressão SF-025 estendido");
         Assert.True(RegiaoContemCor(captura, retJanela, interiorSalvar, corPrimario, 12),
-            "texto do botão primário não está branco sobre o accent — regressão SF-025 estendido");
+            "texto do botão primário não está branco sobre o accent - regressão SF-025 estendido");
     }
 
     /// <summary>Abre o calendário do filtro de transações e fotografa o popup
@@ -287,7 +307,6 @@ public class CapturaTests : IDisposable
                         cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Calendar)).Length > 0),
             TimeSpan.FromSeconds(5), ignoreException: true).Result
             ?? throw new InvalidOperationException("popup do calendário não abriu");
-        Thread.Sleep(400);
         CapturarJanela(popup, $"10-calendario-{sufixo}");
         VerificarCoresDoCalendario(sufixo, popup, seletor);
 
@@ -386,35 +405,40 @@ public class CapturaTests : IDisposable
         {
             throw new InvalidOperationException("diálogo de edição não abriu");
         }
-        Thread.Sleep(400);
         CapturarJanela(dialogo, $"12-dialogo-editar-transacao-{sufixo}");
         VerificarCoresBotoesEdicao(dialogo, sufixo);
 
         dialogo.FindFirstDescendant(cf => cf.ByName("Cancelar"))?.AsButton().Invoke();
-        Thread.Sleep(400);
+        AguardarFecharDialogo();
+    }
+
+    private void AguardarFecharDialogo()
+    {
+        Retry.WhileNull(() => _janela.ModalWindows.Length == 0 ? (bool?)true : null,
+            TimeSpan.FromSeconds(3), ignoreException: true);
     }
 
     /// <summary>Alterna o tema pelo próprio app até alcançar o desejado
     /// (lê o settings.json que o aplicativo grava).</summary>
     private void AplicarTema(string desejado)
     {
-        if (LerTema() == desejado)
-        {
-            return;
-        }
+        string rotuloEsperado = desejado == "escuro" ? "Tema claro" : "Tema escuro";
 
-        Buscar("BotaoTema")!.Patterns.Invoke.Pattern.Invoke();
-        Thread.Sleep(600);
-
-        if (LerTema() != desejado)
+        for (int tentativa = 0; tentativa < 3 && LerTema() != desejado; tentativa++)
         {
             Buscar("BotaoTema")!.Patterns.Invoke.Pattern.Invoke();
-            Thread.Sleep(600);
+            Retry.WhileTrue(() => LerTema() != desejado, TimeSpan.FromSeconds(3));
         }
 
         Assert.Equal(desejado, LerTema());
+
+        // Salvar() grava o arquivo antes de aplicar a paleta e atualizar o rótulo:
+        // espera o rótulo refletir o tema para não capturar a tela ainda com o anterior
+        Retry.WhileNull(
+            () => Buscar("TextoTema")?.Properties.Name.ValueOrDefault == rotuloEsperado ? true : (bool?)null,
+            TimeSpan.FromSeconds(5), ignoreException: true);
+        Assert.Equal(rotuloEsperado, Buscar("TextoTema")?.Properties.Name.ValueOrDefault);
         _janela.SetForeground();
-        Thread.Sleep(400);
     }
 
     private string LerTema()
@@ -476,7 +500,6 @@ public class CapturaTests : IDisposable
             // ativação via UIA, nunca SendInput: com o usuário ativo na máquina,
             // SendInput clicaria na janela que estiver em primeiro plano
             _janela.SetForeground();
-            Thread.Sleep(200);
             UiA.Invocar(botao);
 
             // navegação confirmada quando a tela alvo aparece; a primeira
@@ -517,23 +540,21 @@ public class CapturaTests : IDisposable
         {
             seletor.FindFirstDescendant(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Button))
                 ?.AsButton().Invoke();
-            Thread.Sleep(300);
+            Retry.WhileTrue(CalendarioAberto, TimeSpan.FromSeconds(2));
         }
     }
 
     private Window AbrirDialogo(string botao)
     {
         BuscarPorNome(botao)!.AsButton().Invoke();
-        var dialogo = Retry.WhileNull(() => _janela.ModalWindows.FirstOrDefault(),
+        return Retry.WhileNull(() => _janela.ModalWindows.FirstOrDefault(),
             TimeSpan.FromSeconds(5), ignoreException: true).Result!;
-        Thread.Sleep(400);
-        return dialogo;
     }
 
     private void FecharDialogo(Window dialogo)
     {
         dialogo.FindFirstDescendant(cf => cf.ByName("Cancelar"))?.AsButton().Invoke();
-        Thread.Sleep(400);
+        AguardarFecharDialogo();
     }
 
     private AutomationElement? Buscar(string automationId)
@@ -551,36 +572,41 @@ public class CapturaTests : IDisposable
     private void CapturarTelaAtual(string nomeArquivo)
     {
         _janela.SetForeground();
-        for (int tentativa = 1; tentativa <= 5; tentativa++)
+
+        // a arvore UIA muda antes do repaint: repete a captura enquanto a
+        // imagem for identica a uma tela ja capturada (evita foto atrasada)
+        (byte[] Bytes, string Hash, int Largura, int Altura)? nova = Retry.WhileNull<(byte[] Bytes, string Hash, int Largura, int Altura)?>(() =>
         {
-            Thread.Sleep(350);
             using var bitmap = _janela.Capture();
             using var memoria = new MemoryStream();
             bitmap.Save(memoria, ImageFormat.Png);
             byte[] bytes = memoria.ToArray();
-
-            // a arvore UIA muda antes do repaint: repete a captura enquanto a
-            // imagem for identica a uma tela ja capturada (evita foto atrasada)
             string hash = Convert.ToHexString(SHA256.HashData(bytes));
-            if (!_capturasVistas.Contains(hash) || tentativa == 5)
-            {
-                File.WriteAllBytes(Path.Combine(_pastaCapturas, nomeArquivo + ".png"), bytes);
-                _capturasVistas.Add(hash);
-                _saida.WriteLine($"captura: {nomeArquivo}.png ({bitmap.Width}x{bitmap.Height})" +
-                    (tentativa > 1 ? $" tentativa {tentativa}" : ""));
-                return;
-            }
+            return _capturasVistas.Contains(hash)
+                ? null
+                : (bytes, hash, bitmap.Width, bitmap.Height);
+        }, TimeSpan.FromSeconds(3), ignoreException: true).Result;
 
-            Thread.Sleep(500);
+        if (nova is null)
+        {
+            using var bitmap = _janela.Capture();
+            using var memoria = new MemoryStream();
+            bitmap.Save(memoria, ImageFormat.Png);
+            byte[] bytes = memoria.ToArray();
+            nova = (bytes, Convert.ToHexString(SHA256.HashData(bytes)), bitmap.Width, bitmap.Height);
         }
+
+        var captura = nova.Value;
+        File.WriteAllBytes(Path.Combine(_pastaCapturas, nomeArquivo + ".png"), captura.Bytes);
+        _capturasVistas.Add(captura.Hash);
+        _saida.WriteLine($"captura: {nomeArquivo}.png ({captura.Largura}x{captura.Altura})");
     }
 
     private void CapturarJanela(Window janela, string nomeArquivo)
     {
         janela.SetForeground();
-        Thread.Sleep(350);
         // PrintWindow (via Capture): fotografa o conteúdo da janela mesmo com
-        // outras janelas sobrepostas — imune ao uso simultâneo da máquina.
+        // outras janelas sobrepostas - imune ao uso simultâneo da máquina.
         using var bitmap = janela.Capture();
         bitmap.Save(Path.Combine(_pastaCapturas, nomeArquivo + ".png"), ImageFormat.Png);
         _saida.WriteLine($"captura: {nomeArquivo}.png ({bitmap.Width}x{bitmap.Height})");
@@ -605,7 +631,6 @@ public class CapturaTests : IDisposable
         _processo.Dispose();
         try
         {
-            File.WriteAllText(_caminhoConfig, _configOriginal);
             Directory.Delete(_dirTemp, recursive: true);
         }
         catch (IOException)

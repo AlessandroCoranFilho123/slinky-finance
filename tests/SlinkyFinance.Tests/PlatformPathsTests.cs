@@ -70,4 +70,37 @@ public sealed class PlatformPathsTests
 
         Assert.Equal(Path.Combine("/home/alessandro", ".config", "SlinkyFinance"), resultado);
     }
+
+    [Fact]
+    public void Override_Definido_UsaDiretorioDaVariavel()
+    {
+        string nome = "SLINKY_TEST_OVERRIDE_" + Guid.NewGuid().ToString("N");
+        string alvo = Path.Combine(Path.GetTempPath(), "slinky-override-" + Guid.NewGuid().ToString("N"));
+        Environment.SetEnvironmentVariable(nome, alvo);
+        try
+        {
+            Assert.Equal(alvo, SlinkyFinance.PlatformPaths.ResolveOverride(nome, () => "padrao"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(nome, null);
+        }
+    }
+
+    [Fact]
+    public void Override_AusenteOuVazio_UsaPadrao()
+    {
+        string nome = "SLINKY_TEST_OVERRIDE_" + Guid.NewGuid().ToString("N");
+        try
+        {
+            Assert.Equal("padrao", SlinkyFinance.PlatformPaths.ResolveOverride(nome, () => "padrao"));
+
+            Environment.SetEnvironmentVariable(nome, "   ");
+            Assert.Equal("padrao", SlinkyFinance.PlatformPaths.ResolveOverride(nome, () => "padrao"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(nome, null);
+        }
+    }
 }

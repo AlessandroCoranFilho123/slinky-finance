@@ -31,11 +31,13 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
         public AppFixture()
         {
             DiretorioTemp = Path.Combine(Path.GetTempPath(), "slinky-guitests-" + Guid.NewGuid().ToString("N"));
+            string pastaDados = Path.Combine(DiretorioTemp, "data");
+            string pastaConfig = Path.Combine(DiretorioTemp, "config");
             Directory.CreateDirectory(DiretorioTemp);
+            Directory.CreateDirectory(pastaDados);
+            Directory.CreateDirectory(pastaConfig);
             CaminhoBanco = Path.Combine(DiretorioTemp, "gui.db");
-            CaminhoConfig = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "SlinkyFinance", "settings.json");
+            CaminhoConfig = Path.Combine(pastaConfig, "settings.json");
 
             string exe = Path.Combine(AppContext.BaseDirectory, "SlinkyFinance.exe");
             Assert.True(File.Exists(exe), $"exe não encontrado: {exe}");
@@ -46,6 +48,8 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
                 UseShellExecute = false
             };
             psi.EnvironmentVariables["SLINKYFINANCE_DB_PATH"] = CaminhoBanco;
+            psi.EnvironmentVariables["SLINKYFINANCE_DATA_DIR"] = pastaDados;
+            psi.EnvironmentVariables["SLINKYFINANCE_CONFIG_DIR"] = pastaConfig;
 
             Processo = Process.Start(psi)!;
             Automation = new UIA3Automation();
@@ -75,7 +79,23 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
         public FlaUI.Core.AutomationElements.Window? DialogoAtivo()
         {
             return Retry.WhileNull(() => Janela.ModalWindows.FirstOrDefault(),
-                    TimeSpan.FromSeconds(5)).Result;
+                    TimeSpan.FromSeconds(5), ignoreException: true).Result;
+        }
+
+        /// <summary>Diálogo aberto agora, sem espera (para loops de fechamento).</summary>
+        public FlaUI.Core.AutomationElements.Window? DialogoAberto()
+        {
+            return Janela.ModalWindows.FirstOrDefault();
+        }
+
+        /// <summary>Aguarda o fechamento do diálogo modal aberto, sem sleep fixo.</summary>
+        public bool AguardarFecharDialogo(TimeSpan? limite = null)
+        {
+            Retry.WhileNull(
+                () => Janela.ModalWindows.Length == 0 ? (bool?)true : null,
+                limite ?? TimeSpan.FromSeconds(5),
+                ignoreException: true);
+            return Janela.ModalWindows.Length == 0;
         }
 
         public int ContarTransacoes()
@@ -164,7 +184,6 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
     }
 
     [Fact]
-    [Trait("Category", "GuiExcluidoCI")] // SF-058: sensível ao runner (sessão/foco)
     public void Navegacao_AlcancarTodasAsVisoes()
     {
         (string navId, string marcador)[] visoes =
@@ -210,7 +229,7 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
 
         NoDialogo(dialogo, "BotaoSalvar").AsButton().Invoke();
 
-        Retry.WhileTrue(() => _fx.DialogoAtivo() is not null, TimeSpan.FromSeconds(5));
+        Assert.True(_fx.AguardarFecharDialogo(), "diálogo não fechou ao salvar");
 
         Assert.Equal(antes + 1, _fx.ContarTransacoes());
 
@@ -230,14 +249,14 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
 
         // ESC é idempotente (fechar de novo não faz nada); reforçar cobre sessões
         // em que a primeira tecla se perde com a janela disputando o foco
-        for (int i = 0; i < 3 && _fx.DialogoAtivo() is not null; i++)
+        for (int i = 0; i < 3 && _fx.DialogoAberto() is not null; i++)
         {
             Keyboard.Press(VirtualKeyShort.ESC);
             Keyboard.Release(VirtualKeyShort.ESC);
-            Thread.Sleep(400);
+            _fx.AguardarFecharDialogo(TimeSpan.FromMilliseconds(400));
         }
 
-        Assert.Null(_fx.DialogoAtivo());
+        Assert.True(_fx.AguardarFecharDialogo(TimeSpan.FromSeconds(1)), "diálogo não fechou com ESC");
     }
 
     [Fact]
@@ -251,14 +270,14 @@ public class GuiTests : IClassFixture<GuiTests.AppFixture>, IDisposable
 
         // ESC é idempotente (fechar de novo não faz nada); reforçar cobre sessões
         // em que a primeira tecla se perde com a janela disputando o foco
-        for (int i = 0; i < 3 && _fx.DialogoAtivo() is not null; i++)
+        for (int i = 0; i < 3 && _fx.DialogoAberto() is not null; i++)
         {
             Keyboard.Press(VirtualKeyShort.ESC);
             Keyboard.Release(VirtualKeyShort.ESC);
-            Thread.Sleep(400);
+            _fx.AguardarFecharDialogo(TimeSpan.FromMilliseconds(400));
         }
 
-        Assert.Null(_fx.DialogoAtivo());
+        Assert.True(_fx.AguardarFecharDialogo(TimeSpan.FromSeconds(1)), "diálogo não fechou com ESC");
     }
 
     [Fact]

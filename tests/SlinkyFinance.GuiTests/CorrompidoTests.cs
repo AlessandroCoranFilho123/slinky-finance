@@ -23,7 +23,10 @@ public class CorrompidoTests
     public void SF009_BancoCorrompido_MostraErroEEncerra()
     {
         var dirTemp = Path.Combine(Path.GetTempPath(), "slinky-corrompido-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dirTemp);
+        string pastaDados = Path.Combine(dirTemp, "data");
+        string pastaConfig = Path.Combine(dirTemp, "config");
+        Directory.CreateDirectory(pastaDados);
+        Directory.CreateDirectory(pastaConfig);
         var caminhoBanco = Path.Combine(dirTemp, "corrompido.db");
         File.WriteAllBytes(caminhoBanco, new byte[] { 0xDE, 0xAD, 0xBE, 0xEF, 0x00, 0x01 });
 
@@ -39,6 +42,8 @@ public class CorrompidoTests
             UseShellExecute = false
         };
         psi.EnvironmentVariables["SLINKYFINANCE_DB_PATH"] = caminhoBanco;
+        psi.EnvironmentVariables["SLINKYFINANCE_DATA_DIR"] = pastaDados;
+        psi.EnvironmentVariables["SLINKYFINANCE_CONFIG_DIR"] = pastaConfig;
         using var processo = Process.Start(psi)!;
         using var automacao = new UIA3Automation();
         try

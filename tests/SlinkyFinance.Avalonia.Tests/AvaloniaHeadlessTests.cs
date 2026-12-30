@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SlinkyFinance.Avalonia.Dialogos;
 using SlinkyFinance.Data;
 using SlinkyFinance.Models;
@@ -422,6 +423,483 @@ public sealed class AvaloniaHeadlessTests(AvaloniaHeadlessFixture fixture)
             Assert.Equal("", campo.Text);
         });
     }
+
+    [Fact]
+    public async Task CartaoDialog_ValidaEntradaESalvaCompra()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+            var dialogo = new CartaoDialog(ambiente.Servicos);
+            dialogo.Configurar(null);
+            dialogo.Show();
+            try
+            {
+                var nome = dialogo.FindControl<TextBox>("CampoNome")!;
+                var valor = dialogo.FindControl<TextBox>("CampoValor")!;
+                var entrada = dialogo.FindControl<TextBox>("CampoEntrada")!;
+                var parcelas = dialogo.FindControl<TextBox>("CampoParcelas")!;
+                var erro = dialogo.FindControl<TextBlock>("TxtErro")!;
+                var salvar = dialogo.FindControl<Button>("BotaoSalvar")!;
+
+                nome.Text = "Acordo";
+                parcelas.Text = "16";
+                valor.Text = "0";
+                entrada.Text = "0";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(dialogo.IsVisible);
+                Assert.True(erro.IsVisible);
+                Assert.Equal("Valor deve ser positivo", erro.Text);
+                Assert.Empty(ambiente.Servicos.Cartao.ListarTodas());
+
+                // entrada igual ao total zera o financiado e precisa ser recusada
+                valor.Text = "1.386,56";
+                entrada.Text = "1.386,56";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(dialogo.IsVisible);
+                Assert.Equal("Entrada deve ser menor que o valor total", erro.Text);
+                Assert.Empty(ambiente.Servicos.Cartao.ListarTodas());
+
+                entrada.Text = "75,33";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogo.IsVisible);
+                CompraCartaoCredito compra = Assert.Single(ambiente.Servicos.Cartao.ListarTodas());
+                Assert.Equal("Acordo", compra.Nome);
+                Assert.Equal(1386_56, compra.ValorTotalCentavos);
+                Assert.Equal(75_33, compra.ValorEntradaCentavos);
+                Assert.Equal(16, compra.Parcelas);
+                Assert.Equal(0, compra.ParcelasPagas);
+                Assert.Equal(Database.CarteiraBancoId, compra.CarteiraId);
+                Assert.Equal(
+                    DateOnly.FromDateTime(DateTime.Today.AddMonths(1)),
+                    compra.Vencimento);
+                Assert.Equal(1386_56 - 75_33, ambiente.Servicos.Cartao.CalcularTotalAbertoCentavos());
+                Assert.Equal(500_00 - 75_33, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task CartaoDialog_PagarParcela_AtualizaEstadoEDebitaCarteira()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+            var hoje = DateOnly.FromDateTime(DateTime.Today);
+            ambiente.Servicos.Cartao.Salvar(
+                null, "Curso", 100_00, 2, 0, hoje.AddMonths(1), Database.CarteiraBancoId);
+            var compra = Assert.Single(ambiente.Servicos.Cartao.ListarTodas());
+
+            var dialogo = new CartaoDialog(ambiente.Servicos);
+            dialogo.Configurar(compra);
+            dialogo.Show();
+            try
+            {
+                var painel = dialogo.FindControl<Border>("PainelPagamento")!;
+                var valorPagamento = dialogo.FindControl<TextBox>("CampoValorPagamento")!;
+                var pagar = dialogo.FindControl<Button>("BotaoPagar")!;
+
+                Assert.True(painel.IsVisible);
+                Assert.Equal("50,00", valorPagamento.Text);
+
+                pagar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.True(dialogo.IsVisible);
+                var apos = ambiente.Servicos.Cartao.BuscarPorId(compra.Id)!;
+                Assert.Equal(1, apos.ParcelasPagas);
+                Assert.Equal("1", dialogo.FindControl<TextBox>("CampoPagas")!.Text);
+                Assert.Equal(450_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+
+                pagar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(painel.IsVisible);
+                Assert.Equal(2, ambiente.Servicos.Cartao.BuscarPorId(compra.Id)!.ParcelasPagas);
+                Assert.Equal(400_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task CarteirasDialog_SalvaAsDuasCarteirasOuNada()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+
+            var dialogo = new CarteirasDialog(ambiente.Servicos);
+            dialogo.Show();
+            try
+            {
+                var banco = dialogo.FindControl<TextBox>("CampoBanco")!;
+                var dinheiro = dialogo.FindControl<TextBox>("CampoDinheiro")!;
+                var erro = dialogo.FindControl<TextBlock>("TxtErro")!;
+                var salvar = BotaoComTexto(dialogo, "Salvar");
+
+                // valor inválido na segunda carteira: a primeira não pode ficar aplicada
+                banco.Text = "100,00";
+                dinheiro.Text = "-1,00";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.True(dialogo.IsVisible);
+                Assert.True(erro.IsVisible);
+                Assert.Equal("Valor inválido", erro.Text);
+                Assert.Equal(0, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+                Assert.Equal(0, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraDinheiroFisicoId));
+
+                dinheiro.Text = "50,00";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogo.IsVisible);
+                Assert.Equal(100_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+                Assert.Equal(50_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraDinheiroFisicoId));
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task CarteirasDialog_Cancelar_NaoAlteraSaldos()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 100_00);
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraDinheiroFisicoId, 50_00);
+
+            var dialogo = new CarteirasDialog(ambiente.Servicos);
+            dialogo.Show();
+            try
+            {
+                dialogo.FindControl<TextBox>("CampoBanco")!.Text = "999,00";
+                dialogo.FindControl<TextBox>("CampoDinheiro")!.Text = "888,00";
+                BotaoComTexto(dialogo, "Cancelar").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogo.IsVisible);
+                Assert.Equal(100_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+                Assert.Equal(50_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraDinheiroFisicoId));
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task TransferenciaDialog_ValidaESalvaTransferencia()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 200_00);
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraDinheiroFisicoId, 50_00);
+
+            var dialogo = new TransferenciaDialog(ambiente.Servicos);
+            dialogo.Show();
+            try
+            {
+                var valor = dialogo.FindControl<TextBox>("CampoValor")!;
+                var erro = dialogo.FindControl<TextBlock>("TxtErro")!;
+                var transferir = BotaoComTexto(dialogo, "Transferir");
+
+                valor.Text = "0";
+                transferir.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(dialogo.IsVisible);
+                Assert.Equal("Valor deve ser positivo", erro.Text);
+                Assert.Equal(200_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+
+                var origem = dialogo.FindControl<ComboBox>("ComboOrigem")!.SelectedItem;
+                dialogo.FindControl<ComboBox>("ComboDestino")!.SelectedItem = origem;
+                valor.Text = "75,00";
+                transferir.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(dialogo.IsVisible);
+                Assert.Equal("Escolha carteiras diferentes", erro.Text);
+
+                dialogo.FindControl<ComboBox>("ComboDestino")!.SelectedIndex = 1;
+                dialogo.FindControl<TextBox>("CampoComentario")!.Text = "guarda";
+                transferir.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogo.IsVisible);
+                Assert.Equal(125_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+                Assert.Equal(125_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraDinheiroFisicoId));
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task EmprestimoDialog_ValidaESalvaComESemMovimentacao()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+
+            var dialogo = new EmprestimoDialog(ambiente.Servicos);
+            dialogo.Configurar(null);
+            dialogo.Show();
+            try
+            {
+                var nome = dialogo.FindControl<TextBox>("CampoNome")!;
+                var valor = dialogo.FindControl<TextBox>("CampoValor")!;
+                var erro = dialogo.FindControl<TextBlock>("TxtErro")!;
+                var salvar = dialogo.FindControl<Button>("BotaoSalvar")!;
+
+                valor.Text = "100,00";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(dialogo.IsVisible);
+                Assert.Equal("Nome não pode estar vazio", erro.Text);
+
+                nome.Text = "Ana";
+                valor.Text = "0";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(dialogo.IsVisible);
+                Assert.Equal("Valor deve ser positivo", erro.Text);
+                Assert.Empty(ambiente.Servicos.Emprestimos.ListarTodas());
+
+                valor.Text = "100,00";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogo.IsVisible);
+                Emprestimo emprestimo = Assert.Single(ambiente.Servicos.Emprestimos.ListarTodas());
+                Assert.Equal(TipoEmprestimo.Emprestei, emprestimo.Tipo);
+                Assert.Equal("Ana", emprestimo.Nome);
+                Assert.Equal(100_00, emprestimo.ValorCentavos);
+                Assert.Equal(DateOnly.FromDateTime(DateTime.Today), emprestimo.DataPagamento);
+                Assert.True(emprestimo.GerarMovimentacao);
+                Assert.Equal(400_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+
+            // "somente anotação" (D-30): registra a dívida sem mexer na carteira
+            var dialogoAnotacao = new EmprestimoDialog(ambiente.Servicos);
+            dialogoAnotacao.Configurar(null);
+            dialogoAnotacao.Show();
+            try
+            {
+                dialogoAnotacao.FindControl<TextBox>("CampoNome")!.Text = "Bia";
+                dialogoAnotacao.FindControl<TextBox>("CampoValor")!.Text = "50,00";
+                dialogoAnotacao.FindControl<CheckBox>("CheckSomenteAnotacao")!.IsChecked = true;
+                dialogoAnotacao.FindControl<Button>("BotaoSalvar")!
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogoAnotacao.IsVisible);
+                Emprestimo anotacao = ambiente.Servicos.Emprestimos.ListarTodas()
+                    .Single(e => e.Nome == "Bia");
+                Assert.False(anotacao.GerarMovimentacao);
+                Assert.Null(anotacao.TransacaoId);
+                Assert.Equal(400_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+            }
+            finally
+            {
+                if (dialogoAnotacao.IsVisible)
+                {
+                    dialogoAnotacao.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task PagamentoPessoalDialog_SalvaEPagarAvancaVencimentoEDebita()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            ambiente.Servicos.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 200_00);
+
+            var dialogo = new PagamentoPessoalDialog(ambiente.Servicos);
+            dialogo.Configurar(null);
+            dialogo.Show();
+            try
+            {
+                var nome = dialogo.FindControl<TextBox>("CampoNome")!;
+                var valor = dialogo.FindControl<TextBox>("CampoValor")!;
+                var erro = dialogo.FindControl<TextBlock>("TxtErro")!;
+                var salvar = dialogo.FindControl<Button>("BotaoSalvar")!;
+
+                nome.Text = "Streaming";
+                valor.Text = "0";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(dialogo.IsVisible);
+                Assert.Equal("Valor deve ser positivo", erro.Text);
+                Assert.Empty(ambiente.Servicos.PagamentosPessoais.ListarTodas());
+
+                valor.Text = "55,00";
+                dialogo.FindControl<TextBox>("CampoComentario")!.Text = "plano";
+                salvar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogo.IsVisible);
+                PagamentoPessoal salvo = Assert.Single(ambiente.Servicos.PagamentosPessoais.ListarTodas());
+                Assert.Equal("Streaming", salvo.Nome);
+                Assert.Equal(55_00, salvo.ValorCentavos);
+                Assert.Equal("plano", salvo.Comentario);
+                Assert.True(salvo.Ativo);
+                Assert.Equal(
+                    DateOnly.FromDateTime(DateTime.Today.AddMonths(1)),
+                    salvo.ProximoVencimento);
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+
+            var salvo2 = Assert.Single(ambiente.Servicos.PagamentosPessoais.ListarTodas());
+            var edicao = new PagamentoPessoalDialog(ambiente.Servicos);
+            edicao.Configurar(salvo2);
+            edicao.Show();
+            try
+            {
+                Assert.True(edicao.FindControl<Border>("PainelPagar")!.IsVisible);
+                edicao.FindControl<Button>("BotaoPagar")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.True(edicao.IsVisible);
+                PagamentoPessoal pago = Assert.Single(ambiente.Servicos.PagamentosPessoais.ListarTodas());
+                Assert.Equal(
+                    PagamentoPessoal.ProximoMes(salvo2.ProximoVencimento),
+                    pago.ProximoVencimento);
+                Assert.Equal(145_00, ambiente.Servicos.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+                Transacao saida = Assert.Single(ListarTodas(ambiente));
+                Assert.Equal(TipoTransacao.Saida, saida.Tipo);
+                Assert.Equal(55_00, saida.ValorCentavos);
+                Assert.Equal("A pagar: Streaming", saida.Descricao);
+            }
+            finally
+            {
+                if (edicao.IsVisible)
+                {
+                    edicao.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task PagamentoPessoalDialog_PagarSemSaldo_MostraErroENaoAvancaVencimento()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            var hoje = DateOnly.FromDateTime(DateTime.Today);
+            ambiente.Servicos.PagamentosPessoais.Salvar(
+                null, "Internet", 100_00, hoje.AddDays(5), true, "");
+            var salvo = Assert.Single(ambiente.Servicos.PagamentosPessoais.ListarTodas());
+
+            var dialogo = new PagamentoPessoalDialog(ambiente.Servicos);
+            dialogo.Configurar(salvo);
+            dialogo.Show();
+            try
+            {
+                dialogo.FindControl<Button>("BotaoPagar")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.True(dialogo.IsVisible);
+                Assert.Equal("Saldo insuficiente", dialogo.FindControl<TextBlock>("TxtErro")!.Text);
+                var apos = Assert.Single(ambiente.Servicos.PagamentosPessoais.ListarTodas());
+                Assert.Equal(hoje.AddDays(5), apos.ProximoVencimento);
+                Assert.Empty(ListarTodas(ambiente));
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task MetaDialog_EdicaoAtualizaMetaExistente()
+    {
+        await ExecutarNaUiAsync(() =>
+        {
+            MontarApp();
+            using var ambiente = new AmbienteTeste();
+            ambiente.Servicos.Metas.CriarMeta("Viagem", 300_00);
+            Meta meta = Assert.Single(ambiente.Servicos.Metas.ListarTodasMetas());
+
+            var dialogo = new MetaDialog(ambiente.Servicos);
+            dialogo.Configurar(meta);
+            dialogo.Show();
+            try
+            {
+                Assert.True(dialogo.FindControl<StackPanel>("BoxProgresso")!.IsVisible);
+                Assert.Equal("300,00", dialogo.FindControl<TextBox>("CampoValor")!.Text);
+                Assert.Equal("Atualizar", dialogo.FindControl<Button>("BotaoSalvar")!.Content);
+
+                dialogo.FindControl<TextBox>("CampoNome")!.Text = "Viagem Europa";
+                dialogo.FindControl<TextBox>("CampoValor")!.Text = "450,00";
+                dialogo.FindControl<Button>("BotaoSalvar")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                Assert.False(dialogo.IsVisible);
+                Meta atualizada = Assert.Single(ambiente.Servicos.Metas.ListarTodasMetas());
+                Assert.Equal(meta.Id, atualizada.Id);
+                Assert.Equal("Viagem Europa", atualizada.Nome);
+                Assert.Equal(450_00, atualizada.AlvoCentavos);
+            }
+            finally
+            {
+                if (dialogo.IsVisible)
+                {
+                    dialogo.Close();
+                }
+            }
+        });
+    }
+
+    private static Button BotaoComTexto(Window janela, string texto) =>
+        janela.GetVisualDescendants()
+            .OfType<Button>()
+            .Single(b => string.Equals(b.Content as string, texto, StringComparison.Ordinal));
 
     private static AppAvalonia MontarApp()
     {

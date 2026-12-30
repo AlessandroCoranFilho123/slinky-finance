@@ -50,8 +50,45 @@ public class CartaoAcordoTests : IDisposable
     [Fact]
     public void Cadastrar_EntradaMaiorQueTotal_Recusa()
     {
-        Assert.Throws<ArgumentException>(() =>
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+
+        var excecao = Assert.Throws<ArgumentException>(() =>
             _app.Cartao.Salvar(null, "X", 100_00, 2, 0, Hoje, Database.CarteiraBancoId, valorEntradaCentavos: 100_01));
+
+        Assert.Equal("Entrada deve ser menor que o valor total", excecao.Message);
+        Assert.Empty(_app.Cartao.ListarTodas());
+        Assert.Empty(_app.TransacaoRepo.ListarTodas());
+        Assert.Equal(500_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+    }
+
+    [Fact]
+    public void Cadastrar_EntradaIgualAoTotal_RecusaSemFinanciarZero()
+    {
+        // com entrada igual ao total não sobra valor financiado: o acordo não pode
+        // nascer com parcelas em aberto de R$ 0,00 que falham ao pagar (SF-048)
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+
+        var excecao = Assert.Throws<ArgumentException>(() =>
+            _app.Cartao.Salvar(null, "X", 100_00, 2, 0, Hoje, Database.CarteiraBancoId, valorEntradaCentavos: 100_00));
+
+        Assert.Equal("Entrada deve ser menor que o valor total", excecao.Message);
+        Assert.Empty(_app.Cartao.ListarTodas());
+        Assert.Empty(_app.TransacaoRepo.ListarTodas());
+        Assert.Equal(500_00, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+    }
+
+    [Fact]
+    public void Cadastrar_EntradaUmCentavoMenorQueTotal_FinanciaUmCentavo()
+    {
+        _app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+
+        _app.Cartao.Salvar(null, "X", 100_00, 1, 0, Hoje, Database.CarteiraBancoId, valorEntradaCentavos: 99_99);
+
+        var compra = Assert.Single(_app.Cartao.ListarTodas());
+        Assert.Equal(1, compra.ValorFinanciadoCentavos);
+        Assert.Equal(1, compra.TotalAbertoCentavos);
+        Assert.Equal(1, _app.Cartao.CalcularTotalAbertoCentavos());
+        Assert.Equal(500_00 - 99_99, _app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
     }
 
     [Fact]
