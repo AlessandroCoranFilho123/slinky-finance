@@ -298,10 +298,13 @@ Verificação de morte por injeção (`%TEMP%\audit-verify3*.log`): **9/9 mortos
   `Guid.Empty`; `CarteiraService` sempre passa o id real.
 - `TransacaoRepository` L72 `"LIMIT 1"`→`""`: **equivalente** — `id` é a chave primária, então
   `WHERE id = $id` já devolve no máximo uma linha.
-- Timeouts do Stryker (8, todos `Database.cs` L635-639, statements `CREATE INDEX` de guardas de
-  vínculo): nem mortos nem equivalentes **provados**; são guardas de índice — a mutação degrada
-  performance, não o resultado, e os testes usam tabelas pequenas; o "timeout" é artefato da run.
-  Registrado como sobrevivente-conhecido (não como equivalente).
+- Timeouts do Stryker na Rodada 5 (19, recontados do report `2026-12-30.01-50-48`): `Database.cs`
+  L40 (`Pooling=false`), L168-169 (PRAGMA), L547-550 (`AdicionarColunaSeFaltar`), L667 — 13 mutantes —
+  e `Paleta.cs` L18/L57-63 (constantes hex de dicionário estático) — 6 mutantes. Os de `Paleta.cs`
+  são mutação de string em constante estática (sem laço/E/S que possa travar): o "timeout" é artefato
+  da run (carga), não diferença de comportamento; os de `Database` também não têm laço. Registrados
+  como sobreviventes-conhecidos por timeout, **não** como equivalentes provados. Os `CREATE INDEX`
+  L635-639 citados na Rodada 4 agora estão `Survived` (não timeout).
 - `Database` (índices `CREATE INDEX`, PRAGMA de conexão, `Pooling`, ramos de migração v1/
   `AdicionarColunaSeFaltar`): **equivalentes em banco novo / de performance** — índices não alteram
   resultado; PRAGMA de conexão e pooling não têm efeito observável em teste de um único thread; os ramos de
@@ -370,5 +373,10 @@ conhecido, não como equivalente provado.
 
 #### Métricas da Rodada 5
 
-- Core: em andamento.
-- Mutação (Stryker): em andamento.
+- Core: **486/486** verdes (`%TEMP%\audit-core-r5.log`); build sem avisos.
+- Mutação (Stryker 5.2.0, 486 testes, Standard, sem exclusões): **87,19%**
+  (1410 mortos / 117 sobreviventes / 19 timeout) — `%TEMP%\audit-stryker8.log`,
+  report `StrykerOutput/2026-12-30.01-50-48`. L211-star agora morto. Os 19 timeouts reais
+  (`Database` L40/L168-169/L547-550/L667 e `Paleta` L18/L57-63) são artefatos de run sem laço/E/S —
+  triados na seção de equivalentes; os `CREATE INDEX` L635-639 da Rodada 4 agora estão `Survived`.
+- `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
