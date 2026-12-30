@@ -386,3 +386,134 @@ conhecido, não como equivalente provado.
   (`Database` L40/L168-169/L547-550/L667 e `Paleta` L18/L57-63) são artefatos de run sem laço/E/S —
   triados na seção de equivalentes; os `CREATE INDEX` L635-639 da Rodada 4 agora estão `Survived`.
 - `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
+
+### Rodada 6 (concluída)
+
+- Início/fim: 2026-12-30. Commits `70832dd` (testes) e este commit (estado).
+- **Nota oficial: 9,1 / 10** (91/100; +0,1 vs Rodada 5). Rubrica:
+  #1 24/25, #2 18/20, #3 18/20, #4 9/10, #5 9/10, #6 5/5, #7 4/5, #8 4/5.
+- Auditor confirmou de forma independente: build 0 erros/0 avisos; Core **508/508** (4 execuções),
+  Avalonia headless **20/20**, GUI **22/22**; cobertura de linha do Core **88,55%**
+  (Database 94,9%, TransacaoRepository 94,0%, BackupService 92,6%, LogArquivo 100%,
+  AtualizacaoService 63,5%); Stryker 91,95% recontado; integridade 5 violações (só produções
+  autorizadas da Rodada 1), 14 alertas, **0 violação de teste**.
+
+#### Testes novos (Core 486 → 508; +22)
+
+- `tests/SlinkyFinance.Tests/MigracaoLegadoTests.cs` (17): migração v0→v1 com esquemas legados
+  parciais (`compra`, `emprestimo`, `cartao_pagamento`), backup/log de reparo exatos, sem-reparo,
+  colisão de backup, `foreign_key_check` abortando com rollback, FK religada, `carteira_id` de
+  transação legada nula, 16 índices, PRAGMAs/pooling, `Dispose` liberando o arquivo, banco novo sem
+  backup, FTS5 `integrity-check` após exclusão, fallbacks de repositórios com colunas nulas.
+- `tests/SlinkyFinance.Tests/ManutencaoTests.cs` (+2): poda de backup ignora `financas-*.db` fora
+  do padrão; rotação de log ignora arquivos fora de `{baseNome}-*.log`.
+- `tests/SlinkyFinance.Tests/AtualizacaoTests.cs` (+3): caminho de controle padrão em
+  `Database.PastaConfig`/`atualizacao.json`, primeiro asset `SlinkyFinance-Setup-*` escolhido,
+  cancelamento com processo já encerrado.
+
+#### Prova por injeção (22 casos)
+
+`%TEMP%\audit-verify6-*.log`: **21 MORTO** (casos 01-09, 11-18, 20-22; o caso 19 `LogGlob` foi
+corrigido de `$""` inválido de sintaxe para `""` e confirmado MORTO). O único SOBREVIVEU,
+`10_DbPragmaConexao` (remover `Database.cs:168`), é **equivalente comprovado por medição**:
+a `e_sqlite3.dll` do provider é compilada com `DEFAULT_FOREIGN_KEYS` e `PRAGMA foreign_keys` já
+retorna 1 em conexão nova.
+
+#### Métricas da Rodada 6
+
+- Core: **508/508** verdes (`%TEMP%\audit-core-r6.log`); build sem avisos.
+- Cobertura de linha Core (dotnet-coverage 18.12.0): **88,55%** (2142 cobertas / 129 não /
+  148 parciais; bloco 92,82%) — `%TEMP%\audit-cov-r6.xml`.
+- Mutações (Stryker 5.2.0, 508 testes, Standard, sem exclusões): **91,95%**
+  (1507 mortos / 55 sobreviventes / 0 timeout / 77 NoCoverage / 329 Ignored / 48 CompileError;
+  2016 mutantes) — `%TEMP%\audit-stryker-r6.log`, report
+  `%TEMP%\slinky-audit-proof\StrykerOutput\2026-12-30.11-23-12\reports\mutation-report.json`.
+  vs Rodada 5: 87,19% → 91,95%, sobreviventes 117 → 55, timeouts 19 → 0.
+- `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
+
+#### Triagem um a um dos 55 sobreviventes
+
+- `ContrasteCores` L48 `<=`→`<` (1): **equivalente** — `valor` é byte, `v = valor/255` nunca vale
+  0,03928 exato (0,03928×255 = 10,0164).
+- `Database` (20):
+  - L168 stmt/string (2): **equivalente** (`DEFAULT_FOREIGN_KEYS` medido no `e_sqlite3.dll`).
+  - L203 `Rollback()` removido (1): **equivalente** — `using` descarta transação não commitada
+    e o SQLite faz rollback.
+  - L264 `MigrarColunasTransacao` removido na migração (1): **equivalente** — `Initialize` L221
+    chama o mesmo método depois.
+  - L351-353 `CREATE INDEX` stmt/string (6): **equivalente** — os mesmos índices são recriados
+    por `CriarIndices` L629-630/L638.
+  - L368 `PRAGMA user_version` stmt/string (2): **equivalente** — `Initialize` L225 grava
+    `user_version` logo depois.
+  - L380 `+`→`-` na condição de log (1): **MATÁVEL** — lacuna para a Rodada 7 (caso com
+    `reparoCompra=0`, `reparoEmprestimo>0`, `orfaosPagamento=0`).
+  - L392 `||`→`&&` em `BackupPreMigracao` (1): **equivalente no alcance** — quando a migração roda
+    o arquivo já existe (Connection abriu/criou) e não está vazio (tem tabela legada).
+  - L550/L552 `"TEXT"`→`""` (2): **equivalente** — tipo transitório da coluna antes do rebuild;
+    a tabela recriada define `TEXT`.
+  - L568 `break` removido (1): **equivalente** — só continua varrendo `PRAGMA table_info`.
+  - L645 `"transacao_fts"`→`""` (1): **equivalente** — força `rebuild` extra idempotente.
+  - L667 gatilho `transacao_ad` (DELETE) stmt/string (2): **MATÁVEL** — lacuna para a Rodada 7
+    (teste atual só faz `integrity-check` sem rank; com rank 1 ou busca direta no FTS falha).
+- `TransacaoRepository` (5): L72 `"LIMIT 1"` equivalente (id é PK); L96/L102 `PossuiBusca`/
+  `filtrarTexto` equivalentes (busca em branco → `""`); L155 `Guid.Empty` equivalente na prática
+  (nenhum chamador passa vazio); L221 `" AND "`→`""` **equivalente provado** — experimento do
+  auditor em SQLite/FTS5 mostrou justaposição = AND implícito (`'mercado* semana*'` ≡
+  `'mercado* AND semana*'`).
+- `Meta` L35 `<`→`<=` (1): **equivalente** sob o invariante `AtualCentavos >= 0`; `Retirar(0)` já
+  testado (`FortalecimentoMutacaoTests.cs:109`).
+- `PlatformPaths` (5): L10 `"XDG_DATA_HOME"`, L12 `".local/share"`, L18 `"XDG_CONFIG_HOME"`,
+  L20 `".config"` (4): **não equivalentes em Linux**, inobserváveis no host Windows atual (precisa
+  runner Linux/CI); L15 `"SLINKYFINANCE_CONFIG_DIR"` (1): **MATÁVEL em Windows** — lacuna Rodada 7.
+- `AtualizacaoService` (7):
+  - L83 `> 0`→`>= 0` (1): **equivalente** (array vazio itera zero vezes; não-array lança nos dois).
+  - L103 bloco do `catch` (1): **artefato CS0161 do Stryker** — `catch {}` não compila
+    (auditor reproduziu em projeto descartável); não é mutante comportamental.
+  - L132 `return` em pasta inexistente (1): **equivalente** — sem o return, `EnumerateFiles` lança
+    DirectoryNotFoundException capturada pelo catch externo (mesmo efeito observável).
+  - L220 `<`→`<=` (1): **não observável de forma determinística** (limite em milissegundos;
+    diferença só no tick exato).
+  - L230 `Task.Delay` removido (1): **não observável de forma limpa** — vira busy-wait; resultado
+    e cancelamento inalterados (L222 relança cancelamento).
+  - L230 `ConfigureAwait(false)`→`true` (1): **equivalente** nos testes/host sem
+    SynchronizationContext; continuação no mesmo contexto não altera contrato.
+  - L233 condicional final `HasExited` (1): **MATÁVEL** (janela `TimeSpan.Zero` + processo já
+    encerrado) — lacuna Rodada 7.
+- `BackupService` (3): L28/L29 `Pooling=false`→`true` (2): **não provados equivalentes** —
+  auditor aponta bloqueio de arquivo observável; investigar/provar na Rodada 7; L33
+  `backupConn.Open()` removido (1): **equivalente** — `BackupDatabase` abre a conexão de destino
+  internamente (mutante sobrevive aos testes de backup).
+- `CartaoCreditoService` (7): L46 `return` no cadastro novo (1): **equivalente** — `AtualizarCompra`
+  no mesmo id recém-inserido não altera entrada/parcelas (valores iguais); L173 `return` com entrada
+  igual (1): **MATÁVEL** — editar só o nome recria pagamento/transação de entrada (IDs mudam);
+  L177 `entrada?.Data ?? hoje` sem o lado esquerdo (1): **MATÁVEL** — preservar competência de
+  entrada existente com data antiga; L203 `return` parcelas iguais (1): **equivalente** —
+  `restantes=0` não executa laço; L209 `>=` (1): **equivalente** — guarda L201 já retorna em
+  igualdade; L216 `return` após adicionar (1): **equivalente** — `restantes<0` não executa laço;
+  L295 ternário `TransacaoId` nulo (1): **equivalente** — só chamado sob guarda
+  `TransacaoId is not null`.
+- `CarteiraService` L14 `CarteiraPadrao()?.Id ?? BancoId` (1): **equivalente** — os dois lados
+  devolvem `Database.CarteiraBancoId` (o Id procurado é a constante).
+- `TransacaoCsvExporter` L13 `new UTF8Encoding(false)`→`true` (1): **MATÁVEL** — gera BOM duplicado
+  (bytes 0-2 BOM + BOM do `\uFEFF` no texto); teste atual só olha os 3 primeiros bytes.
+- `TransacaoService` (4): L139 `retirado <= 0`→`< 0` (1): **inalcançável** (já documentado R3);
+  L285 `&&`→`||` (1): **equivalente sob invariantes** — `CarteiraId` vem não-nulo do repositório e
+  saldo não-negativo é garantido; L297 `??` trocado (2): **MATÁVEIS** — precedência
+  (`t.Categoria` vs argumento) e fallback para linha legada com categoria nula.
+
+Resumo: 55 sobreviventes = **39** equivalentes/inalcançáveis/artefato + **4** de plataforma
+(PlatformPaths XDG, inobserváveis no Windows) + **2** Pooling não provados + **10** matáveis
+(`Database` L380, L667×2; `AtualizacaoService` L233; `PlatformPaths` L15; `CartaoCreditoService`
+L173/L177; `TransacaoCsvExporter` L13; `TransacaoService` L297×2).
+
+#### Pendências abertas (para a Rodada 7)
+
+1. FTS DELETE `Database.cs:667`: usar `integrity-check` com rank 1 e/ou busca direta no FTS.
+2. `AtualizacaoService.cs:233-236` (janela zero + processo encerrado) e `DeveVerificarHoje` com
+   JSON inválido (`:253,258`); filtros IOException e `PastaAtualizacao`.
+3. `Database.cs:380`: cenário só com empréstimo órfão (compra=0, pagamento=0) para desmascarar `+`→`-`.
+4. Demais matáveis: PlatformPaths L15 (`ConfigDirectory` com env), CartaoCredito L173/L177,
+   CsvExporter L13 (BOM duplicado), TransacaoService L297×2.
+5. Investigar BackupService L28/L29 (Pooling) e provar/triar.
+6. Externos: push para confirmar GUI no `windows-latest`; decisão de produto do auto-update
+   Avalonia Linux; CI Linux para PlatformPaths XDG.
