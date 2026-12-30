@@ -337,4 +337,7 @@ FTS5 (fica como sobrevivente conhecido, não como equivalente provado).
 #### Métricas da Rodada 4
 
 - Core: **485/485** verdes (`%TEMP%\audit-core-r4b.log`); build sem avisos.
-- Mutação (Stryker): em andamento.
+- Mutação (Stryker 5.2.0, 485 testes, Standard, sem exclusões): **86,82%**
+  (1415 mortos / 123 sobreviventes / 8 timeout) — `%TEMP%\audit-stryker7.log`,
+  report `StrykerOutput/2026-12-30.01-08-35`.
+- `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
