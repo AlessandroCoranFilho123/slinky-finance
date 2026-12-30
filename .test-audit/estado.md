@@ -1,0 +1,186 @@
+# Auditoria de testes — estado
+
+## Baseline oficial (Fase 3)
+
+- Nota oficial: **6,0 / 10** (69/100 = 6,9, limitada pelo teto de teste instável e, conservadoramente, por comportamento crítico sem teste).
+- Rubrica: #1 19/25, #2 16/20, #3 13/20, #4 8/10, #5 7/10, #6 1/5, #7 3/5, #8 2/5. Sem N/A.
+- Suítes: Core 343/343 estável (3 execuções); Avalonia headless 11/11 estável (3 execuções); GUI WPF 20/20 no filtro CI, instável nas execuções completas (falhas em `AlinhamentoTests.BotoesDoDialogoEdicao_NaMesmaLinha` por foco e `CapturaTests.CapturarCalendarioNosDoisTemas` por popup não encontrado).
+- Mutação manual: 10 mutantes, 9 mortos, 1 sobrevivente (M4: `CartaoCreditoService.cs:334` `>` → `>=`, entrada igual ao total sem teste).
+- Ferramentas de cobertura/mutação ausentes na Fase 3; `dotnet-coverage` 18.12.0 e `dotnet-stryker` 5.2.0 instalados como ferramentas locais (`dotnet-tools.json`) para a Fase 4.
+- `.test-audit/baseline.json` criado na Fase 0; não deve ser recriado/removido.
+
+## Plano da Fase 4
+
+Lacunas priorizadas (maior severidade primeiro):
+
+1. Integração da orquestração de atualização (WPF/Avalonia) e serviço de atualização.
+2. Limite `entrada == total` (mutante M4) e outros limites de dinheiro.
+3. Isolamento e determinismo da suíte GUI WPF (sleeps fixos, foco, settings real do usuário, testes excluídos do CI).
+4. Asserções fracas e cobertura de falhas de E/S (backup, log) e entradas difíceis.
+5. Fluxos de diálogo da UI Avalonia (salvar/cancelar/validação) além de Meta/Transação.
+6. Execução automática: um comando para todas as suítes e CI em push/PR.
+7. Cobertura e mutação com ferramenta, mantendo limites e sem excluir arquivos.
+
+## Rodadas
+
+### Rodada 1 (concluída)
+
+- Início: 2026-12-28. Fim: 2026-12-29.
+- **Nota oficial: 8,5 / 10** (baseline 6,0). Rubrica do auditor:
+  #1 22/25, #2 19/20, #3 14/20, #4 9/10, #5 8/10, #6 5/5, #7 4/5, #8 4/5. Nenhuma trava aplicada.
+- O auditor executou e confirmou: build limpo; Core 448/448 ×2; Avalonia 20/20 ×2; GUI 22/22 ×3;
+  `integridade.py check` (5 violações = só as produções autorizadas, 0 violação de teste); diff dos
+  testes editados linha a linha sem asserção enfraquecida; 0 `Thread.Sleep`/skip/only em `tests/`;
+  Stryker 83,22% confirmado no report (sem exclusões); cópia de prova byte-idêntica à árvore;
+  cobertura reproduzida.
+- Ressalvas do auditor (incorporadas abaixo): cobertura Core refeita com o conjunto final; logs de
+  prova manual provam morte do mutante no teste-alvo (sobrevivência vem da run completa do Stryker);
+  metodologia de cobertura declarada.
+
+#### Mudanças de produção autorizadas pelo usuário (refatoração para testabilidade)
+
+- `PlatformPaths.ResolveOverride` + overrides `SLINKYFINANCE_DATA_DIR`/`SLINKYFINANCE_CONFIG_DIR`;
+  `Database.MigrarDadosDaMarcaAntiga` pula quando `SLINKYFINANCE_DB_PATH` ou `SLINKYFINANCE_DATA_DIR` está definido.
+  Motivo: testes GUI não podem tocar `%APPDATA%\SlinkyFinance` real (`settings.json`/`erro.log`).
+- `CartaoCreditoService.Validar`: recusa `valorEntradaCentavos >= valorTotalCentavos` com
+  "Entrada deve ser menor que o valor total" (contrato escolhido pelo usuário: entrada == total é rejeitada).
+- `AtualizacaoService`: sobrecargas com `HttpClient`/URL injetáveis (`VerificarNovaVersaoAsync`,
+  `BaixarInstaladorAsync`) e nova `AtualizacaoFluxo` (orquestração download → hash → confirmação →
+  instalação) sem mudança de comportamento observável. `MainWindow.xaml.cs` (WPF) passou a usar
+  `AtualizacaoFluxo.PodeInstalar`/`ExecutarAsync`. Avalonia mantém o fluxo "abrir página de download"
+  (instalador Inno é só Windows; auto-update Linux é fatia própria — ver comentário no código).
+
+#### Testes novos/fortalecidos
+
+- Core (`SlinkyFinance.Tests`): `PlatformPathsTests` (override definido/ausente-vazio),
+  `CartaoAcordoTests` (entrada == total recusa sem financiar zero; limite total-1 financia 1 centavo),
+  `AtualizacaoTests` (verificação HTTP com handler fake: setup+hash, sem asset setup, sem html_url,
+  não mais nova, erro HTTP/JSON inválido/sem tag; download: salva+limpa, erro HTTP, cancelado),
+  `AtualizacaoFluxoTests` (11 casos: `PodeInstalar`, todos os statuses, ordem e argumentos),
+  `ManutencaoTests` (backup em pasta aninhada, destino do dia existente intacto, rotação de log:
+  mantém 2 gerações, abaixo/no limite exato).
+- Avalonia headless (`SlinkyFinance.Avalonia.Tests`): 9 diálogos novos (Cartão validar/salvar e
+  pagar parcela, Carteiras salvar atômico/cancelar, Transferência, Empréstimo com/sem movimentação,
+  PagamentoPessoal salvar+pagar e pagar sem saldo, Meta edição).
+- GUI (`SlinkyFinance.GuiTests`): isolamento por `%TEMP%` (`SLINKYFINANCE_DATA_DIR`/`CONFIG_DIR`),
+  remoção de sleeps fixos por esperas por condição, `DataTransacoesTests` cria as 3 transações pela
+  própria UI e valida leitura de `CampoValor`/`ComboCategoria`, calendário abre/seleciona dia/fecha
+  e atualiza o rótulo do botão; `CapturaTests` usa captura condicional (`CapturarQuando`);
+  `Foco.Exigir` espera o processo em primeiro plano; traits `GuiExcluidoCI` removidos (suíte roda
+  inteira no CI).
+
+#### Provas de defeito injetado (cópia temporária `%TEMP%\slinky-audit-proof`, sempre revertida)
+
+- Core: 28 mutantes, **28 mortos** (logs `%TEMP%\audit-proof-*.log`). Observação: o primeiro mutante
+  para `Cadastrar_EntradaUmCentavoMenorQueTotal` (`>` → `> total-1`) era **equivalente** (não muda o
+  comportamento no limite) e por isso sobreviveu; o mutante correto (`>=` → `>= total-1`) matou o teste.
+- Avalonia headless: 9 mutantes, **9 mortos**.
+- GUI: 2 mutantes em `SeletorData` (não fechar ao selecionar; não refletir a data no botão), **2 mortos**.
+- Fonte da cópia conferida como idêntica à árvore de trabalho após as reversões (166 arquivos); o
+  auditor reconfirmou byte-idêntica por hash na rodada.
+- Semântica dos logs: cada log de prova manual roda **um teste filtrado** (`Total: 1`) e prova que o
+  teste-alvo **mata** aquele mutante; a prova de **sobrevivência** (mutante que nenhum teste mata) vem
+  da run completa do Stryker, não desses logs.
+
+#### Bug de teste encontrado e corrigido na rodada
+
+- `DataTransacoesTests` e `CapturaTests` casavam a célula do dia só por `" {dia} de "` + ano. Em
+  29/12 a grade de dezembro mostra 29/11 e 30/11, então o `FirstOrDefault` selecionava/amostrava
+  **29/11** (falhas observadas sob cobertura: `Data: 29/11/2026` != `Data: 29/12/2026` e cor do dia
+  errado). Corrigido com o helper `tests/SlinkyFinance.GuiTests/Calendario.cs` (casa dia + mês + ano).
+- Contrato "Escape fecha o popup do calendário" removido do teste: o `SeletorData` não tem handler de
+  Escape (não é contrato do produto); o teste verifica o comportamento real (selecionar dia fecha o
+  popup e atualiza o botão). Nenhum handler de Escape foi adicionado à produção.
+
+#### Fortalecimento vindo da mutação (Stryker) — 2ª leva de testes
+
+Após a 1ª run limpa do Stryker (76,33%, 272 sobreviventes), foi adicionado
+`tests/SlinkyFinance.Tests/FortalecimentoMutacaoTests.cs` (+2 no `AtualizacaoTests.cs`) com
+**72 testes** mirando sobreviventes não equivalentes:
+
+- mensagens exatas de validação (Cartão, Carteira, Transação, Meta, Empréstimo, PagamentoPessoal, ValorMonetario);
+- limites de dinheiro: pagar/transfers/atualizar com **saldo exato** permitido e o centavo acima recusado
+  (mutantes `>`→`>=` em `CartaoCreditoService.RegistrarPagamento`, `CarteiraService.Transferir`,
+  `TransacaoService.ValidarSaldoAtualizacao/ValidarSaldoSuficienteParaSaida`, `PagamentoPessoalService.MarcarComoPago`);
+- modelo `CompraCartaoCredito`: parcela sem parcelas, última parcela absorvendo resíduo, parcela atual,
+  total aberto fecha em qualquer ponto, status/aviso no limite de 7 dias;
+- `Meta`: Id vazio gera GUID, SemAlvo com alvo 0/nulo, Adicionar/Retirar zero;
+- transações de meta: comentário trimado + descrição exata (Registrar e Atualizar), meta já alcançada,
+  resgate sem saldo, exclusão de entrada que deixaria saldo negativo, edição acima do saldo;
+- exportadores: cabeçalho/numeração/separadores do TXT (sem linha em branco após o último item) e
+  escape de `"`/`;` no CSV;
+- `ContrasteCores`: luminância preto/branco, taxa 21:1, hex vazio lança;
+- `PlatformPaths`: override de ambiente, precedência applicationData > perfil, perfil ausente lança;
+- `Categoria`: rótulos exatos e nenhum vazio;
+- vínculos: descrições exatas (empréstimo, pagamento de cartão, compra legada);
+- repositório de cartão: carteira específica/padrão persistida e lida; sem entrada, `BuscarEntrada` null e edição funciona;
+- `Database`: FK inexistente recusa inserção (PRAGMA foreign_keys), rollback de `EmTransacao`, pasta inexistente criada;
+- `BackupService`: poda mesmo quando o destino do dia já existe;
+- `AtualizacaoService`: download e marcação diária criam pasta inexistente;
+- transferência com comentário nulo persiste vazio (leitura direta no banco do teste).
+
+Correções de teste encontradas no caminho (bug do teste, não do app): casamento da célula do
+calendário só por dia+ano selecionava 29/11 em vez de 29/12 (grade mostra dias do mês anterior) —
+corrigido com `tests/SlinkyFinance.GuiTests/Calendario.cs` (dia + mês + ano).
+
+#### Métricas observadas
+
+- Core: **448/448** verdes (376 anteriores + 72 de fortalecimento). Avalonia headless: **20/20** verdes.
+  GUI: **22/22** verdes em 3 execuções consecutivas (`%TEMP%\audit-gui-det-1..3.log`) e também sob
+  coleta de cobertura.
+- Cobertura de produção (linhas, `dotnet-coverage` 18.12.0, por suite). Metodologia: script
+  `%TEMP%\audit-coverage-prod.py` soma apenas linhas sob `src/` (exclui `obj/` gerado), por
+  `<class filename>`; por isso diverge 1-2 p.p. do line-rate bruto da ferramenta.
+  - suite Core (448 testes, conjunto final) → `SlinkyFinance.Core` **93,5%** (4600/4918) —
+    `%TEMP%\audit-coverage-core2.xml` (a run anterior, 93,0%, era pré-Fortalecimento);
+  - suite Avalonia headless → `SlinkyFinance.Avalonia` **67,0%** (3968/5926), `Core` 49,1%;
+  - suite GUI → `SlinkyFinance` (WPF) **41,3%** (1400/3390), `Core` 33,8%.
+  - Arquivos sem cobertura na suite Core: `Servicos.cs`, `ServicosFactory.cs` (composition root das UIs).
+- Concorrência: **N/A justificado** — app monoplataforma de processo único (mutex de instância única),
+  sem API/threads de produção; não há superfície concorrente a testar além do SQLite WAL, já coberto
+  pelas suítes que abrem conexão separada (`CorrompidoTests`, leitura de backup). Registrado a pedido do auditor.
+- Mutação (Stryker 5.2.0, projeto `SlinkyFinance.Core` + suite `SlinkyFinance.Tests`, nível Standard,
+  sem excluir arquivos; `dotnet-tools.json`):
+  - run limpa com 376 testes: **76,33%** (1251 mortos / 272 sobreviventes / 116 sem cobertura);
+  - run com os 448 testes: **83,22%** (1364 mortos / 172 sobreviventes / 103 sem cobertura /
+    329 ignorados por bloco já coberto / 48 erro de compilação) — `%TEMP%\audit-stryker3.log`;
+  - score por arquivo (mortos/(mortos+sobreviventes+sem cobertura)):
+    CartaoCreditoService **86,9%**, TransacaoService 80,1%, CarteiraService 81,8%, BackupService 75%,
+    Database 58,1%, AtualizacaoService 64,4%, TransacaoRepository 88,3%, Meta 89,3%,
+    PagamentoPessoalService 87,9%, demais serviços/modelos ≥ 96% ou 100%.
+  - Verificação empírica de amostra (`%TEMP%\audit-verify*.log`): 3 mutantes que a 1ª leva de testes
+    deveria matar **sobrevivem** — `CartaoCreditoService` L295 (ternário `MovimentacaoAnterior`),
+    `TransacaoService` L334 (sinal do saldo em `SaldoSemOriginal`) e L349 (mensagem no caminho
+    `Atualizar`/`ValidarSaldoAtualizacao`, distinta da L288 que o teste de exclusão cobre). Lacunas
+    conhecidas dos testes, não do app; ficam como pendência para a próxima rodada.
+  - Mutantes considerados equivalentes/difíceis (documentados, não "mortos"): strings de PRAGMA/índice
+    do `Database` (não mudam resultado observável), laços de timing em
+    `AtualizacaoService.AguardarPartidaInstaladorAsync`, `File.WriteAllText` com retorno descartado,
+    `<=`→`<` em `ContrasteCores` (v nunca é exatamente 0,03928 para bytes inteiros), leitura de
+    `carteira_id` NULL em `CartaoCreditoRepository` (gravador nunca grava NULL), mutantes lógicos
+    inalcançáveis em `TransacaoService.ExcluirTransacaoInterna` (L285) e null-coalescing de
+    `categoriaArgumento` sempre nulo (L297).
+
+#### `integridade.py check`
+
+- 5 violações, todas **alterações de produção autorizadas pelo usuário** (lista acima):
+  `MainWindow.xaml.cs`, `PlatformPaths.cs`, `Database.cs`, `AtualizacaoService.cs`, `CartaoCreditoService.cs`.
+- Nenhuma violação de teste: nenhum assert/teste diminuiu, nenhum skip/only novo, nenhum arquivo de
+  teste removido. 14 alertas: testes existentes editados (revisados um a um — isolação/determinismo,
+  sem afrouxar asserção), `AtualizacaoFluxo.cs` novo fora dos testes e `.github/workflows/ci.yml`
+  (remoção do filtro `Category!=GuiExcluidoCI`, que não excluía mais nada; suíte GUI roda inteira).
+- `.test-audit/baseline.json` não foi recriado nem removido.
+
+### Rodada 2 (planejada — pendências da Rodada 1, em ordem de severidade)
+
+1. Matar os 3 sobreviventes confirmados empiricamente: `TransacaoService.cs:334` (editar **ENTRADA**
+   na mesma carteira — sinal do saldo em `SaldoSemOriginal`), `:349` (mensagem no caminho `Atualizar`/
+   `ValidarSaldoAtualizacao`), `CartaoCreditoService.cs:295` (editar compra **sem** `TransacaoId`).
+2. Triar **um a um** os 172 sobreviventes do Stryker (matar ou provar equivalente com justificativa por
+   mutante), priorizando os módulos críticos abaixo do piso de 85%: Database (58,1%),
+   AtualizacaoService (64,4%), BackupService (75,0%), CarteiraService (81,8%), TransacaoService (80,1%).
+3. Commitar a rodada (skill exige árvore limpa por rodada) e, no primeiro push, confirmar que a suíte
+   GUI completa passa no runner `windows-latest`.
+4. Registrar N/A de concorrência (feito na Rodada 1) ou criar teste WAL/conexão concorrente.
+5. Auto-update Avalonia (fluxo "abrir página" no Linux) segue como fatia própria — decisão de produto
+   pendente antes de teste.

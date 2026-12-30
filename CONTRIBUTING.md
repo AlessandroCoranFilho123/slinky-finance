@@ -21,7 +21,7 @@ A suíte de interface WPF (`tests/SlinkyFinance.GuiTests`) exige uma sessão int
 do Windows desbloqueada e roda com UIA/FlaUI:
 
 ```bash
-dotnet test tests/SlinkyFinance.GuiTests --filter "Category!=GuiExcluidoCI"
+dotnet test tests/SlinkyFinance.GuiTests
 ```
 
 ## Padrões do código

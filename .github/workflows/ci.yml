@@ -27,7 +27,7 @@ jobs:
         run: dotnet test tests/SlinkyFinance.Avalonia.Tests -c Release --no-build
 
       - name: Testes de interface (UIA — sessão interativa do runner)
-        run: dotnet test tests/SlinkyFinance.GuiTests -c Release --no-build --filter "Category!=GuiExcluidoCI"
+        run: dotnet test tests/SlinkyFinance.GuiTests -c Release --no-build
 
       - name: Publicar Avalonia win-x64
         run: dotnet publish src/SlinkyFinance.Avalonia -c Release -r win-x64 --self-contained false -o publish/win-x64

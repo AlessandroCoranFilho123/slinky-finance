@@ -1,0 +1,1185 @@
+{
+ "site/index.html": {
+  "hash": "747be185e23ab90ac384d4d97af5f1554451b73dc61fa351f49fb173e5a3fae1",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "site/script.js": {
+  "hash": "4c77b33a5bf610912f64b62bc844fbf0938c62e0636265b3b1a4d3012354da39",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "site/styles.css": {
+  "hash": "afa51b7fcc1e29b7b3fe196e3b5e63f4f52dba470440a1c19300fa9fcaf8df53",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Avalonia.Tests/AvaloniaHeadlessFixture.cs": {
+  "hash": "dd85050a0daff18ca102735f32b5e1b94413b0e2892fd4487a4836426927cada",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Avalonia.Tests/AvaloniaHeadlessTests.cs": {
+  "hash": "3824beeeda0a714993b17ff5dca9fc54671bf7d36a2ee53cc22c7746cb65ecfd",
+  "tipo": "teste",
+  "asserts": 82,
+  "testes": 10,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Avalonia.Tests/IconesTintTests.cs": {
+  "hash": "aa2b687bf3c462683da1c5cf416e5bb138c086c55c9fe3067a1db26b82fe4d53",
+  "tipo": "teste",
+  "asserts": 5,
+  "testes": 1,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Avalonia.Tests/SlinkyFinance.Avalonia.Tests.csproj": {
+  "hash": "84b5dceb31c5c91397e9311f39f82e34c66a26ecfa7444a12a04c2df92d22e1b",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Avalonia.Tests/TestAppBuilder.cs": {
+  "hash": "ae8c635b12dd421c2c2f1f66b485098a8f71d390ae458979ff5e1a17cdae22cb",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/AcessibilidadeTests.cs": {
+  "hash": "b15a42d69a84f4de7659a47e88baeffbff2e709c1f59e7851d73b74259cd9540",
+  "tipo": "teste",
+  "asserts": 2,
+  "testes": 2,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/AlinhamentoTests.cs": {
+  "hash": "3d5e4c925bf0cf235233908112e8516cd168a35f7ba382767f65fb5ba1973a55",
+  "tipo": "teste",
+  "asserts": 4,
+  "testes": 2,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/CapturaTests.cs": {
+  "hash": "914cc679a1fa55849894fea2c347a7c7e2b5df9aa6035f4b3e3743f0f4dc97e1",
+  "tipo": "teste",
+  "asserts": 9,
+  "testes": 3,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/CorrompidoTests.cs": {
+  "hash": "f437b1cc0d29446c9fed4ef902b5acdf6350113de7c120c53b73b0353c4f2656",
+  "tipo": "teste",
+  "asserts": 2,
+  "testes": 1,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/DataTransacoesTests.cs": {
+  "hash": "39101e282bb9b457d892f8b4ec782ed7151156edfd653ec795c746217f76496c",
+  "tipo": "teste",
+  "asserts": 2,
+  "testes": 1,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/Foco.cs": {
+  "hash": "3d30d2123e0329ef5a3b0c3d5fcf9ee78020cec7fd5a9306b6dde23a7b21e2cc",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/GuiTests.cs": {
+  "hash": "bacd586b81ed950b6ad8ce06e9a07d406377cea85767cdcd5be67fb8a37fd15a",
+  "tipo": "teste",
+  "asserts": 13,
+  "testes": 6,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/SlinkyFinance.GuiTests.csproj": {
+  "hash": "ad82bdf09e80a526444a28e979bbcfd4c750edb987dd26d8a291f6d95555247f",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/TemaManagerTests.cs": {
+  "hash": "fcc29fbccce0364706f017e61495a6367780ca7910f237a635014b7c30ad45e2",
+  "tipo": "teste",
+  "asserts": 5,
+  "testes": 5,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/UiA.cs": {
+  "hash": "8466c7ed7f482cc8fc0fc6200b593b89b080696dd147cbce1142d852ec988a34",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.GuiTests/xunit.runner.json": {
+  "hash": "130f5fc30c42655faa4732dd2cf4d51862c59e07b824dd81afeabe7fa21fba33",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/AtualizacaoTests.cs": {
+  "hash": "396023c0d3bb1a9a3043544f3b560b8d9cf55671fa5a5acb6901018f998aa637",
+  "tipo": "teste",
+  "asserts": 27,
+  "testes": 11,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/AuditoriaExternaTests.cs": {
+  "hash": "26773dd5abcb82d30b8f9c02ef2d06070bfb112e851d38c0a4975e28bdf1d49b",
+  "tipo": "teste",
+  "asserts": 34,
+  "testes": 16,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/AuditoriaTests.cs": {
+  "hash": "0653463ad071512abdaaf9fbea62ebf1e784de8e8e7347e01ae2fb2eeb2f9364",
+  "tipo": "teste",
+  "asserts": 30,
+  "testes": 14,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/CartaoAcordoTests.cs": {
+  "hash": "ef99cc4fb8504795c473a80baba36b0e46b6e3c54a30e687d70f89c9a01ba3d1",
+  "tipo": "teste",
+  "asserts": 42,
+  "testes": 16,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/CarteiraServiceTests.cs": {
+  "hash": "216716056b75756a583b6e2e644c6fbb3031a30eb757146a7bfcec0f4b653247",
+  "tipo": "teste",
+  "asserts": 19,
+  "testes": 6,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/ConsistenciaProjetoTests.cs": {
+  "hash": "d66b9fa93ca11300afa2f89b14c94a88c6f00321bfa78cd088846c3bbd209620",
+  "tipo": "teste",
+  "asserts": 9,
+  "testes": 5,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/ContrasteTests.cs": {
+  "hash": "e3f67e32c678269998d7047be027a611cb3275148b5aed08c7e41e45a658f923",
+  "tipo": "teste",
+  "asserts": 9,
+  "testes": 4,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/DatabaseTests.cs": {
+  "hash": "e4d70d36b42fc3b3f19a536a61c8588dd8e043085b4434465fd4c4d0ac9ec195",
+  "tipo": "teste",
+  "asserts": 25,
+  "testes": 10,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/ExporterTests.cs": {
+  "hash": "dfcef17710ca0f8c03cf0043f621d21afe4323857eee3da377179fdba37b9a4b",
+  "tipo": "teste",
+  "asserts": 18,
+  "testes": 6,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/FormatacaoTests.cs": {
+  "hash": "2e271eca600c34b408e5de22e4d70ed4f01ea7dd39f980b7acdc963bc93af6b2",
+  "tipo": "teste",
+  "asserts": 4,
+  "testes": 3,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/GlobalUsings.cs": {
+  "hash": "be4c0a5176a580dba393fce2bf6285c226f510986e8a034f5acd24cfd566fcf7",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/IntegridadeVinculoTests.cs": {
+  "hash": "de488461fcccd2b4eded58aa250f1318fcfdb46a187a0a8ab36c5147eac6ff20",
+  "tipo": "teste",
+  "asserts": 35,
+  "testes": 11,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/ManutencaoTests.cs": {
+  "hash": "a7897fed3e297979ddc1a987045255185a552bcc378dc2307a21a01d8dc103c8",
+  "tipo": "teste",
+  "asserts": 12,
+  "testes": 5,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/MigrationTests.cs": {
+  "hash": "80a6da499fcf3ef564f5eee9c87bec6c8048e3c05e5a514f5c8566deb640b33b",
+  "tipo": "teste",
+  "asserts": 25,
+  "testes": 7,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/PagamentoPessoalTests.cs": {
+  "hash": "fd42df494964b509a2844a7a3974425b6f20dd552e3d3ad89241580260559208",
+  "tipo": "teste",
+  "asserts": 36,
+  "testes": 12,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/PlanejamentoFinanceiroTests.cs": {
+  "hash": "45a60946bdbad4719de890592861b7aee9404aaf992faebe9a5645bd61531191",
+  "tipo": "teste",
+  "asserts": 62,
+  "testes": 19,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/PlatformPathsTests.cs": {
+  "hash": "54699a850902e5fd16cfc1bff258f985675221f1ab116c3e0fed0e2b47d7faf7",
+  "tipo": "teste",
+  "asserts": 5,
+  "testes": 5,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/RecursosNovosTests.cs": {
+  "hash": "161aca68e17645518fbdc391c2e99926c398b6527b623cf392b2824ddfc5478c",
+  "tipo": "teste",
+  "asserts": 68,
+  "testes": 22,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/SlinkyFinance.Tests.csproj": {
+  "hash": "19c033ac141b880daaa9c9c9febc641c8321fd5bed787546f1ec5030d7731421",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/SqliteFtsIntegrationTests.cs": {
+  "hash": "ce6680ac182a1ae53aadb521be95948239799e29a94deed01ff8b082fc9adb94",
+  "tipo": "teste",
+  "asserts": 12,
+  "testes": 2,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/TestApp.cs": {
+  "hash": "926f2eba71ecff7574bf3dae42f3da2538aeb1c03e0e6f281d58a968cd669913",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/TransacaoServiceTests.cs": {
+  "hash": "6185405ffc3a0ea66851d7efac31ef4654d69f8bda042e3b8831661a49482022",
+  "tipo": "teste",
+  "asserts": 48,
+  "testes": 16,
+  "skips": 0
+ },
+ "tests/SlinkyFinance.Tests/ValorMonetarioTests.cs": {
+  "hash": "f5cd8284b6af0034fea027da06d45e7dbef1690b6ed0468671dfd4ac392da4d7",
+  "tipo": "teste",
+  "asserts": 7,
+  "testes": 6,
+  "skips": 0
+ },
+ "src/SlinkyFinance/App.xaml": {
+  "hash": "6ca4f82629829223497fd99a1b9dcebaa1f02aa2dfc1bb70341493beacca713b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/App.xaml.cs": {
+  "hash": "1ae47c1a0c4ab8448c284f56a28d77a542fecb76fdce98d80708bca8a5b6dc77",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/MainWindow.xaml": {
+  "hash": "ef39e560b7fd312c87f3044b326356c061d6cc49a391829dbb7bef93a43e3949",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/MainWindow.xaml.cs": {
+  "hash": "220f922fe3c87820f7caa4478f40a4e3407fe87bf37793435f8de70f780d5b6f",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/SlinkyFinance.csproj": {
+  "hash": "4e3d0888ecbcd1085afe993c3a1252e9f932f14f45f1140aab879a56ea9c6468",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/APagarView.axaml": {
+  "hash": "ba007c43f2942ad914930c8f33280b93a70a41c3e544bb6d1f3f9698dad0db70",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/APagarView.axaml.cs": {
+  "hash": "b45383ef90872b3a3b5a32c2852d1cf4941ebe87259387267bc14b9b65d6d047",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/App.axaml": {
+  "hash": "52d106a908f258b418d4df0a95ad2535da0a553d3bc0bab103249a5fb7451ea9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/App.axaml.cs": {
+  "hash": "ec2099786aed5765f3ecc3def84fb4ceffb791eb2b4282710242797b0cc1f05f",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/CalendarioCompacto.axaml": {
+  "hash": "20207733b1115aee0282eabac09fb7deb6c7759b8a48f4173e0ac2ef486ca6df",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/CalendarioCompacto.axaml.cs": {
+  "hash": "616cb3584edb364d1b3ba1a012b860712fe18b0d6314f7edc0a37227586a517b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/CartoesView.axaml": {
+  "hash": "286520c5e7f52db091b45fc38c9fcf4fb50ec7a05f64444d699407deb7473a12",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/CartoesView.axaml.cs": {
+  "hash": "2f818d7fa4a6dab6b3f5487654c425445958ce83033c60efb24a5e2638b6a154",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/DashboardView.axaml": {
+  "hash": "8688cccf4b8ab6f5e8fe138218b9f33c5476406a3849e68bbf01b55fd1bc0664",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/DashboardView.axaml.cs": {
+  "hash": "e0b9922cd75b87f321a36e242195439b0402b82ef02d49088a56bc1b813d1a9f",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/EmprestimosView.axaml": {
+  "hash": "6103d8fd83c83bd115d4fa9a3b5ae6ebbe2235ce589af155db6cb6c413d23afd",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/EmprestimosView.axaml.cs": {
+  "hash": "2466b3d1e35557f2f654c6daf11d119ade24e9dd7eaa7ef60434577bc7f6d8ab",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Icones.cs": {
+  "hash": "b174d0f4350b9225425913f785da2f973ec88025aa310e7fd66a86135d584df6",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/InstanciaUnica.cs": {
+  "hash": "39898047a148bf91ec42b98801edcb3cd4e34b35f91a4e516d360fede62ea03c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/InteracaoAvalonia.cs": {
+  "hash": "f217e6a979ccd742cb08af9e6b0a3986949db17bcd327de99d3c6634ce39fb15",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/IViewAtualizavel.cs": {
+  "hash": "ea9f4125c9d559474e5ea16a3ccb19cffd7915d40ffae4d2828b873e34182f52",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Linhas.cs": {
+  "hash": "926ecce2f90a211bb3f2cfe96becc098af5f072c81bb11ef5b7fba3f0987eadb",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/MainWindow.axaml": {
+  "hash": "3a021597d7b0b6b88a6a0e71020520e5c0ee5cef5c6d26c7306939d6741ed069",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/MainWindow.axaml.cs": {
+  "hash": "69feb9e7e67ff716f4bcb948ac3458511f4bc3fa01d8c30c9e424480b0fb0966",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/MascaraValor.cs": {
+  "hash": "b4ca55d3621d2c94c01fb2206b9d31c1e22933e5f30c1b8db0fe375dbcd581b9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/MetasView.axaml": {
+  "hash": "83c04c2d2b83675085d69ce5c809f3e079a2b7354973b1ff36869a5fa3e43a1f",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/MetasView.axaml.cs": {
+  "hash": "4bb69a61fc0b8c8575e3f6ab2ddb0e093bb3d3a1338d6209f5263bee352541fa",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Program.cs": {
+  "hash": "e87355d604b91771263f519e3db5971327cb9175da60f99295d8a681bf0e06be",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/SeletorData.axaml": {
+  "hash": "dfdf2ee619c82c55749ff762cbe311693fc2b22259ccaadc071897d9031ddddc",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/SeletorData.axaml.cs": {
+  "hash": "262cfed8e197cd4b3f2767c6cfb9da3ae96817e26f2492dc2a0e9ecd195f74a9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/SlinkyFinance.Avalonia.csproj": {
+  "hash": "de04268143c530966af987ce35607996576e7d5f9edb1ded6811e4d53c9e4457",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/TemaManager.cs": {
+  "hash": "d900341321edb649376aac0351f9b581afff5bb6fe85a70ce199d1cafe4e8247",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/TransacoesView.axaml": {
+  "hash": "e6a25e69a4d1d1195667852f792666bd73e62eec7991ee0247e43116b20e7019",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/TransacoesView.axaml.cs": {
+  "hash": "409317c7abd5cda4141e748726d68015fb2800b832117897f7240bd19d6c3b16",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/ContrasteCores.cs": {
+  "hash": "2865bd3ce473658567e179529ce96a5954bd11b34973b220243e3ab4338d10aa",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/LogArquivo.cs": {
+  "hash": "4e922919704ede1465593373c9ebc92bf5bee45fafd17099b31d1957ba01a5ab",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Paleta.cs": {
+  "hash": "4c6993958cc5f9e28f7b4c2e1a47232e9e4b523af5c4ae453d0e07233065d4b5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/PlatformPaths.cs": {
+  "hash": "7daea58f06a71d266ed7b2294231b4dd224f0cd5c201607465c40b4f4559c462",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Servicos.cs": {
+  "hash": "1bb055d2c6b46d0d97a1aed995717f50247a07595ed6f17a0f02db6f29bcc5be",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/ServicosFactory.cs": {
+  "hash": "b897e7d17a8b83cdd9f5e369951853041cac1a9eaeb97488ac6145a1e56f5132",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/SlinkyFinance.Core.csproj": {
+  "hash": "29b3cacbab7622a16b0b792d13f360aa2cf469b379bbdb39d92a0995e8f0bd13",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/CartaoCreditoRepository.cs": {
+  "hash": "42dee54af2e07741593dd2ec71bf689b78c0b363333555803227b3114bec5ea9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/CarteiraRepository.cs": {
+  "hash": "8c5f3ddfe5079862762654142066413da688acf36d0c4dcc4ddbb5cd82101637",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/Database.cs": {
+  "hash": "a095e97fa0a741297ca1e055adce13f18d67e6166fb9589900c9d7b023deeb52",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/EmprestimoRepository.cs": {
+  "hash": "59590fcb499bbf23f7300c27e9a32d2c68873b5f3eb73e33826dbd519cf55140",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/MetaRepository.cs": {
+  "hash": "c81404194d669c565103645d4e8606961fae6fea9a11f46f352fff8d689009d5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/PagamentoCartaoRepository.cs": {
+  "hash": "2bb194e8f9251ff832073fc8250f098296dc6495413967b6f11da545fcb178e9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/PagamentoPessoalRepository.cs": {
+  "hash": "81f6610be49033045a8672241d54313a972653fb70f450c155bd55aa1e5f33f1",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/RepositoryBase.cs": {
+  "hash": "4c70bbfb28804b2b7a03347a82eadb2a82fcb31ae07793d2a05b94197a72f509",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/TransacaoRepository.cs": {
+  "hash": "0fdaa765257d850d779b62f0c8e58cd7ab660a15847364648a6b30aae055721c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Data/VinculoMovimentacaoRepository.cs": {
+  "hash": "f5f3c40947ce15a1fa1321cfcf07d66fc9e1a795d1003e850cbb36dc86a25a6e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Models/Carteira.cs": {
+  "hash": "d5ba96269de74b1d1154b7b29eb8bf50204004553ad31db4a49856c270be4b77",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Models/Categoria.cs": {
+  "hash": "07af6bd136f739b4a4641d9f4311e10296e9267b758a1ecafa460e641e3adcab",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Models/CompraCartaoCredito.cs": {
+  "hash": "409fef85c5cc6832ada31341c5c35c3dda14df4b8bccc17db73137736be45808",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Models/Meta.cs": {
+  "hash": "993165b5737c96d4477f81af743101e86247e3fbdede5938e479c7867d8f7da7",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Models/PagamentoPessoal.cs": {
+  "hash": "1ca4df7b616876f67e1348ff6b8c22f9a78573ac5ab530b0952075f7c9a7d31b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Models/Tipos.cs": {
+  "hash": "1851721c4ba7f5b671d83b353d6546922a27f321e0209c8fc8c396a44305fd00",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Models/Transacao.cs": {
+  "hash": "4f07b7886bec419e4eb25be14e7fade96a59457a2d0a471ec3f43fd091e68cfc",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/AtualizacaoService.cs": {
+  "hash": "3aed2ba2ae8f836855e159d1e42072505c75b8d053d082462d7c717b6ebcde51",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/BackupService.cs": {
+  "hash": "01e310b1d5cf9081ff02c7e61e4e9ddc06060752fe495b7bedcb2adb17704f75",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/CartaoCreditoService.cs": {
+  "hash": "26a86e763a061fbc5e564b761616e240421a8e246038a717bf8abd95a98fda8d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/CarteiraService.cs": {
+  "hash": "95909be9dea5a6d63b001e115f674bac8d687f7f88fcdd6138eda69990d05a1c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/EmprestimoService.cs": {
+  "hash": "08a9dac3272734a4a19fe078ca06e0fbdd491674434e224af3e7e99096743933",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/Formatacao.cs": {
+  "hash": "544e5518e179cc4e57e091435647367961198da6ad4dd5926e9151d105f03472",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/MetaService.cs": {
+  "hash": "466d94a436a71b88741d1bc31a00300b88241ff52fd55eb32a471334e85488ba",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/PagamentoPessoalService.cs": {
+  "hash": "fcb1d77eeb69ca6144a70dc88f657fb2d8762388dab675e23f9b17f4b5672aa4",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/TransacaoCsvExporter.cs": {
+  "hash": "c462f3d17bf0c6428b48a2c41c84fc33025d92a364d0ae9df60ab0cb02fc04c6",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/TransacaoService.cs": {
+  "hash": "b8e67e9ccee6fd7fb0bafdee84cd5784bcbe435c5a4f654a8e0686ace8a924e5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/TransacaoTxtExporter.cs": {
+  "hash": "95e5cfe000eabf9c8a4afa529348c796b4c1e55ff311aef646310cefb25a9c14",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Core/Services/ValorMonetario.cs": {
+  "hash": "247ca3881b1c209933d3f3028df78b4520990c36a7287a92e73ed51a206c4cd7",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/CartaoDialog.axaml": {
+  "hash": "48166b78d0460df205cf4a37388124a2577645abbf7f1fc8120833672f52cb32",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/CartaoDialog.axaml.cs": {
+  "hash": "2000d347956cda33f3d1896eb87bec8492fd339c05fee3512fb8a7fb9d2ae764",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/CarteirasDialog.axaml": {
+  "hash": "0ed3b43a3d74f443efe46d4d891adc267b79afca2a4954b58610e44d59ea1a8f",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/CarteirasDialog.axaml.cs": {
+  "hash": "78a5671e2a2772326d7ddc4f40d4bd7b63220e7338c377417525fa381c981cd3",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/DialogoMensagem.axaml": {
+  "hash": "2582407fd8bdfaf7562b93c9e193a9cfc76bf210e7090e859feaa1c4137214cc",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/DialogoMensagem.axaml.cs": {
+  "hash": "0e7ed7772352e306a2a0d238aac749a88b3c61879be2e5130349c2c7b68fd73d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/EmprestimoDialog.axaml": {
+  "hash": "6549408b8f27af453bd73d41724d5da8ef367aedd0a97fb98ff21ad7ba2e4698",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/EmprestimoDialog.axaml.cs": {
+  "hash": "08f3decb181697240eba2172f0605bdaa1736750571fd006ee1725eb6c47157c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/MetaDialog.axaml": {
+  "hash": "64d9670be364cbef7bbf03b800cacfbc7a3eaecea63e82a153f0024e1c97aede",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/MetaDialog.axaml.cs": {
+  "hash": "ba23e59f4cb345ac1067c882b4d3d9042a2447fcc2f442327c4f8888bd86b58c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/PagamentoPessoalDialog.axaml": {
+  "hash": "95a729b135cab8355fd0836465c1f9aad7f5353283c3f5b7a9eb02cbb6003cd5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/PagamentoPessoalDialog.axaml.cs": {
+  "hash": "02dd467d4e1eb17f5d5563a9d3a00057143337e16bf0ddbfbf7d68a28aef4eab",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/TransacaoDialog.axaml": {
+  "hash": "52995888d9e19d07020980b03d54a70e0778ceb8659f56f21f5c6aa4ffd9324e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/TransacaoDialog.axaml.cs": {
+  "hash": "10fe8cbc7adf20c2d09a4b68811ef241afce409bf254b2bc8813779e91a0b0a5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/TransferenciaDialog.axaml": {
+  "hash": "9872d26a359e37f4520a72d892a164797074e89461e488b8afe75cc192470c09",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Dialogos/TransferenciaDialog.axaml.cs": {
+  "hash": "647a1e18cf3beeb812dfdce8731d29e5c475c8efa0e62eaf1f857d47329b04f9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance.Avalonia/Themes/Styles.axaml": {
+  "hash": "cff70b192902335ed4a1220f53bc4c8a265fa49341aee5c567857ead3d5b0631",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Themes/Global.xaml": {
+  "hash": "5c929a3f9317e1225e6b321b61423c4f30b99d703688ef89af4797b5a1e867e7",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Themes/Palette.Dark.xaml": {
+  "hash": "da2f33d0918d60d1db499711d59d8978f0bdfdcc2dcde10be4634b943f0769f9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Themes/Palette.Light.xaml": {
+  "hash": "7304147a6f1621adb38509850b9f994b1229a3bc74668ddf1e55dab1aeea723d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Themes/TemaManager.cs": {
+  "hash": "d3bf42e352a042a771bed2f81c92022f895acdeda1bdfbd736367fd5d5e95ddc",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Themes/Templates.xaml": {
+  "hash": "8a30fb7e7af355627eedf56b90557f3bad45d896156c99df2b6ab68d39544d37",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/APagarView.xaml": {
+  "hash": "def9d686c2d691545c7aace119c22d0167aada3de0e441dc140940af5739baca",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/APagarView.xaml.cs": {
+  "hash": "15cc047250396ae28cda10745a7c49670473774316c26ce726d30dbdda06fafe",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/CartoesView.xaml": {
+  "hash": "33431f735fd59bcaaaa75c955718d46362336250d9cd3394b81f9600e01f9c60",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/CartoesView.xaml.cs": {
+  "hash": "77b99de5a51da784d7b258559e33dd059bd9d508c052fe3b365773a500a80172",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/DashboardView.xaml": {
+  "hash": "4ef30836d3ebc95e1e142c2320b014055606854b6201691b621d1ac2e72a7547",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/DashboardView.xaml.cs": {
+  "hash": "ea1f769bb93accf7343ddcfbb96b2c5fa1be5a2eb7c1fc8b4e16a170881bb909",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/EmprestimosView.xaml": {
+  "hash": "bca23730fc2e80b080f5d057e9b70eefcdabad91730cdcd17d07405a0721856e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/EmprestimosView.xaml.cs": {
+  "hash": "1eec9e5044e20ff59b80ddce45bf380551c309f6cc1cb8a1d4751a11ceee8023",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Icones.cs": {
+  "hash": "0dc3e9ecd67c924bc1b1b02d5f4757f4dadce360339294d01eca56faa456b301",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/InteracaoLista.cs": {
+  "hash": "1ae084f405fcbd7dc18fb8e0af1aaa3bcdee739edf4d17eec6332c2402bc6a87",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/IViewAtualizavel.cs": {
+  "hash": "235fb15b8caed7fb9093842386d4a42264e16d2183a1eb3b5442fd712709ccfc",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/JanelaNativa.cs": {
+  "hash": "4340fe464e730384ab6e45e314d36b85a6fc719d1bca6f71245be1ba3fd73eee",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Linhas.cs": {
+  "hash": "b17f2929b9e56e59ec4b04ee2da9ae7bf70340a9016e6eadd3767f24cda908db",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/MascaraValor.cs": {
+  "hash": "75d0448323ddb2841cb3c55d6eeabbdf08937810cd6fc28ce8be7660ce8864b0",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/MetasView.xaml": {
+  "hash": "91768b09444989f7d4d0ff52c3a5f8d6d9a0a7d46a104328e36b39968f3db78a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/MetasView.xaml.cs": {
+  "hash": "9be32e99ea0ab110bb52d5bfc10d1d77d3ca7bd0d606e44c9f3d4d45cdb18a28",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/SeletorData.xaml": {
+  "hash": "553bbf82eb0ef5b545d1a0000de47ae8333557916e0195d338b2dad74d5c5e10",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/SeletorData.xaml.cs": {
+  "hash": "dd2cd3f1d9c37c89f23e8396c40f28bd11729ef12ada49974ff3f26e578cdc27",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/TransacoesView.xaml": {
+  "hash": "9c46eeceb39a4a49734570d773f2fbcb18883c5c354980299bc426d172da5c3b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/TransacoesView.xaml.cs": {
+  "hash": "e705c300a971d9bf029ff8f2b661fe6bdda666017716ccc5581d99073f7712c8",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/CartaoDialog.xaml": {
+  "hash": "e6d95c1e89ae68de550fb6acb3ad4b3f80f220d953e9bb6de0290bb5a15160b9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/CartaoDialog.xaml.cs": {
+  "hash": "1c437a687569a9be5c728479175227fe334611f15ab645e1644d51380e44570a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/CarteirasDialog.xaml": {
+  "hash": "cd024dc123f7f9f7d922be0af008c05ad8d010bc3353060793543f312e82d7b7",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/CarteirasDialog.xaml.cs": {
+  "hash": "a25adfc1d8cc8f9587d91c97bfabc8203fd039d1e0e593ca5f0a37177cc01805",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/EmprestimoDialog.xaml": {
+  "hash": "856979916e32006cf850daac216220211a4fbf007bfd76dafd916a6ef661e60b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/EmprestimoDialog.xaml.cs": {
+  "hash": "4824f6fa8120f39cfa1dfe2e1a57635b34e256f1245ddfc5baa06755b6d65520",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/MetaDialog.xaml": {
+  "hash": "9a494994d3e4884122d14f62c2692f540235272cc36f0a25bc2245ef6a303448",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/MetaDialog.xaml.cs": {
+  "hash": "e2cf7c269d6932a7769d5ffc9932fcfdabe1fdb6371740bf60843b39375a3da9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/PagamentoPessoalDialog.xaml": {
+  "hash": "eb40db4972d4168300f787a24bdc4972923ed1df7803a8ff7d85a2706b016a19",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/PagamentoPessoalDialog.xaml.cs": {
+  "hash": "26730940c926e50d0e9080762c5e6f4c1e0c7dbbf0ecf4beac828185664a147a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/TransacaoDialog.xaml": {
+  "hash": "29dcdbe8a50a724400d7090b6bff892fa5e2e4bd32e751162abd535397de54fb",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/TransacaoDialog.xaml.cs": {
+  "hash": "fb831dfe13a493dc4be0f4a74da68e1abd6f8de2a7f7e844326d110c95939141",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/TransferenciaDialog.xaml": {
+  "hash": "2c9363dc89565454817cf97e9c5859b0c54c724170689c98ba4a2f376c6cf2d4",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "src/SlinkyFinance/Views/Dialogs/TransferenciaDialog.xaml.cs": {
+  "hash": "e94cc2542590ef0691369234bfc27825292bef5800613e9cb96bed528343fae4",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".github/workflows/ci.yml": {
+  "hash": "ebd6de9ebdda559e9db22d9ef2fd57128986dd2358548c7aa2e858f90cad5004",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ }
+}

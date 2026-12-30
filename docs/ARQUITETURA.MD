@@ -109,13 +109,13 @@ Toda operação que combina mais de um comando (aplicar/resgatar meta, atualizar
 `tests/SlinkyFinance.GuiTests` (`net10.0-windows`) exercita a interface WPF real via UIA/FlaUI (app com banco isolado em `%TEMP%`):
 
 - `GuiTests` — navegação, criação de transação pela UI, diálogos, teclado, persistência;
-- `DataTransacoesTests` — seletores de data da tela de transações (o filtro por datas é coberto em unitários; **excluído do CI**: semear o banco por segunda conexão SQLite não é visível para a conexão WAL já aberta pelo app — limitação de ambiente documentada em SF-058);
+- `DataTransacoesTests` — seletores de data da tela de transações (o filtro por datas é coberto em unitários; cria as transações pela própria UI — semear por segunda conexão SQLite não era visível para a conexão WAL já aberta pelo app, SF-058);
 - `AlinhamentoTests` - alturas/alinhamento dos campos do filtro e da linha de botões do diálogo de edição;
 - `CapturaTests` - captura todas as telas/diálogos e o calendário nos dois temas em `%TEMP%\slinkyfinance-capturas` (defina `SLINKYFINANCE_CAPTURAS_DIR` para gravar em `docs/imagens`) e **asserta cores por pixel** (cartão do popup, dia de hoje, campo de data) para prevenir regressão de contraste;
 - `AcessibilidadeTests` - varredura de árvore UIA;
 - `TemaManagerTests` - persistência/fallback do `TemaManager` WPF (movido para cá quando a suíte Core virou `net10.0`).
 
-Contagens atuais (Release local Windows): **343 Core** (`SlinkyFinance.Tests`) + **11 headless Avalonia** (`SlinkyFinance.Avalonia.Tests`) + **22 casos GUI WPF** (20 no filtro `Category!=GuiExcluidoCI`; `Navegacao_AlcancarTodasAsVisoes` e `DataTransacoesTests` excluídos via trait `GuiExcluidoCI`). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest, exceto os sensíveis a ambiente — ver `ci.yml`). Testes que dependem de entrada crua do SO (clique/teclas via SendInput) ou de pixels renderizados **só passam com o app em primeiro plano e a sessão desbloqueada** — fora disso falham por ambiente, não por defeito do app (ver `docs/REGRESSAO.MD` § Requisitos da suíte GUI; o helper `Foco.Exigir` impede cliques na janela errada). A navegação entre telas usa UIA sem input cru (`UiA.Invocar`).
+Contagens atuais (Release local Windows): **448 Core** (`SlinkyFinance.Tests`) + **20 headless Avalonia** (`SlinkyFinance.Avalonia.Tests`) + **22 casos GUI WPF** (todos no CI). Os testes de GUI exigem sessão interativa do Windows (no CI rodam no runner windows-latest — ver `ci.yml`). Testes que dependem de entrada crua do SO (clique/teclas via SendInput) ou de pixels renderizados **só passam com o app em primeiro plano e a sessão desbloqueada** — fora disso falham por ambiente, não por defeito do app (ver `docs/REGRESSAO.MD` § Requisitos da suíte GUI; o helper `Foco.Exigir` impede cliques na janela errada). A navegação entre telas usa UIA sem input cru (`UiA.Invocar`).
 
 O mapa completo **classe de bug → teste que a prende → reprodução manual** está em [REGRESSAO.MD](REGRESSAO.MD) — toda classe de bug nova deve ser registrada lá com sua guarda.
 

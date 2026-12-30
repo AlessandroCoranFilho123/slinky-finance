@@ -26,9 +26,11 @@ bloqueada/sem foco — é limitação do ambiente, não regressão do app.
 
 Distribuição da suíte GUI (22 casos): `AcessibilidadeTests` 2, `AlinhamentoTests` 2,
 `CapturaTests` 3, `CorrompidoTests` 1, `DataTransacoesTests` 1, `GuiTests` 6,
-`TemaManagerTests` 7 (5 métodos; theory com 3 casos). No CI
-(`--filter "Category!=GuiExcluidoCI"`) rodam 20; `Navegacao_AlcancarTodasAsVisoes`
-(`GuiTests`) e `DataTransacoesTests` (2ª conexão invisível por WAL) são excluídos.
+`TemaManagerTests` 7 (5 métodos; theory com 3 casos). Todos rodam no CI: os dois
+casos que antes levavam `GuiExcluidoCI` foram corrigidos na auditoria de testes
+(`DataTransacoesTests` passou a semear pela própria UI em vez de 2ª conexão WAL, e
+`Navegacao_AlcancarTodasAsVisoes` usa UIA com espera de foco), então o filtro
+`Category!=GuiExcluidoCI` foi removido do `ci.yml`.
 Os testes de GUI WPF que dependem de input cru/pixels passam com desktop livre
 (13/13 em 2026-12-12, após tornar a navegação UIA e o `Foco.Exigir` uma checagem
 pura sem efeitos sobre o foco — ver D-28); numa sessão bloqueada/ocupada, falham
@@ -389,12 +391,15 @@ desktop e roda também no job Linux do CI.
 
 ---
 
-## Exclusões do CI (e por quê)
+## Exclusões do CI
 
-| Exclusão (ci.yml) | Motivo |
-|---|---|
-| `--filter "Category!=GuiExcluidoCI"` | filtro por trait `GuiExcluidoCI` nos 2 testes sensíveis ao ambiente: `Navegacao_AlcancarTodasAsVisoes` (foco/runner) e `DataTransacoesTests.SeletoresDeData_Existem_E_CalendarioAbre` (seed via 2ª conexão invisível por WAL). (SF-058) |
-| `CapturaTests` (3 testes) | roda no CI; capturas + assertions de pixel; navegação via UIA com retry, processo encerrado/aguardado entre testes e app de teste sem checagem de atualização (ver § 20) |
+Nenhuma: a suíte GUI roda inteira no CI. O filtro `Category!=GuiExcluidoCI`
+existiu para os 2 casos sensíveis ao ambiente (`Navegacao_AlcancarTodasAsVisoes` e
+`DataTransacoesTests.SeletoresDeData_Existem_E_CalendarioAbre`, SF-058); ambos foram
+corrigidos na auditoria de testes (seed pela própria UI; navegação UIA com espera de
+foco) e o filtro foi removido do `ci.yml`. `CapturaTests` (3 testes) também roda no
+CI: capturas + assertions de pixel, navegação via UIA com retry, processo
+encerrado/aguardado entre testes e app de teste sem checagem de atualização (ver § 20).
 
 ## Como adicionar uma nova guarda
 
