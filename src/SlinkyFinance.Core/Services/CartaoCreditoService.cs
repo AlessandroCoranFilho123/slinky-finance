@@ -331,9 +331,9 @@ public sealed class CartaoCreditoService(
             throw new ArgumentException("Entrada não pode ser negativa");
         }
 
-        if (valorEntradaCentavos > valorTotalCentavos)
+        if (valorEntradaCentavos >= valorTotalCentavos)
         {
-            throw new ArgumentException("Entrada não pode ser maior que o valor total");
+            throw new ArgumentException("Entrada deve ser menor que o valor total");
         }
 
         if (parcelas <= 0)

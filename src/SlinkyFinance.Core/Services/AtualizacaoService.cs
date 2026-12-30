@@ -51,20 +51,28 @@ public static class AtualizacaoService
 
     public static async Task<InformacaoAtualizacao?> VerificarNovaVersaoAsync()
     {
+        using var http = new HttpClient();
+        http.Timeout = TimeSpan.FromSeconds(5);
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("SlinkyFinance-Desktop");
+        return await VerificarNovaVersaoAsync(http, UrlLatest, VersaoAtual);
+    }
+
+    /// <summary>Núcleo testável: consulta a release mais recente e extrai versão,
+    /// página, instalador e hash. Qualquer falha de rede/parse retorna null.</summary>
+    internal static async Task<InformacaoAtualizacao?> VerificarNovaVersaoAsync(
+        HttpClient http, string urlLatest, Version versaoAtual)
+    {
         try
         {
-            using var http = new HttpClient();
-            http.Timeout = TimeSpan.FromSeconds(5);
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("SlinkyFinance-Desktop");
-            using var resposta = await http.GetAsync(UrlLatest);
+            using var resposta = await http.GetAsync(urlLatest);
             resposta.EnsureSuccessStatusCode();
 
             await using var fluxo = await resposta.Content.ReadAsStreamAsync();
             using var json = await JsonDocument.ParseAsync(fluxo);
             string tag = json.RootElement.GetProperty("tag_name").GetString() ?? string.Empty;
-            string url = json.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() ?? UrlLatest : UrlLatest;
+            string url = json.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() ?? urlLatest : urlLatest;
 
-            if (!EhMaisNova(tag, VersaoAtual))
+            if (!EhMaisNova(tag, versaoAtual))
             {
                 return null;
             }
@@ -134,17 +142,22 @@ public static class AtualizacaoService
     }
 
     /// <summary>Baixa o instalador para a pasta de atualização; retorna o caminho baixado.</summary>
-    public static async Task<string> BaixarInstaladorAsync(string urlInstalador, string versaoNova, CancellationToken ct = default)
+    public static Task<string> BaixarInstaladorAsync(string urlInstalador, string versaoNova, CancellationToken ct = default)
     {
-        string pasta = PastaAtualizacao;
+        using var http = new HttpClient();
+        http.Timeout = TimeSpan.FromMinutes(10);
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("SlinkyFinance-Desktop");
+        return BaixarInstaladorAsync(http, PastaAtualizacao, urlInstalador, versaoNova, ct);
+    }
+
+    /// <summary>Núcleo testável: baixa para a pasta informada (limpando setups antigos).</summary>
+    internal static async Task<string> BaixarInstaladorAsync(
+        HttpClient http, string pasta, string urlInstalador, string versaoNova, CancellationToken ct = default)
+    {
         Directory.CreateDirectory(pasta);
         LimparInstaladoresAntigos(pasta); // SF-048/056: não acumular instaladores velhos
 
         string destino = Path.Combine(pasta, $"SlinkyFinance-Setup-{Path.GetFileName(versaoNova)}.exe");
-
-        using var http = new HttpClient();
-        http.Timeout = TimeSpan.FromMinutes(10);
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("SlinkyFinance-Desktop");
 
         using var resposta = await http.GetAsync(urlInstalador, HttpCompletionOption.ResponseHeadersRead, ct);
         resposta.EnsureSuccessStatusCode();

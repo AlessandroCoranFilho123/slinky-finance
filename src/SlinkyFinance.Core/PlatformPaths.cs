@@ -3,19 +3,29 @@ namespace SlinkyFinance;
 /// <summary>Localizações do usuário sem depender de APIs de UI ou do SO.</summary>
 public static class PlatformPaths
 {
-    public static string DataDirectory => ResolveDirectory(
-        OperatingSystem.IsWindows(),
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        Environment.GetEnvironmentVariable("XDG_DATA_HOME"),
-        UserProfileDirectory(),
-        ".local/share");
+    public static string DataDirectory => ResolveOverride(
+        "SLINKYFINANCE_DATA_DIR", () => ResolveDirectory(
+            OperatingSystem.IsWindows(),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetEnvironmentVariable("XDG_DATA_HOME"),
+            UserProfileDirectory(),
+            ".local/share"));
 
-    public static string ConfigDirectory => ResolveDirectory(
-        OperatingSystem.IsWindows(),
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"),
-        UserProfileDirectory(),
-        ".config");
+    public static string ConfigDirectory => ResolveOverride(
+        "SLINKYFINANCE_CONFIG_DIR", () => ResolveDirectory(
+            OperatingSystem.IsWindows(),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"),
+            UserProfileDirectory(),
+            ".config"));
+
+    /// <summary>Override explícito por variável de ambiente (testes/automação isolam
+    /// dados e configuração sem tocar as pastas reais do usuário).</summary>
+    internal static string ResolveOverride(string nomeVariavel, Func<string> padrao)
+    {
+        string? diretorio = Environment.GetEnvironmentVariable(nomeVariavel);
+        return string.IsNullOrWhiteSpace(diretorio) ? padrao() : diretorio;
+    }
 
     internal static string ResolveDirectory(
         bool isWindows,

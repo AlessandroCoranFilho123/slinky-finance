@@ -72,8 +72,7 @@ public partial class MainWindow : Window
     {
         // Sem hash publicado nas notas, o instalador não é verificado (SF-047):
         // nesse caso NÃO instala silenciosamente — só abre a página da release.
-        bool comInstalador = !string.IsNullOrEmpty(informacao.UrlInstalador)
-            && informacao.HashInstalador is not null;
+        bool comInstalador = Services.AtualizacaoFluxo.PodeInstalar(informacao);
         string pergunta = comInstalador
             ? $"Nova versão {informacao.VersaoNova} disponível (atual: {Services.AtualizacaoService.VersaoAtual.ToString(3)}).\n\nBaixar e instalar agora? O aplicativo será fechado e reaberto automaticamente."
             : $"Nova versão {informacao.VersaoNova} disponível (atual: {Services.AtualizacaoService.VersaoAtual.ToString(3)}).\n\nAbrir a página de download?";
@@ -96,67 +95,64 @@ public partial class MainWindow : Window
         using var cts = new CancellationTokenSource();
         var janelaBaixando = CriarJanelaBaixando(informacao.VersaoNova, cts);
         janelaBaixando.Show();
-        string? caminhoSetup;
-        try
+
+        async Task<string> BaixarAsync(CancellationToken ct)
         {
-            caminhoSetup = await Services.AtualizacaoService
-                .BaixarInstaladorAsync(informacao.UrlInstalador!, informacao.VersaoNova, cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            // cancelado pelo usuário (botão Cancelar ou fechar a janela)
-            App.RegistrarLog("atualização cancelada pelo usuário durante o download");
-            return;
-        }
-        catch (Exception ex)
-        {
-            janelaBaixando.Close();
-            MessageBox.Show($"Falha ao baixar a atualização:\n{ex.Message}", "Atualização",
-                MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
+            try
+            {
+                return await Services.AtualizacaoService
+                    .BaixarInstaladorAsync(informacao.UrlInstalador!, informacao.VersaoNova, ct);
+            }
+            finally
+            {
+                if (janelaBaixando.IsVisible)
+                {
+                    janelaBaixando.Close();
+                }
+            }
         }
 
-        janelaBaixando.Close();
+        // SF-041/047/054: núcleo testável (AtualizacaoFluxo) decide/executa baixar,
+        // conferir hash, confirmar, iniciar e aguardar a partida.
+        var resultado = await Services.AtualizacaoFluxo.ExecutarAsync(
+            informacao,
+            BaixarAsync,
+            _ => MessageBox.Show(
+                "Download concluído e verificado. Instalar agora?\n\nO instalador fechará e reabrirá o aplicativo automaticamente. Se a instalação for recusada ou falhar, o aplicativo continuará aberto.",
+                "Atualização pronta", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK,
+            Services.AtualizacaoService.VerificarIntegridade,
+            Services.AtualizacaoService.IniciarInstalador,
+            processo => Services.AtualizacaoService.AguardarPartidaInstaladorAsync(
+                processo, TimeSpan.FromSeconds(20)),
+            cts.Token);
 
-        // integridade: se o hash do instalador foi publicado, confere antes de executar
-        if (informacao.HashInstalador is not null
-            && !Services.AtualizacaoService.VerificarIntegridade(caminhoSetup, informacao.HashInstalador))
+        switch (resultado.Status)
         {
-            MessageBox.Show("O arquivo baixado não confere com o hash publicado. A atualização foi cancelada.",
-                "Atualização", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
+            case Services.StatusFluxoAtualizacao.DownloadCancelado:
+                // cancelado pelo usuário (botão Cancelar ou fechar a janela)
+                App.RegistrarLog("atualização cancelada pelo usuário durante o download");
+                break;
+            case Services.StatusFluxoAtualizacao.DownloadFalhou:
+                MessageBox.Show($"Falha ao baixar a atualização:\n{resultado.MensagemErro}", "Atualização",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                break;
+            case Services.StatusFluxoAtualizacao.HashInvalido:
+                MessageBox.Show("O arquivo baixado não confere com o hash publicado. A atualização foi cancelada.",
+                    "Atualização", MessageBoxButton.OK, MessageBoxImage.Error);
+                break;
+            case Services.StatusFluxoAtualizacao.InstaladorNaoIniciou:
+                MessageBox.Show("Não foi possível iniciar o instalador. O aplicativo continuará aberto.",
+                    "Atualização", MessageBoxButton.OK, MessageBoxImage.Error);
+                break;
+            case Services.StatusFluxoAtualizacao.InstaladorFalhou:
+                App.RegistrarLog(
+                    $"instalação não iniciou (exit code {resultado.CodigoSaida}); app mantido aberto");
+                MessageBox.Show(
+                    $"A instalação não foi concluída (código {resultado.CodigoSaida}).\nO aplicativo continuará aberto. Você pode tentar novamente mais tarde.",
+                    "Atualização", MessageBoxButton.OK, MessageBoxImage.Information);
+                break;
+            // InstalacaoRecusada: usuário cancelou; EmExecucao/Concluido/AbrirPagina: nada a fazer.
         }
-
-        var instalar = MessageBox.Show(
-            "Download concluído e verificado. Instalar agora?\n\nO instalador fechará e reabrirá o aplicativo automaticamente. Se a instalação for recusada ou falhar, o aplicativo continuará aberto.",
-            "Atualização pronta", MessageBoxButton.OKCancel, MessageBoxImage.Question);
-
-        if (instalar != MessageBoxResult.OK)
-        {
-            return;
-        }
-
-        // SF-041/054: NÃO fechar às cegas. Se o instalador falhar/recusar na partida,
-        // o aplicativo permanece aberto e o usuário é informado. Se partir bem, o
-        // próprio Inno (CloseApplications) fecha o app e [Run] o reabre ao final.
-        var processo = Services.AtualizacaoService.IniciarInstalador(caminhoSetup);
-        if (processo is null)
-        {
-            MessageBox.Show("Não foi possível iniciar o instalador. O aplicativo continuará aberto.",
-                "Atualização", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-
-        var partida = await Services.AtualizacaoService.AguardarPartidaInstaladorAsync(
-            processo, TimeSpan.FromSeconds(20));
-        if (partida.Resultado == Services.AtualizacaoService.ResultadoPartidaInstalador.Falha)
-        {
-            App.RegistrarLog($"instalação não iniciou (exit code {partida.CodigoSaida}); app mantido aberto");
-            MessageBox.Show(
-                $"A instalação não foi concluída (código {partida.CodigoSaida}).\nO aplicativo continuará aberto. Você pode tentar novamente mais tarde.",
-                "Atualização", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        // EmExecucao/Concluido: o instalador assume o fechamento e a reabertura do app.
     }
 
     private Window CriarJanelaBaixando(string versaoNova, CancellationTokenSource cancelamento)

@@ -96,7 +96,8 @@ public sealed class Database : IDisposable
             return;
         }
 
-        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SLINKYFINANCE_DB_PATH")))
+        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SLINKYFINANCE_DB_PATH"))
+            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SLINKYFINANCE_DATA_DIR")))
         {
             return;
         }
