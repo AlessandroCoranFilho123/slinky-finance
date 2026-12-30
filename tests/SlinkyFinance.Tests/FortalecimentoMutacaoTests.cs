@@ -265,6 +265,7 @@ public class FortalecimentoMutacaoTests
         var movimentacoes = app.TransacaoRepo.ListarRecentes(10);
         var unica = Assert.Single(movimentacoes);
         Assert.Equal("Compra no cartão: Novo", unica.Descricao);
+        Assert.Equal("", unica.Comentario);
         Assert.Equal(120_00, unica.ValorCentavos);
         Assert.Equal(380_00, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
     }
@@ -699,6 +700,7 @@ public class FortalecimentoMutacaoTests
         Assert.Equal("Quantidade: 2", linhas[2]);
         Assert.StartsWith("Total de Entradas: ", linhas[3]);
         Assert.StartsWith("Total de Saídas: ", linhas[4]);
+        Assert.Equal("", linhas[5]); // linha em branco separando o cabeçalho dos itens
 
         // ordenação por data desc: a mais nova é a 1; separador em branco entre
         // os itens e NENHUM em branco depois do último
@@ -866,5 +868,356 @@ public class FortalecimentoMutacaoTests
         {
             try { Directory.Delete(pasta, recursive: true); } catch (IOException) { }
         }
+    }
+
+    // ══ Rodada 2: mutantes sobreviventes matáveis dos módulos críticos ═════
+
+    // ── CartaoCreditoService: descrições, comentários, limites e LIFO ──────
+
+    [Fact]
+    public void Cartao_PagarParcela_DescricaoEComentarioContratuais()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        app.Cartao.Salvar(null, "Curso", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId);
+        var compra = Assert.Single(app.Cartao.ListarTodas());
+
+        app.Cartao.PagarProximaParcela(compra.Id, 50_00);
+
+        var lancamento = Assert.Single(app.TransacaoRepo.ListarRecentes(10));
+        Assert.Equal("Parcela: Curso", lancamento.Descricao);
+        Assert.Equal("", lancamento.Comentario);
+    }
+
+    [Fact]
+    public void Cartao_EditarEntradaParaZero_RemoveEntradaSemLancar()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        app.Cartao.Salvar(null, "X", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId, valorEntradaCentavos: 50_00);
+        var compra = Assert.Single(app.Cartao.ListarTodas());
+        Assert.Equal(450_00, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+
+        // entrada 0 não pode virar um pagamento de R$ 0,00 (limite > 0)
+        app.Cartao.Salvar(compra.Id, "X", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId, valorEntradaCentavos: 0);
+
+        Assert.Equal(500_00, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+        Assert.Null(app.PagamentoRepo.BuscarEntrada(compra.Id));
+    }
+
+    [Fact]
+    public void Cartao_EditarEntrada_ReRegistraComDescricaoEComentarioContratuais()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        app.Cartao.Salvar(null, "X", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId, valorEntradaCentavos: 50_00);
+        var compra = Assert.Single(app.Cartao.ListarTodas());
+
+        app.Cartao.Salvar(compra.Id, "X", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId, valorEntradaCentavos: 30_00);
+
+        var entrada = app.PagamentoRepo.BuscarEntrada(compra.Id)!;
+        var lancamento = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Id == entrada.TransacaoId);
+        Assert.Equal(30_00, lancamento.ValorCentavos);
+        Assert.Equal("Entrada: X", lancamento.Descricao);
+        Assert.Equal("", lancamento.Comentario);
+    }
+
+    [Fact]
+    public void Cartao_EditarParcelasPagasAumenta_GeraParcelasComDescricao()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        app.Cartao.Salvar(null, "X", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId);
+        var compra = Assert.Single(app.Cartao.ListarTodas());
+
+        app.Cartao.Salvar(compra.Id, "X", 100_00, 2, 2, Hoje.AddMonths(1), Database.CarteiraBancoId);
+
+        var parcelas = app.PagamentoRepo.ListarPorCompra(compra.Id).Where(p => p.Tipo == TipoPagamentoCartao.Parcela).ToList();
+        Assert.Equal(2, parcelas.Count);
+        foreach (var pagamento in parcelas)
+        {
+            var lancamento = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Id == pagamento.TransacaoId);
+            Assert.Equal("Parcela: X", lancamento.Descricao);
+            Assert.Equal("", lancamento.Comentario);
+        }
+    }
+
+    [Fact]
+    public void Cartao_EditarParcelasPagasReduz_EstornaTodasLifo()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        app.Cartao.Salvar(null, "X", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId);
+        var compra = Assert.Single(app.Cartao.ListarTodas());
+        app.Cartao.PagarProximaParcela(compra.Id, 50_00);
+        app.Cartao.PagarProximaParcela(compra.Id, 50_00);
+        Assert.Equal(400_00, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+
+        // reduzir "parcelas pagas" a 0 estorna as DUAS (LIFO), não só a mais recente
+        app.Cartao.Salvar(compra.Id, "X", 100_00, 2, 0, Hoje.AddMonths(1), Database.CarteiraBancoId);
+
+        Assert.Equal(500_00, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+        Assert.DoesNotContain(app.PagamentoRepo.ListarPorCompra(compra.Id), p => p.Tipo == TipoPagamentoCartao.Parcela);
+    }
+
+    [Fact]
+    public void Cartao_PagarParcela_CarteiraEspecifica_DebitaDela()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraDinheiroFisicoId, 100_00);
+        // banco fica com 0: se o pagamento usasse a carteira errada, faltaria saldo
+        app.Cartao.Salvar(null, "X", 100_00, 1, 0, Hoje.AddMonths(1), Database.CarteiraDinheiroFisicoId);
+        var compra = Assert.Single(app.Cartao.ListarTodas());
+
+        app.Cartao.PagarProximaParcela(compra.Id, 100_00);
+
+        Assert.Equal(0, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraDinheiroFisicoId));
+        Assert.Equal(0, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraBancoId));
+    }
+
+    // ── TransacaoService: carteira efetiva, saldo e descrições na edição ────
+
+    [Fact]
+    public void Transacao_Atualizar_CarteiraInformada_PreservadaNaTransacao()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 200_00);
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraDinheiroFisicoId, 1000_00);
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.Alimentacao, 100_00, null, "", Hoje);
+        var saida = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Tipo == TipoTransacao.Saida);
+
+        app.Transacoes.Atualizar(saida.Id, TipoTransacao.Saida, Categoria.Alimentacao, 100_00, null, "", Hoje, Database.CarteiraDinheiroFisicoId);
+
+        Assert.Equal(Database.CarteiraDinheiroFisicoId, app.TransacaoRepo.BuscarPorId(saida.Id)!.CarteiraId);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_SemCarteiraInformada_MantemCarteiraOriginal()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraDinheiroFisicoId, 200_00);
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.Alimentacao, 100_00, null, "", Hoje, Database.CarteiraDinheiroFisicoId);
+        var saida = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Tipo == TipoTransacao.Saida);
+
+        app.Transacoes.Atualizar(saida.Id, TipoTransacao.Saida, Categoria.Alimentacao, 100_00, null, "", Hoje);
+
+        Assert.Equal(Database.CarteiraDinheiroFisicoId, app.TransacaoRepo.BuscarPorId(saida.Id)!.CarteiraId);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_AplicarMeta_DescricaoEComentarioContratuais()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        app.Metas.CriarMeta("Viagem", 1000_00);
+        var meta = Assert.Single(app.Metas.ListarTodasMetas());
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.AdicionarMeta, 100_00, meta, "", Hoje);
+        var lancamento = app.TransacaoRepo.ListarRecentes(10).Single();
+
+        app.Transacoes.Atualizar(lancamento.Id, TipoTransacao.Saida, Categoria.AdicionarMeta, 200_00, meta, " aporte  ", Hoje);
+
+        var atualizado = app.TransacaoRepo.BuscarPorId(lancamento.Id)!;
+        Assert.Equal("Aplicação em meta: Viagem", atualizado.Descricao);
+        Assert.Equal("aporte", atualizado.Comentario);
+        Assert.Equal(200_00, atualizado.ValorCentavos);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_ResgateMeta_AtualizaTransacao()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 500_00);
+        app.Metas.CriarMeta("Viagem", 1000_00);
+        var meta = Assert.Single(app.Metas.ListarTodasMetas());
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.AdicionarMeta, 100_00, meta, "", Hoje);
+        app.Transacoes.Registrar(TipoTransacao.Entrada, Categoria.RetirarMeta, 50_00, meta, "", Hoje);
+        var resgate = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Tipo == TipoTransacao.Entrada);
+
+        app.Transacoes.Atualizar(resgate.Id, TipoTransacao.Entrada, Categoria.RetirarMeta, 30_00, meta, "  obs  ", Hoje);
+
+        var atualizado = app.TransacaoRepo.BuscarPorId(resgate.Id)!;
+        Assert.Equal("Resgate de meta: Viagem", atualizado.Descricao);
+        Assert.Equal("obs", atualizado.Comentario);
+        Assert.Equal(30_00, atualizado.ValorCentavos);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_EntradaQueDeixariaSaldoNegativo_RecusaPeloCaminhoAtualizar()
+    {
+        using var app = new TestApp();
+        // saldo 0 após entrada+saída; remover a entrada (edição) levaria a negativo
+        app.Transacoes.Registrar(TipoTransacao.Entrada, Categoria.Salario, 100_00, null, "", Hoje);
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.Alimentacao, 100_00, null, "", Hoje);
+        var entrada = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Tipo == TipoTransacao.Entrada);
+
+        var ex = Assert.Throws<ArgumentException>(() =>
+            app.Transacoes.Atualizar(entrada.Id, TipoTransacao.Entrada, Categoria.Salario, 100_00, null, "", Hoje));
+
+        Assert.Equal("Operação bloqueada: excluir esta entrada deixaria a carteira com saldo negativo.", ex.Message);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_ResgateMeta_ValidaSaldoDaEntradaOriginal()
+    {
+        using var app = new TestApp();
+        // meta com saldo sem passar por transação; resgate de 50 com a carteira zerada
+        var meta = new Meta(Guid.NewGuid(), "M", 1000_00, 50_00);
+        app.MetaRepo.Inserir(meta);
+        app.Transacoes.Registrar(TipoTransacao.Entrada, Categoria.RetirarMeta, 50_00, meta, "", Hoje);
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.Alimentacao, 50_00, null, "", Hoje);
+        var resgate = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Tipo == TipoTransacao.Entrada);
+
+        // remover a entrada original (edição) com saldo 0 deixaria a carteira negativa
+        var ex = Assert.Throws<ArgumentException>(() =>
+            app.Transacoes.Atualizar(resgate.Id, TipoTransacao.Entrada, Categoria.RetirarMeta, 30_00, meta, "", Hoje));
+        Assert.Equal("Operação bloqueada: excluir esta entrada deixaria a carteira com saldo negativo.", ex.Message);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_EntradaParaSaida_UsaSinalCorretoDoSaldo()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 100_00);
+        app.Transacoes.Registrar(TipoTransacao.Entrada, Categoria.Salario, 100_00, null, "", Hoje);
+        var entrada = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Tipo == TipoTransacao.Entrada);
+
+        // ao reclassificar a entrada como saída na mesma carteira, o saldo "sem a
+        // original" é 200-100=100; atualizar para 150 precisa ser recusado
+        var ex = Assert.Throws<ArgumentException>(() =>
+            app.Transacoes.Atualizar(entrada.Id, TipoTransacao.Saida, Categoria.Alimentacao, 150_00, null, "", Hoje));
+        Assert.Equal("Saldo insuficiente", ex.Message);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_CarteiraOrigemDiferente_NaoAjustaSaldoPelaOriginal()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraDinheiroFisicoId, 100_00);
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 1000_00);
+        app.Transacoes.Registrar(TipoTransacao.Saida, Categoria.Alimentacao, 100_00, null, "", Hoje, Database.CarteiraDinheiroFisicoId);
+        var saida = app.TransacaoRepo.ListarRecentes(10).Single(t => t.Tipo == TipoTransacao.Saida);
+
+        // destino (banco, saldo 1000) != origem da original (dinheiro): o saldo não
+        // é ajustado pelo valor da original; 1050 > 1000 precisa ser recusado
+        var ex = Assert.Throws<ArgumentException>(() =>
+            app.Transacoes.Atualizar(saida.Id, TipoTransacao.Saida, Categoria.Alimentacao, 1050_00, null, "", Hoje, Database.CarteiraBancoId));
+        Assert.Equal("Saldo insuficiente", ex.Message);
+    }
+
+    // ── Carteira / PagamentoPessoal / Meta / modelos / repositórios ─────────
+
+    [Fact]
+    public void Carteira_TransferirComentarioComEspacos_EhTrimado()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 100_00);
+
+        app.Carteiras.Transferir(Database.CarteiraBancoId, Database.CarteiraDinheiroFisicoId, 10_00, Hoje, "  guarda  ");
+
+        using var leitura = new Microsoft.Data.Sqlite.SqliteConnection(
+            $"Data Source={app.Db.CaminhoBanco};Mode=ReadOnly;Pooling=false");
+        leitura.Open();
+        using var comando = leitura.CreateCommand();
+        comando.CommandText = "SELECT comentario FROM transferencia_carteira";
+        Assert.Equal("guarda", (string)comando.ExecuteScalar()!);
+    }
+
+    [Fact]
+    public void PagamentoPessoalService_EditarAtualizaNaoDuplica()
+    {
+        using var app = new TestApp();
+        app.PagamentosPessoais.Salvar(null, "A", 100_00, Hoje, true, "");
+        var pagamento = Assert.Single(app.PagamentosPessoais.ListarTodas());
+
+        app.PagamentosPessoais.Salvar(pagamento.Id, "B", 200_00, Hoje, true, "");
+
+        var unico = Assert.Single(app.PagamentosPessoais.ListarTodas());
+        Assert.Equal(pagamento.Id, unico.Id);
+        Assert.Equal("B", unico.Nome);
+        Assert.Equal(200_00, unico.ValorCentavos);
+    }
+
+    [Fact]
+    public void Meta_RetirarNegativo_RetornaZeroSemAlterar()
+    {
+        var meta = new Meta("X", 100_00);
+        meta.Adicionar(50_00);
+        Assert.Equal(0, meta.Retirar(-5));
+        Assert.Equal(50_00, meta.AtualCentavos);
+    }
+
+    [Fact]
+    public void Compra_VariasRestantes_ParcelaAtualEhAPadrao()
+    {
+        var compra = new CompraCartaoCredito(Guid.NewGuid(), "X", 100_00, 3, Hoje);
+        Assert.Equal(3, compra.ParcelasRestantes);
+        Assert.Equal(compra.ValorParcelaCentavos, compra.ValorParcelaAtualCentavos);
+    }
+
+    [Fact]
+    public void Emprestimo_CarteiraEspecifica_PersistidaELida()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraDinheiroFisicoId, 500_00);
+
+        app.Emprestimos.Salvar(null, TipoEmprestimo.Emprestei, "Ana", 100_00, Hoje, Database.CarteiraDinheiroFisicoId);
+
+        var emprestimo = Assert.Single(app.Emprestimos.ListarTodas());
+        Assert.Equal(Database.CarteiraDinheiroFisicoId, emprestimo.CarteiraId);
+        Assert.Equal(400_00, app.Carteiras.CalcularSaldoCarteiraCentavos(Database.CarteiraDinheiroFisicoId));
+    }
+
+    [Fact]
+    public void MetaRepository_AlvoNulo_PersisteENulo()
+    {
+        using var app = new TestApp();
+        var meta = new Meta(Guid.NewGuid(), "Sem alvo", null, 0);
+        app.MetaRepo.Inserir(meta);
+
+        var lida = app.MetaRepo.BuscarPorId(meta.Id);
+        Assert.NotNull(lida);
+        Assert.Null(lida!.AlvoCentavos);
+    }
+
+    [Fact]
+    public void Carteira_SaldoDeCarteiraInexistente_EhZero()
+    {
+        using var app = new TestApp();
+        Assert.Equal(0, app.Carteiras.CalcularSaldoCarteiraCentavos(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void Carteira_AtualizarSaldoInicialCarteiraInexistente_Recusa()
+    {
+        using var app = new TestApp();
+        var ex = Assert.Throws<ArgumentException>(() => app.Carteiras.AtualizarSaldoInicial(Guid.NewGuid(), 100));
+        Assert.Equal("Carteira não encontrada", ex.Message);
+    }
+
+    [Fact]
+    public void Carteira_TransferirOrigemInexistente_Recusa()
+    {
+        using var app = new TestApp();
+        var ex = Assert.Throws<ArgumentException>(() =>
+            app.Carteiras.Transferir(Guid.NewGuid(), Database.CarteiraDinheiroFisicoId, 10_00, Hoje, ""));
+        Assert.Equal("Carteira de origem não encontrada", ex.Message);
+    }
+
+    [Fact]
+    public void Carteira_TransferirDestinoInexistente_Recusa()
+    {
+        using var app = new TestApp();
+        app.Carteiras.AtualizarSaldoInicial(Database.CarteiraBancoId, 100_00);
+        var ex = Assert.Throws<ArgumentException>(() =>
+            app.Carteiras.Transferir(Database.CarteiraBancoId, Guid.NewGuid(), 10_00, Hoje, ""));
+        Assert.Equal("Carteira de destino não encontrada", ex.Message);
+    }
+
+    [Fact]
+    public void PlatformPaths_PerfilAusente_MensagemExata()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() => PlatformPaths.ResolveDirectory(
+            isWindows: false, applicationData: null, xdgHome: null, userProfile: null, unixFallback: ".config"));
+        Assert.Equal("Perfil do usuário não encontrado", ex.Message);
     }
 }

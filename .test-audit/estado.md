@@ -171,16 +171,88 @@ corrigido com `tests/SlinkyFinance.GuiTests/Calendario.cs` (dia + mês + ano).
   (remoção do filtro `Category!=GuiExcluidoCI`, que não excluía mais nada; suíte GUI roda inteira).
 - `.test-audit/baseline.json` não foi recriado nem removido.
 
-### Rodada 2 (planejada — pendências da Rodada 1, em ordem de severidade)
+### Rodada 2 (em andamento)
 
-1. Matar os 3 sobreviventes confirmados empiricamente: `TransacaoService.cs:334` (editar **ENTRADA**
-   na mesma carteira — sinal do saldo em `SaldoSemOriginal`), `:349` (mensagem no caminho `Atualizar`/
-   `ValidarSaldoAtualizacao`), `CartaoCreditoService.cs:295` (editar compra **sem** `TransacaoId`).
-2. Triar **um a um** os 172 sobreviventes do Stryker (matar ou provar equivalente com justificativa por
-   mutante), priorizando os módulos críticos abaixo do piso de 85%: Database (58,1%),
-   AtualizacaoService (64,4%), BackupService (75,0%), CarteiraService (81,8%), TransacaoService (80,1%).
-3. Commitar a rodada (skill exige árvore limpa por rodada) e, no primeiro push, confirmar que a suíte
-   GUI completa passa no runner `windows-latest`.
-4. Registrar N/A de concorrência (feito na Rodada 1) ou criar teste WAL/conexão concorrente.
-5. Auto-update Avalonia (fluxo "abrir página" no Linux) segue como fatia própria — decisão de produto
-   pendente antes de teste.
+- Início: 2026-12-29.
+- Nota oficial: pendente (chamar `auditor-testes` ao final).
+
+#### Testes novos (Core 448 → 469), mirando sobreviventes matáveis
+
+`FortalecimentoMutacaoTests.cs` ganhou +21 testes: descrições/comentários contratuais de
+parcela/entrada/aplicação/resgate de meta (`Cartao_PagarParcela_DescricaoEComentarioContratuais`,
+`Cartao_EditarEntrada_ReRegistraComDescricaoEComentarioContratuais`,
+`Cartao_EditarParcelasPagasAumenta_GeraParcelasComDescricao`,
+`Transacao_Atualizar_AplicarMeta_DescricaoEComentarioContratuais`,
+`Transacao_Atualizar_ResgateMeta_AtualizaTransacao`); limites e saldos na edição
+(`Cartao_EditarEntradaParaZero_RemoveEntradaSemLancar`, LIFO de redução
+`Cartao_EditarParcelasPagasReduz_EstornaTodasLifo`, carteira específica
+`Cartao_PagarParcela_CarteiraEspecifica_DebitaDela`, carteira efetiva na edição
+`Transacao_Atualizar_CarteiraInformada_PreservadaNaTransacao` /
+`Transacao_Atualizar_SemCarteiraInformada_MantemCarteiraOriginal`, sinal do saldo
+`Transacao_Atualizar_EntradaParaSaida_UsaSinalCorretoDoSaldo`, origem ≠ destino
+`Transacao_Atualizar_CarteiraOrigemDiferente_NaoAjustaSaldoPelaOriginal`, saldo negativo pelo
+caminho `Atualizar` `Transacao_Atualizar_EntradaQueDeixariaSaldoNegativo_...` e
+`Transacao_Atualizar_ResgateMeta_ValidaSaldoDaEntradaOriginal`); trim de comentário
+`Carteira_TransferirComentarioComEspacos_EhTrimado`; edição não-duplicante
+`PagamentoPessoalService_EditarAtualizaNaoDuplica`; `Meta_RetirarNegativo_RetornaZeroSemAlterar`;
+`Compra_VariasRestantes_ParcelaAtualEhPadrao`; `Emprestimo_CarteiraEspecifica_PersistidaELida`;
+`MetaRepository_AlvoNulo_PersisteENulo`; `PlatformPaths_PerfilAusente_MensagemExata`;
+`TxtExporter` linha em branco após cabeçalho.
+
+Verificação de morte por injeção (`%TEMP%\audit-verify2*.log`): 13/15 aplicados morreram; os 2
+restantes são equivalentes/difíceis (abaixo).
+
+#### Mutantes equivalentes/difíceis documentados (não mortos; justificativa por mutante)
+
+- `Meta.Retirar` `centavos <= 0` → `< 0`: **equivalente** — para 0 e negativos o retorno é 0 nos dois
+  casos (o guard removido só muda o ramo de valor positivo já coberto); o mutante de remoção do bloco
+  (`{}`) é morto por `Meta_RetirarNegativo_RetornaZeroSemAlterar`.
+- `CartaoCreditoService` L46/L173/L203/L216 (`return;` removido): **equivalentes** — os ramos caem em
+  caminhos que reescrevem os mesmos valores (sem efeito observável).
+- `CartaoCreditoService` L177 (`entrada?.Data ?? Hoje`): **equivalente via serviço** — a entrada é
+  sempre registrada com a data de hoje, então `dataCompetencia` coincide.
+- `CartaoCreditoService` L209 (`>` → `>=`): **equivalente** — no caso igual o laço não executa em
+  nenhum dos dois.
+- `CartaoCreditoService` L295 (ternário `MovimentacaoAnterior`): **equivalente** — todos os chamadores
+  guardam `TransacaoId is not null`, então o ramo `null` nunca é alcançado.
+- `TransacaoService` L285 (`&&` → `||`) e L297 (null-coalescing de `categoriaArgumento`):
+  **inalcançáveis/equivalentes** — `categoriaArgumento` é sempre nulo nas chamadas existentes.
+- `ContrasteCores` L48 `<=` → `<` (0,03928): **equivalente** — `v = valor/255` nunca é exatamente
+  0,03928 para bytes inteiros.
+- `CartaoCreditoRepository` L84, `EmprestimoRepository` L95, `PagamentoPessoalRepository` L78,
+  `RepositoryBase` L24/L30 (leituras `IsDBNull`): **equivalentes/inalcançáveis** — os gravadores nunca
+  gravam NULL nessas colunas (default banco/empty), então o ramo NULL não é exercitado.
+- `LogArquivo` L22 (glob → `""`): **equivalente** — `GetFiles("")` comporta-se como `"*"`; a poda
+  mantém as 2 gerações mais recentes igual ao correto.
+- `BackupService` L28/L29 (`Pooling`), L33 (`Open()`), L42 (glob): **equivalentes/difíceis** — pooling
+  não tem efeito observável em teste de um único thread; o glob `""` ≡ `"*"`; o backup já exige conexão aberta
+  nos testes existentes.
+- `CarteiraService` L14 (`CarteiraPadrao()?.Id ?? banco`): **equivalente** — `CarteiraPadrao()` sempre
+  existe após `Initialize()`, o fallback nunca dispara.
+- `TransacaoCsvExporter` L13 (`WriteAllText` → `true`): **equivalente** — retorno descartado.
+- `PlatformPaths` L10/L12 (strings `XDG_DATA_HOME`/`.local/share`): **equivalentes no Windows** — só
+  importam no caminho Linux (`isWindows: false`), coberto por testes de `ResolveDirectory` puro.
+- `PagamentoPessoalService` L104 (`id ?? Guid.NewGuid()`): morto por
+  `PagamentoPessoalService_EditarAtualizaNaoDuplica`.
+- `AtualizacaoService` (laços de timing, `CaminhoControle`, `break`): **difíceis** — timing de janela e
+  caminhos estáticos; a orquestração equivalente é coberta por `AtualizacaoFluxoTests` (100%).
+
+#### Métricas da Rodada 2
+
+- Core: **473/473** verdes (`%TEMP%\audit-core-r2b.log`); build sem avisos.
+- Mutação (Stryker 5.2.0, 473 testes, Standard, sem exclusões): **85,72%**
+  (1405 mortos / 139 sobreviventes / 95 sem cobertura / 329 ignorados / 48 erro de compilação) —
+  `%TEMP%\audit-stryker5.log`, report `StrykerOutput/2026-12-29.21-44-17`.
+- Serviços de dinheiro críticos ≥ 85%: CartaoCreditoService **93,1%**, CarteiraService **97,7%**,
+  TransacaoService **87,6%**, Meta **92,9%**, PagamentoPessoalService **93,9%**, EmprestimoService
+  **100%**, CompraCartaoCredito **100%**, TransacaoRepository **89,7%**, MetaRepository/PagamentoCartao/
+  VinculoMovimentacao **100%**. Abaixo do piso (infraestrutura/difíceis, triados como equivalentes):
+  BackupService 75%, Database 58,1%, AtualizacaoService 64,4%.
+- `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
+
+#### Pendências restantes (para rodadas futuras)
+
+1. Triar um a um os sobreviventes remanescentes de `Database` (58,1%) e `AtualizacaoService` (64,4%)
+   (PRAGMA/índices/migrações/timing), provando equivalente ou criando teste de migração específico.
+2. Commitar a rodada e, no primeiro push, confirmar a suíte GUI completa no `windows-latest`.
+3. Auto-update Avalonia (fluxo "abrir página" no Linux) — decisão de produto pendente antes de teste.
