@@ -264,10 +264,17 @@ restantes são equivalentes/difíceis (abaixo).
 2. Commitar a rodada e, no primeiro push, confirmar a suíte GUI completa no `windows-latest`.
 3. Auto-update Avalonia (fluxo "abrir página" no Linux) — decisão de produto pendente antes de teste.
 
-### Rodada 3 (em andamento)
+### Rodada 3 (concluída)
 
-- Início: 2026-12-29.
-- Nota oficial: pendente (chamar `auditor-testes` ao final).
+- Início/fim: 2026-12-29. Commit `35b5154`.
+- **Nota oficial: 8,9 / 10** (89/100; +0,1 vs Rodada 2). Rubrica:
+  #1 23/25, #2 19/20, #3 16/20, #4 9/10, #5 9/10, #6 5/5, #7 4/5, #8 4/5. Nenhuma trava.
+- O auditor verificou: diff só de testes, Core 482/482 ×3, integridade 0 violação de teste,
+  Stryker 86,27% recontado, 9/9 logs de injeção RED.
+- **Achado do auditor (correção feita na Rodada 4):** a afirmação de que
+  `TransacaoRepo_BuscaTexta_FiltraPorTermo` mirava `TransacaoRepository` L221 estava errada — o
+  teste usa termo único e o mutante `" AND "`→`""` só se manifesta com 2+ termos. O grupo FTS foi
+  fechado na Rodada 4 com testes multi-termo e de prefixo.
 
 #### Testes novos (Core 473 → 482), mirando os 5 grupos matáveis apontados pelo auditor
 
@@ -276,7 +283,7 @@ restantes são equivalentes/difíceis (abaixo).
 (L120), `TransacaoRepo_FiltroDataFim_ExcluiPosteriores` (L132),
 `TransacaoRepo_ListarPorFiltro_OrdenaPorDataDesc` (L141), `TransacaoRepo_ListarTodas_OrdenaPorDataDesc`
 (L87), `TransacaoRepo_FiltroVazio_TemBuscaVaziaERetornaTodas` (L16),
-`TransacaoRepo_BuscaTexta_FiltraPorTermo` (L221/L96/L102),
+`TransacaoRepo_BuscaTexta_FiltraPorTermo` (L96/L102 — termo único; NÃO mata L221, ver Rodada 4),
 `Transacao_Atualizar_AplicacaoComMetaNoAlvo_Recusa` (`TransacaoService` L113).
 
 Verificação de morte por injeção (`%TEMP%\audit-verify3*.log`): **9/9 mortos**.
@@ -289,6 +296,8 @@ Verificação de morte por injeção (`%TEMP%\audit-verify3*.log`): **9/9 mortos
   em branco `CriarConsultaFts` devolve `""` e `filtrarTexto` fica false nos dois ramos.
 - `TransacaoRepository` L155 (`Guid.Empty`→banco): **equivalente na prática** — nenhum chamador passa
   `Guid.Empty`; `CarteiraService` sempre passa o id real.
+- `TransacaoRepository` L72 `"LIMIT 1"`→`""`: **equivalente** — `id` é a chave primária, então
+  `WHERE id = $id` já devolve no máximo uma linha.
 - `Database` (índices `CREATE INDEX`, PRAGMA de conexão, `Pooling`, ramos de migração v1/
   `AdicionarColunaSeFaltar`): **equivalentes em banco novo / de performance** — índices não alteram
   resultado; PRAGMA de conexão e pooling não têm efeito observável em teste de um único thread; os ramos de
@@ -302,3 +311,30 @@ Verificação de morte por injeção (`%TEMP%\audit-verify3*.log`): **9/9 mortos
   (1414 mortos / 132 sobreviventes / 93 sem cobertura) — `%TEMP%\audit-stryker6.log`,
   report `StrykerOutput/2026-12-29.22-16-47`.
 - `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
+
+### Rodada 4 (em andamento)
+
+- Início: 2026-12-30.
+- Nota oficial: pendente (chamar `auditor-testes` ao final).
+
+#### Testes novos (Core 482 → 484), fechando o grupo FTS apontado pelo auditor
+
+- `TransacaoRepo_BuscaMultiTermo_ExigeTodosOsTermos`: busca de dois termos ("mercado semana") —
+  mata `CriarConsultaFts` L221 (`" AND "`→`""`, que com termo único era equivalente) e L211
+  (remoção de `partes.Add(termo + "*")`, que devolve consulta vazia → retorna tudo).
+- `TransacaoRepo_BuscaMultiTermoOrdemInvertida_ExigeTodosOsTermos`: busca "semana mercado" — mata a
+  remoção do `partes.Add` do laço (L211 statement), que cairia só no termo final.
+- `TransacaoRepo_BuscaPorPrefixo_CasaComecoDaPalavra`: busca por prefixo ("merca") — mata L211
+  (`"*"`→`""`, que viraria termo exato sem prefixo e não casaria "Mercado").
+- Correção da afirmação L221 na Rodada 3 (o teste de termo único não a mata) e documentação de
+  `TransacaoRepository` L72 (`"LIMIT 1"`) como equivalente (id é PK).
+
+Verificação de morte por injeção (`%TEMP%\audit-verify4*.log`): prefixo e ordem-invertida **mortos**;
+o separador `" AND "`→`""` (L221) **sobrevive** aos testes multi-termo — aparenta equivalente porque a
+justaposição de termos no FTS5 já implica AND; provar equivalência exigiria inspecionar o parser do
+FTS5 (fica como sobrevivente conhecido, não como equivalente provado).
+
+#### Métricas da Rodada 4
+
+- Core: **485/485** verdes (`%TEMP%\audit-core-r4b.log`); build sem avisos.
+- Mutação (Stryker): em andamento.

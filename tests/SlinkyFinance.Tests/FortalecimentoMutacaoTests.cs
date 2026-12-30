@@ -1312,6 +1312,52 @@ public class FortalecimentoMutacaoTests
     }
 
     [Fact]
+    public void TransacaoRepo_BuscaMultiTermo_ExigeTodosOsTermos()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado da semana", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado limpo", "", 60_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Salario", "", 100_00, TipoTransacao.Entrada, Hoje, null, Categoria.Salario, Database.CarteiraBancoId));
+
+        // dois termos → consulta FTS "mercado* AND semana*": só a linha com ambos
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("mercado semana", null, null, null, null));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal("Mercado da semana", unica.Descricao);
+    }
+
+    [Fact]
+    public void TransacaoRepo_BuscaMultiTermoOrdemInvertida_ExigeTodosOsTermos()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado da semana", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado limpo", "", 60_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Salario", "", 100_00, TipoTransacao.Entrada, Hoje, null, Categoria.Salario, Database.CarteiraBancoId));
+
+        // ordem invertida ("semana mercado"): o termo do laço vem por último, então
+        // remover o `partes.Add` do laço faria a consulta cair só no termo final
+        // ("mercado*") e devolveria também "Mercado limpo".
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("semana mercado", null, null, null, null));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal("Mercado da semana", unica.Descricao);
+    }
+
+    [Fact]
+    public void TransacaoRepo_BuscaPorPrefixo_CasaComecoDaPalavra()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado da semana", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Salario", "", 100_00, TipoTransacao.Entrada, Hoje, null, Categoria.Salario, Database.CarteiraBancoId));
+
+        // "merca" é prefixo: a consulta vira "merca*" e casa "Mercado"
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("merca", null, null, null, null));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal("Mercado da semana", unica.Descricao);
+    }
+
+    [Fact]
     public void Transacao_Atualizar_AplicacaoComMetaNoAlvo_Recusa()
     {
         using var app = new TestApp();
