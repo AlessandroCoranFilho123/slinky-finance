@@ -1358,6 +1358,23 @@ public class FortalecimentoMutacaoTests
     }
 
     [Fact]
+    public void TransacaoRepo_BuscaMultiTermoComPrefixoNoPrimeiroTermo()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado da semana", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado limpo", "", 60_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Salario", "", 100_00, TipoTransacao.Entrada, Hoje, null, Categoria.Salario, Database.CarteiraBancoId));
+
+        // prefixo no termo do laço ("merca") + segundo termo: a estrela do `partes.Add`
+        // do laço é necessária; sem ela a consulta vira "merca AND semana*" e o termo
+        // exato "merca" não casa "Mercado", devolvendo vazio.
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("merca semana", null, null, null, null));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal("Mercado da semana", unica.Descricao);
+    }
+
+    [Fact]
     public void Transacao_Atualizar_AplicacaoComMetaNoAlvo_Recusa()
     {
         using var app = new TestApp();

@@ -298,6 +298,10 @@ Verificação de morte por injeção (`%TEMP%\audit-verify3*.log`): **9/9 mortos
   `Guid.Empty`; `CarteiraService` sempre passa o id real.
 - `TransacaoRepository` L72 `"LIMIT 1"`→`""`: **equivalente** — `id` é a chave primária, então
   `WHERE id = $id` já devolve no máximo uma linha.
+- Timeouts do Stryker (8, todos `Database.cs` L635-639, statements `CREATE INDEX` de guardas de
+  vínculo): nem mortos nem equivalentes **provados**; são guardas de índice — a mutação degrada
+  performance, não o resultado, e os testes usam tabelas pequenas; o "timeout" é artefato da run.
+  Registrado como sobrevivente-conhecido (não como equivalente).
 - `Database` (índices `CREATE INDEX`, PRAGMA de conexão, `Pooling`, ramos de migração v1/
   `AdicionarColunaSeFaltar`): **equivalentes em banco novo / de performance** — índices não alteram
   resultado; PRAGMA de conexão e pooling não têm efeito observável em teste de um único thread; os ramos de
@@ -312,27 +316,36 @@ Verificação de morte por injeção (`%TEMP%\audit-verify3*.log`): **9/9 mortos
   report `StrykerOutput/2026-12-29.22-16-47`.
 - `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
 
-### Rodada 4 (em andamento)
+### Rodada 4 (concluída)
 
-- Início: 2026-12-30.
-- Nota oficial: pendente (chamar `auditor-testes` ao final).
+- Início/fim: 2026-12-30. Commits `6d18709` (testes) e `364329a` (métricas).
+- **Nota oficial: 9,0 / 10** (90/100; +0,1 vs Rodada 3). Rubrica:
+  #1 24/25, #2 19/20, #3 16/20, #4 9/10, #5 9/10, #6 5/5, #7 4/5, #8 4/5. Nenhuma trava.
+- O auditor verificou: Core 485/485 ×3, Avalonia 20/20, GUI 22/22, integridade 0 violação de teste,
+  Stryker 86,82% recontado do report, diff só de testes.
+- Achado do auditor (corrigido na Rodada 5): o teste de prefixo ("merca", termo único) mata a estrela
+  do termo **final** (L218), não a do laço (L211) — a afirmação "mata L211" estava errada; L211-star
+  sobreviveu até a Rodada 5. Typo "482 → 484" corrigido. Timeouts do `Database` triados.
 
-#### Testes novos (Core 482 → 484), fechando o grupo FTS apontado pelo auditor
+#### Testes novos (Core 482 → 485), fechando o grupo FTS apontado pelo auditor
 
-- `TransacaoRepo_BuscaMultiTermo_ExigeTodosOsTermos`: busca de dois termos ("mercado semana") —
-  mata `CriarConsultaFts` L221 (`" AND "`→`""`, que com termo único era equivalente) e L211
-  (remoção de `partes.Add(termo + "*")`, que devolve consulta vazia → retorna tudo).
-- `TransacaoRepo_BuscaMultiTermoOrdemInvertida_ExigeTodosOsTermos`: busca "semana mercado" — mata a
-  remoção do `partes.Add` do laço (L211 statement), que cairia só no termo final.
-- `TransacaoRepo_BuscaPorPrefixo_CasaComecoDaPalavra`: busca por prefixo ("merca") — mata L211
-  (`"*"`→`""`, que viraria termo exato sem prefixo e não casaria "Mercado").
-- Correção da afirmação L221 na Rodada 3 (o teste de termo único não a mata) e documentação de
-  `TransacaoRepository` L72 (`"LIMIT 1"`) como equivalente (id é PK).
+- `TransacaoRepo_BuscaMultiTermoOrdemInvertida_ExigeTodosOsTermos` ("semana mercado"): mata a remoção
+  do `partes.Add` do laço (L211 statement) — com o termo do laço por último, removê-lo faria a consulta
+  cair só no termo final.
+- `TransacaoRepo_BuscaPorPrefixo_CasaComecoDaPalavra` ("merca", termo único): mata a estrela do termo
+  **final** (L218, `"*"`→`""`); NÃO mata a estrela do laço (L211), que um termo único nunca executa.
+- `TransacaoRepo_BuscaMultiTermoComPrefixoNoPrimeiroTermo` ("merca semana"): mata a estrela do laço
+  (L211, `"*"`→`""`) — sem a estrela do laço a consulta vira "merca AND semana*" e o termo exato não
+  casa "Mercado", devolvendo vazio.
+- `TransacaoRepo_BuscaMultiTermo_ExigeTodosOsTermos` ("mercado semana"): distrator de presença (a
+  consulta AND exige ambos os termos).
+- Correção da afirmação L221 na Rodada 3 e documentação de `TransacaoRepository` L72 (`"LIMIT 1"`) como
+  equivalente (id é PK).
 
-Verificação de morte por injeção (`%TEMP%\audit-verify4*.log`): prefixo e ordem-invertida **mortos**;
-o separador `" AND "`→`""` (L221) **sobrevive** aos testes multi-termo — aparenta equivalente porque a
-justaposição de termos no FTS5 já implica AND; provar equivalência exigiria inspecionar o parser do
-FTS5 (fica como sobrevivente conhecido, não como equivalente provado).
+Verificação de morte (`%TEMP%\audit-verify4*.log` + Stryker 485): ordem-invertida e prefixo (L218)
+mortos; L211-star morto pelo teste multi-termo-com-prefixo; o separador `" AND "`→`""` (L221)
+**sobrevive** — aparenta equivalente (a justaposição no FTS5 já implica AND), mantido como sobrevivente
+conhecido, não como equivalente provado.
 
 #### Métricas da Rodada 4
 
@@ -341,3 +354,21 @@ FTS5 (fica como sobrevivente conhecido, não como equivalente provado).
   (1415 mortos / 123 sobreviventes / 8 timeout) — `%TEMP%\audit-stryker7.log`,
   report `StrykerOutput/2026-12-30.01-08-35`.
 - `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
+
+### Rodada 5 (em andamento)
+
+- Início: 2026-12-30.
+- Nota oficial: pendente (chamar `auditor-testes` ao final).
+
+#### Teste novo e correções (resposta ao achado da Rodada 4)
+
+- `TransacaoRepo_BuscaMultiTermoComPrefixoNoPrimeiroTermo` ("merca semana"): mata a estrela do laço
+  (`TransacaoRepository` L211, `"*"`→`""`), que o teste de prefixo de termo único (L218) não matava.
+- Correções no `estado.md`: atribuição L211/L218 (a Rodada 4 afirmava erradamente que o teste de
+  prefixo mata L211), typo "482 → 484" → "482 → 485", triagem dos 8 timeouts de `Database.cs`
+  L635-639 (`CREATE INDEX`).
+
+#### Métricas da Rodada 5
+
+- Core: em andamento.
+- Mutação (Stryker): em andamento.
