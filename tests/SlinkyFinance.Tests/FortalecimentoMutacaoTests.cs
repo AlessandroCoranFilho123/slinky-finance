@@ -1213,6 +1213,121 @@ public class FortalecimentoMutacaoTests
         Assert.Equal("Carteira de destino não encontrada", ex.Message);
     }
 
+    // ══ Rodada 3: sobreviventes matáveis de TransacaoRepository/TransacaoService ══
+
+    [Fact]
+    public void TransacaoRepo_BuscarPorIdInexistente_RetornaNulo()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "X", "", 10_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+
+        Assert.Null(app.TransacaoRepo.BuscarPorId(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void TransacaoRepo_FiltroTipo_ExcluiOutroTipo()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Entrada", "", 100_00, TipoTransacao.Entrada, Hoje, null, Categoria.Salario, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Saida", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("", TipoTransacao.Saida, null, null, null));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal(TipoTransacao.Saida, unica.Tipo);
+    }
+
+    [Fact]
+    public void TransacaoRepo_FiltroCategoria_ExcluiOutraCategoria()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Aluguel", "", 80_00, TipoTransacao.Saida, Hoje, null, Categoria.Aluguel, Database.CarteiraBancoId));
+
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("", null, Categoria.Alimentacao, null, null));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal(Categoria.Alimentacao, unica.Categoria);
+    }
+
+    [Fact]
+    public void TransacaoRepo_FiltroDataFim_ExcluiPosteriores()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Antes", "", 10_00, TipoTransacao.Saida, new DateOnly(2026, 12, 1), null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Depois", "", 20_00, TipoTransacao.Saida, new DateOnly(2026, 12, 20), null, Categoria.Alimentacao, Database.CarteiraBancoId));
+
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("", null, null, null, new DateOnly(2026, 12, 10)));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal("Antes", unica.Descricao);
+    }
+
+    [Fact]
+    public void TransacaoRepo_ListarPorFiltro_OrdenaPorDataDesc()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Antiga", "", 10_00, TipoTransacao.Saida, new DateOnly(2026, 12, 1), null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Nova", "", 20_00, TipoTransacao.Saida, new DateOnly(2026, 12, 20), null, Categoria.Alimentacao, Database.CarteiraBancoId));
+
+        var resultado = app.TransacaoRepo.ListarPorFiltro(TransacaoFiltro.Vazio);
+
+        Assert.Equal(new[] { "Nova", "Antiga" }, resultado.Select(t => t.Descricao));
+    }
+
+    [Fact]
+    public void TransacaoRepo_ListarTodas_OrdenaPorDataDesc()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Antiga", "", 10_00, TipoTransacao.Saida, new DateOnly(2026, 12, 1), null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Nova", "", 20_00, TipoTransacao.Saida, new DateOnly(2026, 12, 20), null, Categoria.Alimentacao, Database.CarteiraBancoId));
+
+        var resultado = app.TransacaoRepo.ListarTodas();
+
+        Assert.Equal(new[] { "Nova", "Antiga" }, resultado.Select(t => t.Descricao));
+    }
+
+    [Fact]
+    public void TransacaoRepo_FiltroVazio_TemBuscaVaziaERetornaTodas()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Salario", "", 100_00, TipoTransacao.Entrada, Hoje, null, Categoria.Salario, Database.CarteiraBancoId));
+
+        Assert.Equal("", TransacaoFiltro.Vazio.Busca);
+        Assert.Equal(2, app.TransacaoRepo.ListarPorFiltro(TransacaoFiltro.Vazio).Count);
+    }
+
+    [Fact]
+    public void TransacaoRepo_BuscaTexta_FiltraPorTermo()
+    {
+        using var app = new TestApp();
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Mercado da semana", "", 50_00, TipoTransacao.Saida, Hoje, null, Categoria.Alimentacao, Database.CarteiraBancoId));
+        app.TransacaoRepo.Inserir(new Transacao(Guid.NewGuid(), "Salario", "", 100_00, TipoTransacao.Entrada, Hoje, null, Categoria.Salario, Database.CarteiraBancoId));
+
+        var resultado = app.TransacaoRepo.ListarPorFiltro(new TransacaoFiltro("mercado", null, null, null, null));
+
+        var unica = Assert.Single(resultado);
+        Assert.Equal("Mercado da semana", unica.Descricao);
+    }
+
+    [Fact]
+    public void Transacao_Atualizar_AplicacaoComMetaNoAlvo_Recusa()
+    {
+        using var app = new TestApp();
+        // meta já no alvo (150 > 100) e uma aplicação de 50 vinculada; ao reverter a
+        // aplicação a meta volta a 100 (no alvo) → permitido 0 → "Meta já alcançada"
+        var meta = new Meta(Guid.NewGuid(), "M", 100_00, 150_00);
+        app.MetaRepo.Inserir(meta);
+        var aplicacao = new Transacao(Guid.NewGuid(), "aplic", "", 50_00, TipoTransacao.Saida, Hoje, meta.Id, Categoria.AdicionarMeta, Database.CarteiraBancoId);
+        app.TransacaoRepo.Inserir(aplicacao);
+
+        var ex = Assert.Throws<ArgumentException>(() =>
+            app.Transacoes.Atualizar(aplicacao.Id, TipoTransacao.Saida, Categoria.AdicionarMeta, 10_00, meta, "", Hoje));
+
+        Assert.Equal("Meta já alcançada", ex.Message);
+    }
+
     [Fact]
     public void PlatformPaths_PerfilAusente_MensagemExata()
     {

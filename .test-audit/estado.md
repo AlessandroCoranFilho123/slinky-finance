@@ -171,10 +171,17 @@ corrigido com `tests/SlinkyFinance.GuiTests/Calendario.cs` (dia + mês + ano).
   (remoção do filtro `Category!=GuiExcluidoCI`, que não excluía mais nada; suíte GUI roda inteira).
 - `.test-audit/baseline.json` não foi recriado nem removido.
 
-### Rodada 2 (em andamento)
+### Rodada 2 (concluída)
 
-- Início: 2026-12-29.
-- Nota oficial: pendente (chamar `auditor-testes` ao final).
+- Início/fim: 2026-12-29. Commit `1fa8779`.
+- **Nota oficial: 8,8 / 10** (88/100; +0,3 vs Rodada 1). Rubrica:
+  #1 23/25, #2 19/20, #3 15/20, #4 9/10, #5 9/10, #6 5/5, #7 4/5, #8 4/5. Nenhuma trava.
+- O auditor verificou: diff só de testes (+353/−0, duas asserções adicionadas a testes existentes),
+  Core 473/473 ×3, Avalonia 20/20, integridade 0 violação de teste, Stryker 85,72% recontado do
+  report, cópia de prova byte-idêntica.
+- Achado do auditor: 5 grupos de sobreviventes matáveis não triados (caminhos de exceção de meta em
+  `Atualizar`, `BuscarPorId` inexistente, filtros `ListarPorFiltro`, ordenação, busca/`Vazio`) —
+  tratados na Rodada 3.
 
 #### Testes novos (Core 448 → 469), mirando sobreviventes matáveis
 
@@ -256,3 +263,42 @@ restantes são equivalentes/difíceis (abaixo).
    (PRAGMA/índices/migrações/timing), provando equivalente ou criando teste de migração específico.
 2. Commitar a rodada e, no primeiro push, confirmar a suíte GUI completa no `windows-latest`.
 3. Auto-update Avalonia (fluxo "abrir página" no Linux) — decisão de produto pendente antes de teste.
+
+### Rodada 3 (em andamento)
+
+- Início: 2026-12-29.
+- Nota oficial: pendente (chamar `auditor-testes` ao final).
+
+#### Testes novos (Core 473 → 482), mirando os 5 grupos matáveis apontados pelo auditor
+
+`FortalecimentoMutacaoTests.cs` +9: `TransacaoRepo_BuscarPorIdInexistente_RetornaNulo` (L72),
+`TransacaoRepo_FiltroTipo_ExcluiOutroTipo` (L114), `TransacaoRepo_FiltroCategoria_ExcluiOutraCategoria`
+(L120), `TransacaoRepo_FiltroDataFim_ExcluiPosteriores` (L132),
+`TransacaoRepo_ListarPorFiltro_OrdenaPorDataDesc` (L141), `TransacaoRepo_ListarTodas_OrdenaPorDataDesc`
+(L87), `TransacaoRepo_FiltroVazio_TemBuscaVaziaERetornaTodas` (L16),
+`TransacaoRepo_BuscaTexta_FiltraPorTermo` (L221/L96/L102),
+`Transacao_Atualizar_AplicacaoComMetaNoAlvo_Recusa` (`TransacaoService` L113).
+
+Verificação de morte por injeção (`%TEMP%\audit-verify3*.log`): **9/9 mortos**.
+
+#### Mutantes equivalentes/difíceis adicionais documentados
+
+- `TransacaoService` L139 (`retirado <= 0`→`< 0`): **inalcançável** — no ramo resgate, após reverter a
+  transação original a meta sempre fica com saldo > 0, então `retirado` nunca é 0 com valor > 0.
+- `TransacaoRepository` L96/L102 (ternários `PossuiBusca`/`filtrarTexto`): **equivalentes** — com busca
+  em branco `CriarConsultaFts` devolve `""` e `filtrarTexto` fica false nos dois ramos.
+- `TransacaoRepository` L155 (`Guid.Empty`→banco): **equivalente na prática** — nenhum chamador passa
+  `Guid.Empty`; `CarteiraService` sempre passa o id real.
+- `Database` (índices `CREATE INDEX`, PRAGMA de conexão, `Pooling`, ramos de migração v1/
+  `AdicionarColunaSeFaltar`): **equivalentes em banco novo / de performance** — índices não alteram
+  resultado; PRAGMA de conexão e pooling não têm efeito observável em teste de um único thread; os ramos de
+  migração só disparam em esquema antigo (testes criam banco novo). Matar exige suíte de migração com
+  esquema antigo (pendência futura).
+
+#### Métricas da Rodada 3
+
+- Core: **482/482** verdes (`%TEMP%\audit-core-r3.log`); build sem avisos.
+- Mutação (Stryker 5.2.0, 482 testes, Standard, sem exclusões): **86,27%**
+  (1414 mortos / 132 sobreviventes / 93 sem cobertura) — `%TEMP%\audit-stryker6.log`,
+  report `StrykerOutput/2026-12-29.22-16-47`.
+- `integridade.py check`: 5 violações (só as produções autorizadas), 14 alertas, **0 violação de teste**.
