@@ -194,6 +194,12 @@ public static class AtualizacaoService
     /// O chamador decide o que fazer aguardando a partida — ver AguardarPartidaInstaladorAsync.</summary>
     public static Process? IniciarInstalador(string caminhoSetup)
     {
+        // Instalador Inno (.exe) só existe no Windows; em outras plataformas retorna null
+        if (!OperatingSystem.IsWindows())
+        {
+            return null;
+        }
+
         try
         {
             return Process.Start(new ProcessStartInfo(caminhoSetup)

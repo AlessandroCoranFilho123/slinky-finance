@@ -14,9 +14,11 @@ namespace SlinkyFinance.GuiTests;
 /// </summary>
 internal static class Calendario
 {
+    private static readonly CultureInfo PtBr = new("pt-BR");
+
     public static AutomationElement? CelulaDoDia(AutomationElement calendario, DateTime dia)
     {
-        string mes = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(dia.Month);
+        string mes = PtBr.DateTimeFormat.GetMonthName(dia.Month);
         string fragmento = $" {dia.Day} de {mes} de {dia.Year}";
 
         return calendario
